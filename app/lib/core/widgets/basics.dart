@@ -149,13 +149,16 @@ class TileImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     final url = mediaUrl(path);
+    final local = path == null ? null : localMedia?.call(path!);
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(color: c.tile, borderRadius: BorderRadius.circular(radius)),
       clipBehavior: Clip.antiAlias,
       padding: EdgeInsets.all(padding),
-      child: url == null
+      child: local != null
+          ? Image(image: local, fit: fit)
+          : url == null
           ? Icon(LucideIcons.wrench, color: c.muted, size: 26)
           : CachedNetworkImage(
               imageUrl: url,
@@ -437,9 +440,10 @@ class InfoRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: Text(label, style: context.t.body(color: context.c.text2))),
+        Expanded(flex: 5, child: Text(label, style: context.t.body(color: context.c.text2))),
         const SizedBox(width: 12),
-        Flexible(
+        Expanded(
+          flex: 6,
           child: Text(value,
               textAlign: TextAlign.right,
               style: context.t.body(weight: bold ? FontWeight.w700 : FontWeight.w500, color: valueColor, size: bold ? 16 : 14)),

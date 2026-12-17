@@ -36,7 +36,7 @@ class Api {
       params: {'p_firm': firm, 'p_gstin': gstin, 'p_address': address, 'p_shop_photo': shopPhoto});
   Future<void> setShopPhoto(String path) => db.rpc('set_my_shop_photo', params: {'p_path': path});
 
-  /// Uploads a picked photo to customer/<uid>/<name> and returns the storage path.
+  /// Uploads a picked photo to `customer/<uid>/<name>` and returns the storage path.
   Future<String> uploadCustomerPhoto(List<int> bytes, String name) async {
     final uid = db.auth.currentUser!.id;
     final path = '$uid/$name';

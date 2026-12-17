@@ -26,61 +26,92 @@ class ProductCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(10),
       onTap: () => context.push('/product/${p.id}'),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Stack(children: [
-          TileImage(p.thumbUrl, size: 96),
-          if (!p.inStock)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                decoration: BoxDecoration(
-                    color: c.primary.withValues(alpha: .82),
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Radii.card))),
-                child: Text(context.s.out_of_stock,
-                    textAlign: TextAlign.center, style: context.t.body(size: 10.5, weight: FontWeight.w700, color: c.onPrimary)),
-              ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            children: [
+              TileImage(p.thumbUrl, size: 96),
+              if (!p.inStock)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    decoration: BoxDecoration(
+                      color: c.primary.withValues(alpha: .82),
+                      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Radii.card)),
+                    ),
+                    child: Text(
+                      context.s.out_of_stock,
+                      textAlign: TextAlign.center,
+                      style: context.t.body(size: 10.5, weight: FontWeight.w700, color: c.onPrimary),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.name(lang).toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.productName),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    CodeBadge(p.code),
+                    if (p.pcsPerCtn != null) ...[
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text('${context.s.pcs_ctn} ${p.pcsPerCtn}', style: context.t.label, overflow: TextOverflow.ellipsis),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(inrSpaced(p.price), style: context.t.price),
+                    if (p.mrp != null && p.mrp! > p.price) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        inr(p.mrp),
+                        style: context.t.body(size: 12, color: c.muted).copyWith(decoration: TextDecoration.lineThrough),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      if (showSpares && p.hasSpares)
+                        SmallButton(
+                          label: context.s.buy_spares,
+                          outlined: true,
+                          onTap: () => context.push('/product/${p.id}/spares', extra: p.name(lang)),
+                        ),
+                      if (p.inStock)
+                        inCart > 0
+                            ? InCartPill(qty: inCart, onTap: () => showAddSheet(context, p))
+                            : SmallButton(label: context.s.add, icon: LucideIcons.plus, onTap: () => quickAdd(context, ref, p))
+                      else
+                        NotifyButton(p),
+                    ],
+                  ),
+                ),
+              ],
             ),
-        ]),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(p.name(lang).toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.productName),
-            const SizedBox(height: 6),
-            Row(children: [
-              CodeBadge(p.code),
-              if (p.pcsPerCtn != null) ...[
-                const SizedBox(width: 8),
-                Flexible(child: Text('${context.s.pcs_ctn} ${p.pcsPerCtn}', style: context.t.label, overflow: TextOverflow.ellipsis)),
-              ],
-            ]),
-            const SizedBox(height: 6),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(inrSpaced(p.price), style: context.t.price),
-              if (p.mrp != null && p.mrp! > p.price) ...[
-                const SizedBox(width: 6),
-                Text(inr(p.mrp),
-                    style: context.t.body(size: 12, color: c.muted).copyWith(decoration: TextDecoration.lineThrough)),
-              ],
-            ]),
-            const SizedBox(height: 8),
-            Row(children: [
-              if (showSpares && p.hasSpares)
-                SmallButton(
-                    label: context.s.buy_spares, outlined: true, onTap: () => context.push('/product/${p.id}/spares', extra: p.name(lang))),
-              const Spacer(),
-              if (p.inStock)
-                inCart > 0
-                    ? InCartPill(qty: inCart, onTap: () => showAddSheet(context, p))
-                    : SmallButton(label: context.s.add, icon: LucideIcons.plus, onTap: () => quickAdd(context, ref, p))
-              else
-                NotifyButton(p),
-            ]),
-          ]),
-        ),
-      ]),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -98,37 +129,45 @@ class HomeProductCard extends ConsumerWidget {
       child: KCard(
         padding: const EdgeInsets.all(8),
         onTap: () => context.push('/product/${p.id}'),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AspectRatio(aspectRatio: 1, child: TileImage(p.thumbUrl)),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 33,
-            child: Text(p.name(lang).toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.productName),
-          ),
-          const SizedBox(height: 6),
-          CodeBadge(p.code),
-          const SizedBox(height: 6),
-          Row(children: [
-            Expanded(child: Text(inrSpaced(p.price), style: context.t.price, maxLines: 1)),
-            if (p.inStock)
-              Semantics(
-                button: true,
-                label: context.s.add,
-                child: InkResponse(
-                  onTap: () => quickAdd(context, ref, p),
-                  radius: 22,
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(Radii.iconBtn)),
-                    child: Icon(LucideIcons.plus, size: 18, color: c.onPrimary),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(aspectRatio: 1, child: TileImage(p.thumbUrl)),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 33,
+              child: Text(p.name(lang).toUpperCase(), maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.productName),
+            ),
+            const SizedBox(height: 6),
+            CodeBadge(p.code),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(child: Text(inrSpaced(p.price), style: context.t.price, maxLines: 1)),
+                if (p.inStock)
+                  Semantics(
+                    button: true,
+                    label: context.s.add,
+                    child: InkResponse(
+                      onTap: () => quickAdd(context, ref, p),
+                      radius: 22,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(Radii.iconBtn)),
+                        child: Icon(LucideIcons.plus, size: 18, color: c.onPrimary),
+                      ),
+                    ),
+                  )
+                else
+                  Text(
+                    context.s.out_of_stock,
+                    style: context.t.body(size: 11, weight: FontWeight.w600, color: c.danger),
                   ),
-                ),
-              )
-            else
-              Text(context.s.out_of_stock, style: context.t.body(size: 11, weight: FontWeight.w600, color: c.danger)),
-          ]),
-        ]),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -147,7 +186,9 @@ class SmallButton extends StatelessWidget {
     return Material(
       color: outlined ? Colors.transparent : c.primary,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.smallBtn), side: outlined ? BorderSide(color: c.primary2) : BorderSide.none),
+        borderRadius: BorderRadius.circular(Radii.smallBtn),
+        side: outlined ? BorderSide(color: c.primary2) : BorderSide.none,
+      ),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(Radii.smallBtn),
@@ -155,10 +196,17 @@ class SmallButton extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: 34, minWidth: 64),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 4)],
-              Text(label, style: context.t.body(size: 13, weight: FontWeight.w700, color: fg)),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[Icon(icon, size: 16, color: fg), const SizedBox(width: 4)],
+                Text(
+                  label,
+                  style: context.t.body(size: 13, weight: FontWeight.w700, color: fg),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -175,20 +223,26 @@ class InCartPill extends StatelessWidget {
     final c = context.c;
     return Material(
       color: c.surface2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.smallBtn), side: BorderSide(color: c.primary)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.smallBtn),
+        side: BorderSide(color: c.primary),
+      ),
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 34),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(LucideIcons.shoppingCart, size: 15, color: c.text),
-              const SizedBox(width: 6),
-              Text('$qty ${context.s.pcs}', style: context.t.body(size: 13, weight: FontWeight.w700)),
-              const SizedBox(width: 4),
-              Icon(LucideIcons.pencil, size: 13, color: c.muted),
-            ]),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.shoppingCart, size: 15, color: c.text),
+                const SizedBox(width: 6),
+                Text('$qty ${context.s.pcs}', style: context.t.body(size: 13, weight: FontWeight.w700)),
+                const SizedBox(width: 4),
+                Icon(LucideIcons.pencil, size: 13, color: c.muted),
+              ],
+            ),
           ),
         ),
       ),
@@ -208,11 +262,17 @@ class _NotifyButtonState extends ConsumerState<NotifyButton> {
   @override
   Widget build(BuildContext context) {
     if (done) {
-      return Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(LucideIcons.bellRing, size: 15, color: context.c.success),
-        const SizedBox(width: 4),
-        Text(context.s.notify_me, style: context.t.body(size: 12.5, weight: FontWeight.w600, color: context.c.success)),
-      ]);
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.bellRing, size: 15, color: context.c.success),
+          const SizedBox(width: 4),
+          Text(
+            context.s.notify_me,
+            style: context.t.body(size: 12.5, weight: FontWeight.w600, color: context.c.success),
+          ),
+        ],
+      );
     }
     return SmallButton(
       label: context.s.notify_me,
@@ -240,11 +300,13 @@ Future<void> quickAdd(BuildContext context, WidgetRef ref, Product p) async {
     if (!context.mounted) return;
     final m = ScaffoldMessenger.of(context);
     m.hideCurrentSnackBar();
-    m.showSnackBar(SnackBar(
-      content: Text('${s.added_to_cart} · ${p.firstQty} ${s.pcs}'),
-      duration: const Duration(seconds: 2),
-      action: SnackBarAction(label: s.qty, onPressed: () => showAddSheet(context, p)),
-    ));
+    m.showSnackBar(
+      SnackBar(
+        content: Text('${s.added_to_cart} · ${p.firstQty} ${s.pcs}'),
+        duration: const Duration(seconds: 2),
+        action: SnackBarAction(label: s.qty, onPressed: () => showAddSheet(context, p)),
+      ),
+    );
   } catch (e) {
     if (context.mounted) toast(context, apiError(context, e, code: p.code), error: true);
   }
@@ -255,11 +317,15 @@ String apiError(BuildContext context, Object e, {String code = '', int n = 0}) {
   final s = context.s;
   final m = e.toString();
   if (m.contains('SocketException') || m.contains('Failed host lookup') || m.contains('ClientException')) return s.offline;
+  // server errors look like "min_qty:00001:5", "not_enough_stock:00001"
+  final x = RegExp(r'(item_unavailable|min_qty|not_enough_stock|min_order_value):([^:\s",}]+)(?::(\d+))?').firstMatch(m);
+  final c = x?.group(2) ?? code;
+  final k = int.tryParse(x?.group(3) ?? '') ?? n;
   if (m.contains('too_many')) return s.too_many;
-  if (m.contains('min_qty')) return s.min_qty_error(code, n);
-  if (m.contains('not_enough_stock') || m.contains('out_of_stock')) return s.not_enough_stock(code);
-  if (m.contains('not_available') || m.contains('unavailable')) return s.item_unavailable(code);
-  if (m.contains('min_order')) return s.min_order('');
+  if (m.contains('min_order_value')) return s.min_order(inr(num.tryParse(c) ?? 0));
+  if (m.contains('min_qty')) return s.min_qty_error(c, k);
+  if (m.contains('not_enough_stock') || m.contains('out_of_stock')) return s.not_enough_stock(c);
+  if (m.contains('unavailable') || m.contains('not_available')) return s.item_unavailable(c);
   return s.error_generic;
 }
 
@@ -314,65 +380,85 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Gap.side, 0, Gap.side, Gap.l),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            TileImage(p.thumbUrl, size: 64),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(p.name(lang).toUpperCase(), maxLines: 2, style: context.t.productName),
-                const SizedBox(height: 6),
-                Row(children: [CodeBadge(p.code), const SizedBox(width: 8), Text(inrSpaced(p.price), style: context.t.price)]),
-              ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TileImage(p.thumbUrl, size: 64),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p.name(lang).toUpperCase(), maxLines: 2, style: context.t.productName),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          CodeBadge(p.code),
+                          const SizedBox(width: 8),
+                          Text(inrSpaced(p.price), style: context.t.price),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ]),
-          const SizedBox(height: 18),
-          Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.qty, style: context.t.body(weight: FontWeight.w600)),
-                if (p.minQty > 1) Text(s.min_qty(p.minQty), style: context.t.label),
-                if (p.step > 1) Text(s.step_qty(p.step), style: context.t.label),
-              ]),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(s.qty, style: context.t.body(weight: FontWeight.w600)),
+                      if (p.minQty > 1) Text(s.min_qty(p.minQty), style: context.t.label),
+                      if (p.step > 1) Text(s.step_qty(p.step), style: context.t.label),
+                    ],
+                  ),
+                ),
+                QtyStepper(value: qty, min: p.firstQty, step: p.step < 1 ? 1 : p.step, onChanged: (v) => setState(() => qty = v)),
+              ],
             ),
-            QtyStepper(
-              value: qty,
-              min: p.firstQty,
-              step: p.step < 1 ? 1 : p.step,
-              onChanged: (v) => setState(() => qty = v),
+            const SizedBox(height: 14),
+            TextField(
+              controller: note,
+              maxLength: 200,
+              decoration: InputDecoration(labelText: s.item_note, counterText: ''),
             ),
-          ]),
-          const SizedBox(height: 14),
-          TextField(
-            controller: note,
-            maxLength: 200,
-            decoration: InputDecoration(labelText: s.item_note, counterText: ''),
-          ),
-          const SizedBox(height: 10),
-          Row(children: [
-            Text('${s.total_amount}: ', style: context.t.body(color: c.text2)),
-            Text(inr(p.price * qty), style: context.t.price),
-          ]),
-          const SizedBox(height: 14),
-          Row(children: [
-            if (initial > 0) ...[
-              OutlinedButton.icon(
-                onPressed: busy ? null : () => _save(0),
-                icon: Icon(LucideIcons.trash2, size: 18, color: c.danger),
-                label: Text(s.remove, style: TextStyle(color: c.danger)),
-              ),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: FilledButton(
-                onPressed: busy ? null : () => _save(qty),
-                child: busy
-                    ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: c.onPrimary))
-                    : Text(initial > 0 ? s.update_cart : s.add_to_cart),
-              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Text('${s.total_amount}: ', style: context.t.body(color: c.text2)),
+                Text(inr(p.price * qty), style: context.t.price),
+              ],
             ),
-          ]),
-        ]),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                if (initial > 0) ...[
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => _save(0),
+                    icon: Icon(LucideIcons.trash2, size: 18, color: c.danger),
+                    label: Text(s.remove, style: TextStyle(color: c.danger)),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: FilledButton(
+                    onPressed: busy ? null : () => _save(qty),
+                    child: busy
+                        ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: c.onPrimary))
+                        : Text(initial > 0 ? s.update_cart : s.add_to_cart),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -395,7 +481,15 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
 
 /// − qty + ; long-press on +/- repeats; the number can be typed.
 class QtyStepper extends StatefulWidget {
-  const QtyStepper({super.key, required this.value, required this.onChanged, this.min = 1, this.step = 1, this.max = 99999, this.compact = false});
+  const QtyStepper({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.min = 1,
+    this.step = 1,
+    this.max = 99999,
+    this.compact = false,
+  });
   final int value, min, step, max;
   final bool compact;
   final ValueChanged<int> onChanged;
@@ -445,48 +539,70 @@ class _QtyStepperState extends State<QtyStepper> {
     final c = context.c;
     final h = widget.compact ? 34.0 : 44.0;
     Widget btn(IconData i, int delta, String label) => Semantics(
-          button: true,
-          label: label,
-          child: InkWell(
-            onTap: () {
-              HapticFeedback.selectionClick();
-              final v = _snap(widget.value + delta);
-              if (delta < 0 && widget.value + delta < widget.min) return;
-              widget.onChanged(v);
-            },
-            child: SizedBox(width: h, height: h, child: Icon(i, size: widget.compact ? 16 : 20, color: c.text)),
-          ),
-        );
+      button: true,
+      label: label,
+      child: InkWell(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          final v = _snap(widget.value + delta);
+          if (delta < 0 && widget.value + delta < widget.min) return;
+          widget.onChanged(v);
+        },
+        child: SizedBox(
+          width: h,
+          height: h,
+          child: Icon(i, size: widget.compact ? 16 : 20, color: c.text),
+        ),
+      ),
+    );
     return Container(
       height: h,
-      decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(Radii.input), border: Border.all(color: c.line)),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(Radii.input),
+        border: Border.all(color: c.line),
+      ),
       clipBehavior: Clip.antiAlias,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        btn(LucideIcons.minus, -widget.step, '-'),
-        SizedBox(
-          width: widget.compact ? 44 : 58,
-          child: TextField(
-            controller: ctl,
-            focusNode: focus,
-            textAlign: TextAlign.center,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
-            style: context.t.body(size: widget.compact ? 14 : 16, weight: FontWeight.w700),
-            onSubmitted: _commit,
-            decoration: const InputDecoration(
-                isDense: true, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none, contentPadding: EdgeInsets.zero),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          btn(LucideIcons.minus, -widget.step, '-'),
+          SizedBox(
+            width: widget.compact ? 44 : 58,
+            child: TextField(
+              controller: ctl,
+              focusNode: focus,
+              textAlign: TextAlign.center,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
+              style: context.t.body(size: widget.compact ? 14 : 16, weight: FontWeight.w700),
+              onSubmitted: _commit,
+              decoration: const InputDecoration(
+                isDense: true,
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
           ),
-        ),
-        btn(LucideIcons.plus, widget.step, '+'),
-      ]),
+          btn(LucideIcons.plus, widget.step, '+'),
+        ],
+      ),
     );
   }
 }
 
 /// Infinite list helper: loads pages of 20 and shows the "Loading more tools" footer.
 class PagedProducts extends StatefulWidget {
-  const PagedProducts({super.key, required this.load, this.header, this.padding = const EdgeInsets.fromLTRB(Gap.side, Gap.m, Gap.side, 96), this.empty});
+  const PagedProducts({
+    super.key,
+    required this.load,
+    this.header,
+    this.padding = const EdgeInsets.fromLTRB(Gap.side, Gap.m, Gap.side, 96),
+    this.empty,
+  });
   final Future<List<Product>> Function(int page) load;
   final Widget? header;
   final Widget? empty;
@@ -560,10 +676,16 @@ class PagedProductsState extends State<PagedProducts> {
       return ListView(padding: widget.padding, children: [if (widget.header != null) widget.header!, const ProductRowSkeleton()]);
     }
     if (items.isEmpty) {
-      return ListView(padding: widget.padding, children: [
-        if (widget.header != null) widget.header!,
-        SizedBox(height: 360, child: widget.empty ?? EmptyState(art: Art.noData(context), title: context.s.no_data)),
-      ]);
+      return ListView(
+        padding: widget.padding,
+        children: [
+          if (widget.header != null) widget.header!,
+          SizedBox(
+            height: 360,
+            child: widget.empty ?? EmptyState(art: Art.noData(context), title: context.s.no_data),
+          ),
+        ],
+      );
     }
     final extra = (widget.header != null ? 1 : 0);
     return RefreshIndicator(
@@ -577,14 +699,19 @@ class PagedProductsState extends State<PagedProducts> {
           final k = i - extra;
           if (k < items.length) return ProductCard(items[k]);
           if (done) return const SizedBox(height: 8);
-          if (failed) return Center(child: TextButton(onPressed: _more, child: Text(context.s.retry)));
+          if (failed) {
+            return Center(child: TextButton(onPressed: _more, child: Text(context.s.retry)));
+          }
           return Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-              const SizedBox(width: 10),
-              Text(context.s.loading_more, style: context.t.label),
-            ]),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                const SizedBox(width: 10),
+                Text(context.s.loading_more, style: context.t.label),
+              ],
+            ),
           );
         },
       ),

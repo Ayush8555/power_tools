@@ -1,0 +1,278 @@
+// Renders the main screens with sample data to PNGs (light, dark, Hindi) so the design can be
+// checked without a backend:   flutter test test/preview_test.dart --update-goldens
+// Output: test/goldens/*.png with the real fonts and the illustrations in supabase/seed-media.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'package:ameen_app/core/data/api.dart';
+import 'package:ameen_app/core/data/media.dart';
+import 'package:ameen_app/core/data/models.dart';
+import 'package:ameen_app/core/state/providers.dart';
+import 'package:ameen_app/core/theme/theme.dart';
+import 'package:ameen_app/core/theme/tokens.dart';
+import 'package:ameen_app/core/widgets/shell.dart';
+import 'package:ameen_app/features/auth/auth_screens.dart';
+import 'package:ameen_app/features/bookings/bookings.dart';
+import 'package:ameen_app/features/cart/cart.dart';
+import 'package:ameen_app/features/home/home.dart';
+import 'package:ameen_app/features/products/categories.dart';
+import 'package:ameen_app/features/products/product_detail.dart';
+import 'package:ameen_app/l10n/app_localizations.dart';
+
+final _media = Directory('../supabase/seed-media');
+
+Map<String, dynamic> _p(String id, String code, String name, String img, num price,
+        {bool stock = true, bool spares = false, int ctn = 10, String? hi}) =>
+    {
+      'id': id, 'code': code, 'name_en': name, 'name_hi': hi, 'subcategory_id': 's1', 'kind': 'machine', 'brand': 'Madina Pro',
+      'pcs_per_ctn': ctn, 'min_qty': 1, 'qty_step': 1, 'my_price': price, 'mrp': null, 'in_stock': stock,
+      'image_url': 'seed/$img.png', 'thumb_url': 'seed/$img.png', 'image_count': 1, 'has_spares': spares,
+      'specs_en': 'Power: 650 W\nChuck: 13 mm\nSpeed: 0-2800 rpm\nForward and reverse', 'warranty_months': 6,
+      'images': [{'url': 'seed/$img.png'}],
+    };
+
+final _products = [
+  _p('p1', '00001', 'Drill Machine 13mm', 'drill', 400, spares: true, hi: 'ड्रिल मशीन 13 मिमी'),
+  _p('p2', '00014', 'Angle Grinder 4" 850W', 'grinder', 1487, hi: 'एंगल ग्राइंडर 4"'),
+  _p('p3', '00027', 'Marble Cutter 1350W', 'marble', 2490, hi: 'मार्बल कटर'),
+  _p('p4', '00041', 'Rotary Hammer 26mm', 'hammer', 4320, stock: false),
+  _p('p5', '00052', 'Cordless Impact Wrench 21V', 'impact', 5080),
+  _p('p6', '00066', 'Electric Blower 650W', 'blower', 1218),
+  _p('p7', '00078', 'Inverter Welding Machine 200A', 'welder', 6384),
+  _p('p8', '00102', 'Brush Cutter 52cc Side Pack', 'brushcutter', 8753),
+];
+List<Product> get products => _products.map(Product.new).toList();
+
+final _profile = Profile({
+  'status': 'active', 'type': 'wholesale', 'owner_name': 'Hafiz Ahmed', 'firm_name': 'Al Noor Hardware', 'role': 'owner',
+  'email': 'alnoor@example.com', 'phone': '9876543210', 'greeting': 'salam', 'customer_code': 1653, 'language': 'en',
+});
+
+final _cats = [
+  {'id': 'c1', 'name': 'Power Tools', 'icon_url': 'seed/cat-power.png', 'subcategories': [
+    {'id': 's1', 'name': 'Drill Machines', 'image_url': 'seed/drill.png', 'children': []},
+    {'id': 's2', 'name': 'Angle Grinders', 'image_url': 'seed/grinder.png', 'children': []},
+    {'id': 's3', 'name': 'Marble Cutters', 'image_url': 'seed/marble.png', 'children': []},
+    {'id': 's4', 'name': 'Blowers', 'image_url': 'seed/blower.png', 'children': []},
+    {'id': 's5', 'name': 'Rotary Hammers', 'image_url': 'seed/hammer.png', 'children': []},
+    {'id': 's6', 'name': 'Heat Guns', 'image_url': 'seed/heatgun.png', 'children': []},
+  ]},
+  {'id': 'c2', 'name': 'Cordless Tools', 'icon_url': 'seed/cat-cordless.png', 'subcategories': []},
+  {'id': 'c3', 'name': 'Welding Machines', 'icon_url': 'seed/cat-welding.png', 'subcategories': []},
+  {'id': 'c4', 'name': 'Garden Tools', 'icon_url': 'seed/cat-garden.png', 'subcategories': []},
+];
+
+HomeFeed _feed(String lang) => HomeFeed({
+      'profile': _profile.j,
+      'settings': {'shop_name': 'Madina Power Tools', 'support_phone': '+910000000000', 'coupons_enabled': true, 'catalogue_margin_pct': 15},
+      'banners': [],
+      'slides': _products.take(4).toList(),
+      'categories': _cats.map((c) => {...c}..remove('subcategories')).toList(),
+      'catalogues': [{'id': 'k1', 'title': 'Power Tools', 'pdf_url': 'x.pdf'}, {'id': 'k2', 'title': 'Garden Tools', 'pdf_url': 'y.pdf'}],
+      'sections': [
+        {'key': 'new_arrivals', 'title': lang == 'hi' ? 'नए उत्पाद' : 'New Arrivals', 'products': _products.skip(2).take(5).toList()},
+        {'key': 'trending', 'title': lang == 'hi' ? 'ट्रेंडिंग' : 'Trending', 'products': _products.take(5).toList()},
+      ],
+      'unread': 3, 'cart_count': 2, 'pending_count': 1,
+    });
+
+final _cartLines = [
+  {'product_id': 'p1', 'qty': 10, 'item_note': 'Blue box only', 'code': '00001', 'name_en': 'Drill Machine 13mm', 'my_price': 400, 'line_total': 4000, 'in_stock': true, 'thumb_url': 'seed/drill.png', 'pcs_per_ctn': 10, 'min_qty': 1, 'qty_step': 1},
+  {'product_id': 'p3', 'qty': 2, 'code': '00027', 'name_en': 'Marble Cutter 1350W', 'my_price': 2490, 'line_total': 4980, 'in_stock': true, 'thumb_url': 'seed/marble.png', 'pcs_per_ctn': 4, 'min_qty': 1, 'qty_step': 1},
+];
+
+Map<String, dynamic> _booking(String id, int no, String status, num total, String item, String img) => {
+      'id': id, 'booking_no': no, 'status': status, 'total_amount': total, 'subtotal': total, 'special_discount_amt': 412,
+      'extra_discount_amt': 0, 'coupon_discount_amt': 0, 'placed_at': '2026-12-16T07:29:00Z', 'customer_line': 'L-CR-AL NOOR HARDWARE(1653)',
+      'item_count': 3, 'first_item': item, 'first_thumb': 'seed/$img.png', 'cart_note': 'Send by VRL transport, urgent',
+      'items': [
+        {'product_id': 'p1', 'code': '00001', 'name': 'Drill Machine 13mm', 'unit_price': 400, 'qty': 10, 'qty_dispatched': 6, 'line_total': 4000, 'thumb_url': 'seed/drill.png'},
+        {'product_id': 'p3', 'code': '00027', 'name': 'Marble Cutter 1350W', 'unit_price': 2490, 'qty': 2, 'qty_dispatched': 2, 'line_total': 4980, 'thumb_url': 'seed/marble.png', 'item_note': 'With extra blade'},
+      ],
+      'timeline': [
+        {'status': 'pending', 'at': '2026-12-16T07:29:00Z'},
+        {'status': 'confirmed', 'at': '2026-12-16T09:10:00Z'},
+        if (status == 'dispatched') {'status': 'packed', 'at': '2026-12-17T05:00:00Z'},
+        if (status == 'dispatched') {'status': 'dispatched', 'at': '2026-12-17T10:00:00Z'},
+      ],
+      'dispatch': status == 'dispatched' ? {'transport': 'VRL Logistics', 'vehicle_no': 'TS 09 UB 4521', 'lr_no': '88213', 'remarks': 'Delivered to godown'} : null,
+      'challans': status == 'dispatched' ? [{'id': 'ch1', 'challan_no': 'CH-2026-0001', 'date': '2026-12-17', 'net_amount': 8980}] : [],
+      'customer': {},
+    };
+
+class FakeApi extends Api {
+  FakeApi() : super(SupabaseClient('http://localhost:1', 'anon', authOptions: const AuthClientOptions(autoRefreshToken: false)));
+  @override
+  Future<List<Product>> subcategoryProducts(String sub, {String? q, int page = 0}) async => page == 0 ? products : [];
+  @override
+  Future<CartSummary> cartSummary({String? coupon}) async =>
+      CartSummary({'items': 2, 'subtotal': 8980, 'saved': 472.5, 'coupon_discount': 0, 'total': 8980, 'min_order_value': 0});
+  @override
+  Future<List<CartLine>> cart() async => _cartLines.map(CartLine.new).toList();
+  @override
+  Future<List<Booking>> bookings({required bool open, int page = 0}) async => page > 0
+      ? []
+      : [
+          Booking(_booking('b1', 5973, 'pending', 68272, 'Drill Machine 13mm', 'drill')),
+          Booking(_booking('b2', 5902, 'confirmed', 96820, 'Inverter Welding Machine 200A', 'welder')),
+          Booking(_booking('b3', 5893, 'dispatched', 302500, 'Brush Cutter 52cc Side Pack', 'brushcutter')),
+        ];
+  @override
+  Future<Booking?> booking(String id) async => Booking(_booking(id, 5893, 'dispatched', 8980, 'Drill Machine 13mm', 'drill'));
+  @override
+  Future<Product?> detail(String id) async => Product(_products.firstWhere((p) => p['id'] == id));
+  @override
+  Future<Map<String, dynamic>> publicSettings() async => {'support_phone': '+910000000000'};
+}
+
+class _Profile extends ProfileNotifier {
+  @override
+  Future<Profile?> build() async => _profile;
+}
+
+class _Home extends HomeNotifier {
+  @override
+  Future<HomeFeed> build() async {
+    reminderShown = true;
+    return _feed(ref.watch(langProvider));
+  }
+}
+
+class _Cart extends CartNotifier {
+  @override
+  Future<List<CartLine>> build() async => _cartLines.map(CartLine.new).toList();
+}
+
+class _Count extends CountNotifier {
+  _Count(this.v);
+  final int v;
+  @override
+  int build() => v;
+}
+
+class _Locale extends LocaleNotifier {
+  _Locale(this.l);
+  final Locale l;
+  @override
+  Locale build() => l;
+}
+
+Future<void> _loadFonts() async {
+  Future<void> fam(String family, List<String> files) async {
+    final loader = FontLoader(family);
+    for (final f in files) {
+      loader.addFont(Future.value(ByteData.sublistView(File(f).readAsBytesSync())));
+    }
+    await loader.load();
+  }
+
+  const d = 'assets/fonts';
+  await fam('BigShoulders', ['$d/BigShouldersDisplay-Bold.ttf', '$d/BigShouldersDisplay-ExtraBold.ttf']);
+  await fam('Plex', ['$d/IBMPlexSans-Regular.ttf', '$d/IBMPlexSans-Medium.ttf', '$d/IBMPlexSans-SemiBold.ttf', '$d/IBMPlexSans-Bold.ttf']);
+  await fam('JetMono', ['$d/JetBrainsMono-Medium.ttf', '$d/JetBrainsMono-Bold.ttf']);
+  await fam('Mukta', ['$d/Mukta-Regular.ttf', '$d/Mukta-Medium.ttf', '$d/Mukta-Bold.ttf', '$d/Mukta-ExtraBold.ttf']);
+  await fam('HindGuntur', ['$d/HindGuntur-Regular.ttf', '$d/HindGuntur-Medium.ttf', '$d/HindGuntur-Bold.ttf']);
+  // Lucide icon font from the package
+  final cfg = jsonDecode(File('.dart_tool/package_config.json').readAsStringSync()) as Map;
+  final pkg = (cfg['packages'] as List).firstWhere((p) => p['name'] == 'lucide_icons_flutter');
+  final root = Uri.parse(pkg['rootUri'] as String).toFilePath();
+  final base = root.startsWith('/') ? root : '.dart_tool/$root';
+  final ttf = Directory('$base/assets').listSync(recursive: true).whereType<File>().firstWhere((f) => f.path.endsWith('.ttf'));
+  await fam('packages/lucide_icons_flutter/Lucide', [ttf.path]);
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    PackageInfo.setMockInitialValues(appName: 'x', packageName: 'x', version: '1.0.0', buildNumber: '1', buildSignature: '');
+    Hive.init(Directory.systemTemp.createTempSync().path);
+    prefs = await Hive.openBox('prefs');
+    await prefs.put('asked_push', true);
+    await _loadFonts();
+    localMedia = (p) {
+      final f = File('${_media.path}/${p.split('/').last}');
+      return f.existsSync() ? FileImage(f) : null;
+    };
+  });
+
+  Future<void> shoot(WidgetTester tester, String name, String location, {Brightness b = Brightness.light, Locale locale = const Locale('en')}) async {
+    tester.view.physicalSize = const Size(412 * 2, 892 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final router = GoRouter(initialLocation: location, routes: [
+      GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AppShell(shell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/home', builder: (_, _) => const HomeScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/products', builder: (_, _) => const CategoriesScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/bookings', builder: (_, _) => const BookingsScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/cart', builder: (_, _) => const CartScreen())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/pending', builder: (_, _) => const SizedBox())]),
+        ],
+      ),
+      GoRoute(path: '/category/:id', builder: (_, s) => CategoryProductsScreen(categoryId: s.pathParameters['id']!)),
+      GoRoute(path: '/product/:id', builder: (_, s) => ProductDetailScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/booking/:id', builder: (_, s) => BookingDetailScreen(id: s.pathParameters['id']!)),
+    ]);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        apiProvider.overrideWithValue(FakeApi()),
+        profileProvider.overrideWith(_Profile.new),
+        homeProvider.overrideWith(_Home.new),
+        cartProvider.overrideWith(_Cart.new),
+        onlineProvider.overrideWith((ref) => Stream.value(true)),
+        authProvider.overrideWith((ref) => const Stream.empty()),
+        categoryTreeProvider.overrideWith((ref) async => _cats.map(CategoryNode.new).toList()),
+        localeProvider.overrideWith(() => _Locale(locale)),
+        cartCountProvider.overrideWith(() => _Count(2)),
+        unreadProvider.overrideWith(() => _Count(3)),
+      ],
+      child: Builder(builder: (context) {
+        return MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          routerConfig: router,
+          locale: locale,
+          supportedLocales: appLocales,
+          localizationsDelegates: const [S.delegate, GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate],
+          theme: buildTheme(b == Brightness.light ? AppColors.light : AppColors.dark, b, locale),
+        );
+      }),
+    ));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.runAsync(() async {
+      final ctx = tester.element(find.byType(Navigator).first);
+      await Future.wait(_media.listSync().whereType<File>().where((f) => f.path.endsWith('.png')).map((f) => precacheImage(FileImage(f), ctx)));
+    });
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  testWidgets('sign in', (t) => shoot(t, 'signin', '/signin'));
+  testWidgets('sign up', (t) => shoot(t, 'signup', '/signup'));
+  testWidgets('home light', (t) => shoot(t, 'home_light', '/home'));
+  testWidgets('home dark', (t) => shoot(t, 'home_dark', '/home', b: Brightness.dark));
+  testWidgets('home hindi', (t) => shoot(t, 'home_hi', '/home', locale: const Locale('hi')));
+  testWidgets('categories', (t) => shoot(t, 'categories', '/products'));
+  testWidgets('category products', (t) => shoot(t, 'category', '/category/c1'));
+  testWidgets('category products dark', (t) => shoot(t, 'category_dark', '/category/c1', b: Brightness.dark));
+  testWidgets('product', (t) => shoot(t, 'product', '/product/p1'));
+  testWidgets('cart', (t) => shoot(t, 'cart', '/cart'));
+  testWidgets('bookings', (t) => shoot(t, 'bookings', '/bookings'));
+  testWidgets('booking detail', (t) => shoot(t, 'booking_detail', '/booking/b3'));
+}

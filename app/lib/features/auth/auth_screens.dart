@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -770,7 +769,7 @@ class WaitingScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: () => ref.read(profileProvider.notifier).refresh(),
           child: ListView(padding: const EdgeInsets.all(24), children: [
-            Row(children: [const Spacer(), const LangChips()]),
+            const Row(children: [Spacer(), LangChips()]),
             const SizedBox(height: 40),
             SizedBox(height: 160, child: art),
             const SizedBox(height: 24),

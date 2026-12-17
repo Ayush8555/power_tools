@@ -85,6 +85,7 @@ ThemeData buildTheme(AppColors c, Brightness b, Locale locale) {
   );
   return ThemeData(
     useMaterial3: true,
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(elevation: 2, focusElevation: 2, hoverElevation: 3, highlightElevation: 3),
     brightness: b,
     colorScheme: scheme,
     scaffoldBackgroundColor: c.bg,

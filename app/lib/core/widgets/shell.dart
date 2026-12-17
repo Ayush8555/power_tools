@@ -78,7 +78,7 @@ class _FloatingNav extends StatelessWidget {
         children: [
           for (var i = 0; i < items.length; i++)
             Expanded(
-              flex: i == index ? 15 : 10,
+              flex: i == index ? 19 : 10,
               child: Semantics(
                 selected: i == index,
                 button: true,
@@ -91,7 +91,7 @@ class _FloatingNav extends StatelessWidget {
                       duration: const Duration(milliseconds: 180),
                       curve: Curves.easeOut,
                       height: 44,
-                      padding: EdgeInsets.symmetric(horizontal: i == index ? 10 : 0),
+                      padding: EdgeInsets.symmetric(horizontal: i == index ? 8 : 0),
                       decoration: BoxDecoration(
                         color: i == index ? c.primary : Colors.transparent,
                         borderRadius: BorderRadius.circular(Radii.iconBtn + 4),
