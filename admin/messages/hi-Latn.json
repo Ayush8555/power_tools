@@ -909,5 +909,123 @@
   "clear": "Pending se hatayein",
   "clearTitle": "Ye pending item hatayein?",
   "clearText": "{shop} ke liye #{code} ke {qty} piece ab baaki nahi rahenge. Aisa tab karein jab customer ko ab nahi chahiye."
+ },
+ "compose": {
+  "lang": {
+   "en": "English",
+   "hi": "हिंदी",
+   "te": "తెలుగు",
+   "hil": "Hinglish"
+  },
+  "fallback": "Khaali ho to app mein English dikhega.",
+  "link": "Dabane par kholein",
+  "linkType": {
+   "none": "Kuch nahi",
+   "product": "Ek product",
+   "subcategory": "Ek sub-category",
+   "url": "Ek web page"
+  },
+  "change": "Badlein",
+  "who": "Kise dikhega",
+  "aud": {
+   "all": "Sabhi",
+   "retail": "Retail customers",
+   "wholesale": "Wholesale customers",
+   "price_category": "Price categories",
+   "customers": "Chune hue customers"
+  },
+  "preview": "Customers ko kya dikhega",
+  "previewLang": "Preview ki bhasha"
+ },
+ "home": {
+  "title": "Home aur Banners",
+  "tabs": {
+   "banners": "Banners",
+   "sections": "Sections",
+   "catalogues": "Catalogues"
+  },
+  "bannerNote": "Agar koi banner chalu nahi hai, to app yahan apne-aap sabse naye products dikhata hai.",
+  "noLive": "Abhi koi banner chalu nahi, isliye customers ko sabse naye products dikh rahe hain.",
+  "addBanner": "+ Banner Jodein",
+  "editBanner": "Banner badlein",
+  "noBanners": "Abhi koi banner nahi",
+  "noTitle": "Koi title nahi",
+  "always": "Hamesha",
+  "state": {
+   "live": "Abhi dikh raha hai",
+   "scheduled": "Baad mein shuru hoga",
+   "ended": "Khatam",
+   "off": "Band"
+  },
+  "aud": {
+   "all": "Sabhi",
+   "retail": "Sirf retail",
+   "wholesale": "Sirf wholesale"
+  },
+  "on": "App mein dikhayein",
+  "edit": "Badlein",
+  "delete": "Hatayein",
+  "drag": "Order badalne ke liye kheenchein",
+  "orderSaved": "Order save hua",
+  "deleteBanner": "Ye banner hatayein?",
+  "deleteBannerText": "Ye app se hat jayega. Kuch samay ke liye chhupana ho to band kar dein.",
+  "image": "Banner tasveer",
+  "imageHint": "Chaudi tasveer. 16:7 mein kaati jayegi.",
+  "bannerTitle": "Banner par likha (zaroori nahi)",
+  "start": "Shuru",
+  "end": "Khatam",
+  "emptyNow": "Khaali = abhi se",
+  "emptyNever": "Khaali = kabhi khatam nahi",
+  "needImage": "Kripya tasveer lagayein",
+  "needLink": "Kripya chunein ki dabane par kya khule",
+  "endAfterStart": "Khatam, shuru ke baad hona chahiye",
+  "cancel": "Cancel",
+  "save": "Save",
+  "pv": {
+   "search": "Tools, code khojein…",
+   "newest": "Yahan sabse naye products dikhenge",
+   "categories": "Categories",
+   "newArrivals": "New Arrivals"
+  },
+  "sectionNote": "Auto sections apne-aap bharte hain. Apne sections mein products aap chunte hain.",
+  "addSection": "+ Section Jodein",
+  "mode": {
+   "auto": "Auto",
+   "manual": "Aapki pasand"
+  },
+  "modeHint": {
+   "auto": "Orders aur naye products se app khud bharta hai",
+   "manual": "Products aur unka order aap chunte hain"
+  },
+  "manageProducts": "Products",
+  "done": "Ho gaya",
+  "rename": "Naam badlein",
+  "sectionName": "Section ka naam",
+  "nameRequired": "Kripya English naam likhein",
+  "deleteSection": "Section \"{name}\" hatayein?",
+  "deleteSectionText": "Products dukaan mein rahenge. Sirf home screen ki ye line hategi.",
+  "addByCode": "Code ya naam se product jodein",
+  "noItems": "Is section mein abhi koi product nahi.",
+  "already": "Pehle se is section mein hai",
+  "hiddenProduct": "chhupa hua",
+  "remove": "Hatayein",
+  "marginTitle": "Catalogue margin",
+  "marginLabel": "Margin %",
+  "marginHint": "\"Margin wale\" download ke liye. ₹1000 par {pct}% se ₹{ex} dikhega.",
+  "catalogueNote": "PDF catalogue jo customers app mein khol aur download kar sakte hain.",
+  "addCatalogue": "+ Catalogue Upload Karein",
+  "editCatalogue": "Catalogue badlein",
+  "noCatalogues": "Koi catalogue upload nahi",
+  "openPdf": "PDF kholein",
+  "deleteCatalogue": "\"{name}\" hatayein?",
+  "deleteCatalogueText": "Customers ko ye catalogue ab nahi dikhega.",
+  "pdf": "PDF file",
+  "choosePdf": "PDF chunein (50 MB tak)",
+  "change": "Badlein",
+  "onlyPdf": "Sirf PDF file",
+  "pdfTooBig": "File 50 MB se badi hai",
+  "needPdf": "Kripya PDF upload karein",
+  "catalogueName": "Catalogue ka naam",
+  "cover": "Cover tasveer (zaroori nahi)"
  }
 }

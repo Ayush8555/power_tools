@@ -909,5 +909,123 @@
   "clear": "Remove from pending",
   "clearTitle": "Remove this pending item?",
   "clearText": "{qty} pcs of #{code} for {shop} will no longer be waiting. Do this if the customer does not want it now."
+ },
+ "compose": {
+  "lang": {
+   "en": "English",
+   "hi": "हिंदी",
+   "te": "తెలుగు",
+   "hil": "Hinglish"
+  },
+  "fallback": "If empty, the app shows English.",
+  "link": "When tapped, open",
+  "linkType": {
+   "none": "Nothing",
+   "product": "A product",
+   "subcategory": "A sub-category",
+   "url": "A web page"
+  },
+  "change": "Change",
+  "who": "Who sees it",
+  "aud": {
+   "all": "Everyone",
+   "retail": "Retail customers",
+   "wholesale": "Wholesale customers",
+   "price_category": "Price categories",
+   "customers": "Chosen customers"
+  },
+  "preview": "What customers see",
+  "previewLang": "Preview language"
+ },
+ "home": {
+  "title": "Home & Banners",
+  "tabs": {
+   "banners": "Banners",
+   "sections": "Sections",
+   "catalogues": "Catalogues"
+  },
+  "bannerNote": "If no banner is active, the app shows the newest products here automatically.",
+  "noLive": "No banner is live right now, so customers see the newest products.",
+  "addBanner": "+ Add Banner",
+  "editBanner": "Edit banner",
+  "noBanners": "No banners yet",
+  "noTitle": "No title",
+  "always": "Always",
+  "state": {
+   "live": "Showing now",
+   "scheduled": "Starts later",
+   "ended": "Ended",
+   "off": "Off"
+  },
+  "aud": {
+   "all": "Everyone",
+   "retail": "Retail only",
+   "wholesale": "Wholesale only"
+  },
+  "on": "Show in app",
+  "edit": "Edit",
+  "delete": "Delete",
+  "drag": "Drag to reorder",
+  "orderSaved": "Order saved",
+  "deleteBanner": "Delete this banner?",
+  "deleteBannerText": "It will be removed from the app. To hide it for a while, turn it off instead.",
+  "image": "Banner picture",
+  "imageHint": "Wide picture. It is cut to 16:7.",
+  "bannerTitle": "Title on banner (optional)",
+  "start": "Start",
+  "end": "End",
+  "emptyNow": "Empty = from now",
+  "emptyNever": "Empty = no end",
+  "needImage": "Please add a picture",
+  "needLink": "Please choose where the tap goes",
+  "endAfterStart": "End must be after start",
+  "cancel": "Cancel",
+  "save": "Save",
+  "pv": {
+   "search": "Search tools, code…",
+   "newest": "Newest products show here",
+   "categories": "Categories",
+   "newArrivals": "New Arrivals"
+  },
+  "sectionNote": "Auto sections fill themselves. In your own sections you choose the products.",
+  "addSection": "+ Add Section",
+  "mode": {
+   "auto": "Auto",
+   "manual": "Your picks"
+  },
+  "modeHint": {
+   "auto": "Filled by the app from orders and new products",
+   "manual": "You choose the products and their order"
+  },
+  "manageProducts": "Products",
+  "done": "Done",
+  "rename": "Rename",
+  "sectionName": "Section name",
+  "nameRequired": "Please enter the English name",
+  "deleteSection": "Delete section \"{name}\"?",
+  "deleteSectionText": "Products stay in the shop. Only this row on the home screen goes away.",
+  "addByCode": "Add product by code or name",
+  "noItems": "No products in this section yet.",
+  "already": "Already in this section",
+  "hiddenProduct": "hidden",
+  "remove": "Remove",
+  "marginTitle": "Catalogue margin",
+  "marginLabel": "Margin %",
+  "marginHint": "For \"With margin price\" downloads. {pct}% on ₹1000 shows ₹{ex}.",
+  "catalogueNote": "PDF catalogues customers can open and download in the app.",
+  "addCatalogue": "+ Upload Catalogue",
+  "editCatalogue": "Edit catalogue",
+  "noCatalogues": "No catalogues uploaded",
+  "openPdf": "Open PDF",
+  "deleteCatalogue": "Delete \"{name}\"?",
+  "deleteCatalogueText": "Customers will not see this catalogue any more.",
+  "pdf": "PDF file",
+  "choosePdf": "Choose PDF (up to 50 MB)",
+  "change": "Change",
+  "onlyPdf": "Only PDF files",
+  "pdfTooBig": "File is bigger than 50 MB",
+  "needPdf": "Please upload the PDF",
+  "catalogueName": "Catalogue name",
+  "cover": "Cover picture (optional)"
  }
 }
