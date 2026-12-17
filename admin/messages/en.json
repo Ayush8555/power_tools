@@ -1193,5 +1193,69 @@
   "noHistory": "Nothing here yet",
   "cancelTitle": "Cancel this scheduled notification?",
   "cancelSend": "Cancel sending"
+ },
+ "coupon": {
+  "title": "Coupons",
+  "add": "+ Add Coupon",
+  "edit": "Edit coupon",
+  "enabled": "Coupons in the app",
+  "enabledHint": "Customers see a \"Have a coupon?\" box in the cart.",
+  "disabledHint": "Off. The coupon box is hidden in the app and no coupon works.",
+  "onNow": "Coupons are on",
+  "offNow": "Coupons are off",
+  "none": "No coupons yet",
+  "code": "Code",
+  "codeHint": "3–20 letters or numbers, e.g. DIWALI10",
+  "discount": "Discount",
+  "kind": "Type",
+  "pct": "Percent (%)",
+  "flat": "Flat amount (₹)",
+  "valuePct": "Discount %",
+  "valueFlat": "Discount ₹",
+  "minOrder": "Minimum order ₹",
+  "who": "Who can use",
+  "aud": {
+   "all": "Everyone",
+   "retail": "Retail only",
+   "wholesale": "Wholesale only"
+  },
+  "used": "Used",
+  "limit": "Total uses",
+  "limitHint": "Empty = no limit",
+  "perCustomer": "Uses per customer",
+  "expires": "Expires",
+  "expiresHint": "Empty = never",
+  "never": "Never",
+  "active": "Active",
+  "cancel": "Cancel",
+  "save": "Save",
+  "v": {
+   "code": "Use 3–20 letters or numbers, no spaces",
+   "taken": "This code is already used by another coupon",
+   "pct": "Enter 1 to 90",
+   "flat": "Enter more than ₹0",
+   "min": "Enter 0 or more",
+   "whole": "Enter a whole number, 1 or more"
+  }
+ },
+ "help": {
+  "title": "Help Requests",
+  "status": {
+   "open": "New",
+   "replied": "Replied",
+   "closed": "Closed",
+   "all": "All"
+  },
+  "none": "No help requests here",
+  "pick": "Choose a request on the left",
+  "back": "All requests",
+  "waText": "About your help request: {subject}",
+  "replyHint": "Write your reply…",
+  "closeAfter": "Close after reply",
+  "send": "Send reply",
+  "replied": "Reply sent",
+  "notifyNote": "The customer gets a notification with your reply.",
+  "closedNote": "This request is closed.",
+  "reopen": "Open again"
  }
 }

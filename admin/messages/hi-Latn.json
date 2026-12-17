@@ -1193,5 +1193,69 @@
   "noHistory": "Abhi yahan kuch nahi",
   "cancelTitle": "Ye scheduled notification cancel karein?",
   "cancelSend": "Bhejna cancel karein"
+ },
+ "coupon": {
+  "title": "Coupons",
+  "add": "+ Coupon Jodein",
+  "edit": "Coupon badlein",
+  "enabled": "App mein coupons",
+  "enabledHint": "Customers ko cart mein \"Coupon hai?\" box dikhta hai.",
+  "disabledHint": "Band. App mein coupon box chhupa hai aur koi coupon nahi chalega.",
+  "onNow": "Coupons chalu",
+  "offNow": "Coupons band",
+  "none": "Abhi koi coupon nahi",
+  "code": "Code",
+  "codeHint": "3–20 letters ya numbers, jaise DIWALI10",
+  "discount": "Discount",
+  "kind": "Type",
+  "pct": "Percent (%)",
+  "flat": "Seedhi rakam (₹)",
+  "valuePct": "Discount %",
+  "valueFlat": "Discount ₹",
+  "minOrder": "Kam se kam order ₹",
+  "who": "Kaun use kare",
+  "aud": {
+   "all": "Sabhi",
+   "retail": "Sirf retail",
+   "wholesale": "Sirf wholesale"
+  },
+  "used": "Use hua",
+  "limit": "Kul baar",
+  "limitHint": "Khaali = koi limit nahi",
+  "perCustomer": "Har customer kitni baar",
+  "expires": "Khatam hoga",
+  "expiresHint": "Khaali = kabhi nahi",
+  "never": "Kabhi nahi",
+  "active": "Chalu",
+  "cancel": "Cancel",
+  "save": "Save",
+  "v": {
+   "code": "3–20 letters ya numbers, bina space",
+   "taken": "Ye code pehle se doosre coupon mein hai",
+   "pct": "1 se 90 likhein",
+   "flat": "₹0 se zyada likhein",
+   "min": "0 ya zyada likhein",
+   "whole": "Poora number, 1 ya zyada"
+  }
+ },
+ "help": {
+  "title": "Help Requests",
+  "status": {
+   "open": "Naya",
+   "replied": "Jawab diya",
+   "closed": "Band",
+   "all": "Sabhi"
+  },
+  "none": "Yahan koi request nahi",
+  "pick": "Left side se koi request chunein",
+  "back": "Sabhi requests",
+  "waText": "Aapki request ke baare mein: {subject}",
+  "replyHint": "Apna jawab likhein…",
+  "closeAfter": "Jawab ke baad band karein",
+  "send": "Jawab bhejein",
+  "replied": "Jawab bhej diya",
+  "notifyNote": "Customer ko aapke jawab ka notification jayega.",
+  "closedNote": "Ye request band hai.",
+  "reopen": "Phir kholein"
  }
 }
