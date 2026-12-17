@@ -1120,5 +1120,78 @@
   "deleteTitle": "Ye reminder hatayein?",
   "deleteText": "Ye ruk jayega aur is list se hat jayega.",
   "nowState": "Abhi: {s}"
+ },
+ "notif": {
+  "title": "Notifications",
+  "tabs": {
+   "send": "Bhejein",
+   "history": "Aapne bheje",
+   "auto": "Automatic"
+  },
+  "f": {
+   "title": "Title",
+   "body": "Message",
+   "image": "Tasveer (zaroori nahi)",
+   "imageHint": "Notification kholne par badi dikhegi",
+   "kind": "Type",
+   "when": "Kab"
+  },
+  "kind": {
+   "offer": "Offer ya khabar",
+   "account": "Zaroori"
+  },
+  "kindHint": {
+   "offer": "Jinhone offer messages band kiye hain unhe nahi jayega",
+   "account": "List mein sabko jayega (dukaan band, rate badlav…)"
+  },
+  "when": {
+   "now": "Abhi",
+   "later": "Baad mein"
+  },
+  "sendNow": "Abhi bhejein",
+  "schedule": "Schedule karein",
+  "confirmNow": "Ye notification abhi bhejein?",
+  "confirmLater": "Ye notification {at} par bhejein?",
+  "confirmText": "Kise: {who}. Bhejne ke baad wapas nahi ho sakta.",
+  "sent": "Notification bhej diya",
+  "scheduled": "Notification schedule ho gaya",
+  "v": {
+   "title": "Kripya English title likhein",
+   "body": "Kripya English message likhein",
+   "link": "Kripya chunein ki dabane par kya khule",
+   "audience": "Kripya kam se kam ek chunein",
+   "when": "Abhi se kam se kam 1 minute baad ka samay chunein"
+  },
+  "pv": {
+   "now": "abhi"
+  },
+  "aud": {
+   "all": "Sabhi",
+   "retail": "Retail customers",
+   "wholesale": "Wholesale customers",
+   "price_category": "Price categories",
+   "customers": "Chune hue customers",
+   "customer": "Ek customer"
+  },
+  "type": {
+   "order": "Order",
+   "stock": "Stock",
+   "offer": "Offer",
+   "reminder": "Reminder",
+   "account": "Account",
+   "support": "Help"
+  },
+  "status": {
+   "sent": "Bheja gaya",
+   "scheduled": "Scheduled",
+   "queued": "Bhej rahe hain…",
+   "failed": "Nahi gaya",
+   "skipped": "Nahi bheja"
+  },
+  "sentOpened": "{sent} ko bheja · {opened} ne khola",
+  "autoNote": "Order, stock aur account ke messages jo app apne-aap bhejta hai. Sirf dekhne ke liye.",
+  "noHistory": "Abhi yahan kuch nahi",
+  "cancelTitle": "Ye scheduled notification cancel karein?",
+  "cancelSend": "Bhejna cancel karein"
  }
 }

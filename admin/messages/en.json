@@ -1120,5 +1120,78 @@
   "deleteTitle": "Delete this reminder?",
   "deleteText": "It will be stopped and removed from this list.",
   "nowState": "Now: {s}"
+ },
+ "notif": {
+  "title": "Notifications",
+  "tabs": {
+   "send": "Send",
+   "history": "Sent by you",
+   "auto": "Automatic"
+  },
+  "f": {
+   "title": "Title",
+   "body": "Message",
+   "image": "Picture (optional)",
+   "imageHint": "Shown large when the notification is opened",
+   "kind": "Type",
+   "when": "When"
+  },
+  "kind": {
+   "offer": "Offer or news",
+   "account": "Important"
+  },
+  "kindHint": {
+   "offer": "Not sent to customers who turned off offer messages",
+   "account": "Sent to everyone in the list (shop closed, rate change…)"
+  },
+  "when": {
+   "now": "Now",
+   "later": "Later"
+  },
+  "sendNow": "Send now",
+  "schedule": "Schedule",
+  "confirmNow": "Send this notification now?",
+  "confirmLater": "Send this notification at {at}?",
+  "confirmText": "To: {who}. It cannot be taken back after it is sent.",
+  "sent": "Notification sent",
+  "scheduled": "Notification scheduled",
+  "v": {
+   "title": "Please write the English title",
+   "body": "Please write the English message",
+   "link": "Please choose where the tap goes",
+   "audience": "Please choose at least one",
+   "when": "Choose a time at least 1 minute from now"
+  },
+  "pv": {
+   "now": "now"
+  },
+  "aud": {
+   "all": "Everyone",
+   "retail": "Retail customers",
+   "wholesale": "Wholesale customers",
+   "price_category": "Price categories",
+   "customers": "Chosen customers",
+   "customer": "One customer"
+  },
+  "type": {
+   "order": "Order",
+   "stock": "Stock",
+   "offer": "Offer",
+   "reminder": "Reminder",
+   "account": "Account",
+   "support": "Help"
+  },
+  "status": {
+   "sent": "Sent",
+   "scheduled": "Scheduled",
+   "queued": "Sending…",
+   "failed": "Failed",
+   "skipped": "Not sent"
+  },
+  "sentOpened": "Sent to {sent} · Opened {opened}",
+  "autoNote": "Order, stock and account messages the app sends by itself. Only for checking.",
+  "noHistory": "Nothing here yet",
+  "cancelTitle": "Cancel this scheduled notification?",
+  "cancelSend": "Cancel sending"
  }
 }
