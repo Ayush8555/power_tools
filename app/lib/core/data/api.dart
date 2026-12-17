@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'models.dart';
@@ -32,6 +34,23 @@ class Api {
   Future<void> requestProfileChange(Map<String, dynamic> changes) => db.rpc('request_profile_change', params: {'p_changes': changes});
   Future<void> applyWholesale(String firm, String gstin, String address, String? shopPhoto) => db.rpc('apply_wholesale',
       params: {'p_firm': firm, 'p_gstin': gstin, 'p_address': address, 'p_shop_photo': shopPhoto});
+  Future<void> setShopPhoto(String path) => db.rpc('set_my_shop_photo', params: {'p_path': path});
+
+  /// Uploads a picked photo to customer/<uid>/<name> and returns the storage path.
+  Future<String> uploadCustomerPhoto(List<int> bytes, String name) async {
+    final uid = db.auth.currentUser!.id;
+    final path = '$uid/$name';
+    await db.storage.from('customer').uploadBinary(path, Uint8List.fromList(bytes),
+        fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'));
+    return path;
+  }
+
+  /// Signed link for a dispatch document or challan PDF of the caller's own booking.
+  Future<String?> documentUrl(String bookingId, String path) async {
+    final r = await db.functions.invoke('doc-url', body: {'booking_id': bookingId, 'path': path});
+    return (r.data as Map?)?['url'] as String?;
+  }
+
   Future<void> requestDeletion() => db.rpc('request_account_deletion');
   Future<void> registerDevice(String token, String platform, String version, String? model) => db.rpc('register_device',
       params: {'p_token': token, 'p_platform': platform, 'p_app_version': version, 'p_device_model': model});

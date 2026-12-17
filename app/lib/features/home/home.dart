@@ -1,0 +1,516 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/data/models.dart';
+import '../../core/services/push.dart';
+import '../../core/state/providers.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/util/format.dart';
+import '../../core/widgets/basics.dart';
+import '../../core/widgets/product_card.dart';
+import '../../core/widgets/shell.dart';
+import '../products/catalogue.dart';
+
+bool _sessionStarted = false;
+
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  StreamSubscription<String>? sub;
+
+  @override
+  void initState() {
+    super.initState();
+    sub = Push.opened.stream.listen((p) => mounted ? context.push(p) : null);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (Push.pendingOpen != null && mounted) {
+        context.push(Push.pendingOpen!);
+        Push.pendingOpen = null;
+      }
+      if (_sessionStarted) return;
+      _sessionStarted = true;
+      final api = ref.read(apiProvider);
+      unawaited(Push.register(api));
+      try {
+        final info = await PackageInfo.fromPlatform();
+        await api.touchLogin(info.version, null);
+      } catch (_) {}
+    });
+  }
+
+  @override
+  void dispose() {
+    sub?.cancel();
+    super.dispose();
+  }
+
+  void _maybeReminder(HomeFeed f) {
+    final n = ref.read(homeProvider.notifier);
+    final r = f.reminder;
+    if (r == null || n.reminderShown) return;
+    n.reminderShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showReminder(context, ref, r);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final feed = ref.watch(homeProvider);
+    final c = context.c;
+    if (feed.hasValue) _maybeReminder(feed.value!);
+    return Scaffold(
+      drawer: const AppDrawer(),
+      backgroundColor: c.bg,
+      body: feed.when(
+        skipLoadingOnRefresh: true,
+        skipLoadingOnReload: true,
+        loading: () => const _HomeSkeleton(),
+        error: (e, _) => SafeArea(child: ErrorRetry(onRetry: () => ref.invalidate(homeProvider))),
+        data: (f) => RefreshIndicator(
+          onRefresh: () async {
+            await ref.read(homeProvider.notifier).refresh();
+            ref.invalidate(cartProvider);
+          },
+          child: CustomScrollView(slivers: [
+            SliverToBoxAdapter(child: _Header(f)),
+            SliverToBoxAdapter(child: _Slider(f)),
+            SliverToBoxAdapter(
+              child: SectionHeader(title: context.s.category_list, onAll: () => context.go('/products')),
+            ),
+            SliverToBoxAdapter(child: _CategoryGrid(f.categories)),
+            SliverToBoxAdapter(child: _CatalogRow(f)),
+            for (final s in f.sections) ...[
+              SliverToBoxAdapter(
+                child: SectionHeader(
+                  title: s.title,
+                  onAll: () => context.push('/section/${s.key}?title=${Uri.encodeComponent(s.title)}'),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height: 286,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: Gap.side),
+                    itemCount: s.products.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    itemBuilder: (_, i) => HomeProductCard(s.products[i]),
+                  ),
+                ),
+              ),
+            ],
+            const SliverToBoxAdapter(child: SizedBox(height: 110)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Header from the Workshop Kraft design: avatar (opens menu), greeting, bell / cart / QR, search with "#00001" hint.
+class _Header extends ConsumerWidget {
+  const _Header(this.f);
+  final HomeFeed f;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.c;
+    final s = context.s;
+    final p = ref.watch(profileProvider).value ?? f.profile;
+    final unread = ref.watch(unreadProvider);
+    final cart = ref.watch(cartCountProvider);
+    final first = p.userName.trim().split(RegExp(r'\s+')).first;
+    final greet = p.greeting == 'salam' ? s.greet_salam(first) : s.greet_namaste(first);
+    return Container(
+      color: c.primary,
+      padding: EdgeInsets.fromLTRB(Gap.side, MediaQuery.paddingOf(context).top + 10, Gap.side, 18),
+      child: Column(children: [
+        Row(children: [
+          Semantics(
+            button: true,
+            label: s.profile,
+            child: GestureDetector(onTap: () => Scaffold.of(context).openDrawer(), child: Avatar(initials: p.initials, size: 42, inverse: true)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(greet, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.body(size: 13, color: c.onPrimary.withValues(alpha: .75))),
+              Text(p.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: context.t.section.copyWith(color: c.onPrimary, fontSize: 20)),
+            ]),
+          ),
+          BarIcon(icon: LucideIcons.bell, label: s.notifications, dot: unread > 0, onTap: () => context.push('/notifications')),
+          BarIcon(icon: LucideIcons.shoppingCart, label: s.nav_cart, badge: cart, onTap: () => context.go('/cart')),
+          BarIcon(icon: LucideIcons.scanLine, label: s.scan_title, onTap: () => context.push('/scan')),
+        ]),
+        const SizedBox(height: 14),
+        Material(
+          color: c.onPrimary,
+          borderRadius: BorderRadius.circular(Radii.input),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Radii.input),
+            onTap: () => context.push('/search'),
+            child: SizedBox(
+              height: 48,
+              child: Row(children: [
+                const SizedBox(width: 12),
+                Icon(LucideIcons.search, size: 20, color: c.muted),
+                const SizedBox(width: 10),
+                Expanded(child: Text(s.search_hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.body(color: c.muted))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(Radii.smallBtn)),
+                  child: Text('#00001', style: context.t.code.copyWith(color: c.muted)),
+                ),
+                IconButton(
+                  tooltip: s.scan_title,
+                  onPressed: () => context.push('/scan'),
+                  icon: Icon(LucideIcons.qrCode, size: 20, color: c.text),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Banners from the admin; with none, the five newest products as kraft-coloured slides.
+class _Slider extends ConsumerStatefulWidget {
+  const _Slider(this.f);
+  final HomeFeed f;
+  @override
+  ConsumerState<_Slider> createState() => _SliderState();
+}
+
+class _SliderState extends ConsumerState<_Slider> {
+  final page = PageController();
+  int i = 0;
+  Timer? t;
+
+  int get count => widget.f.banners.isNotEmpty ? widget.f.banners.length : widget.f.slides.length;
+
+  @override
+  void initState() {
+    super.initState();
+    t = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || count < 2 || !page.hasClients) return;
+      page.animateToPage((i + 1) % count, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
+    });
+  }
+
+  @override
+  void dispose() {
+    t?.cancel();
+    page.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (count == 0) return const SizedBox(height: 8);
+    final c = context.c;
+    final lang = ref.watch(langProvider);
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Column(children: [
+        AspectRatio(
+          aspectRatio: 16 / 7.4,
+          child: PageView.builder(
+            controller: page,
+            itemCount: count,
+            onPageChanged: (v) => setState(() => i = v),
+            itemBuilder: (_, k) => Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Gap.side),
+              child: widget.f.banners.isNotEmpty ? _banner(widget.f.banners[k]) : _productSlide(widget.f.slides[k], k, lang),
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var k = 0; k < count; k++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              width: k == i ? 18 : 6,
+              height: 6,
+              decoration: BoxDecoration(color: k == i ? c.accentStrong : c.surface3, borderRadius: BorderRadius.circular(3)),
+            ),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _banner(Map<String, dynamic> b) {
+    return GestureDetector(
+      onTap: () => openLink(context, b['link_type'] as String?, b['link_value'] as String?, (p) => context.push(p)),
+      child: Stack(fit: StackFit.expand, children: [
+        TileImage(b['image_url'] as String?, padding: 0, fit: BoxFit.cover, memWidth: 1200),
+        if (b['title'] != null)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(14, 18, 14, 10),
+              decoration: const BoxDecoration(
+                color: Color(0x991B1712),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(Radii.card)),
+              ),
+              child: Text(b['title'] as String, maxLines: 2, style: context.t.bannerHeadline.copyWith(color: const Color(0xFFF5EEE1), fontSize: 20)),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _productSlide(Product p, int k, String lang) {
+    final bc = AppColors.banners[k % 3];
+    return Material(
+      color: bc.bg,
+      borderRadius: BorderRadius.circular(Radii.card),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push('/product/${p.id}'),
+        child: Row(children: [
+          Expanded(
+            flex: 11,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 6, 14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(color: bc.tag, borderRadius: BorderRadius.circular(4)),
+                  child: Text(context.s.new_tag, style: context.t.body(size: 11, weight: FontWeight.w800, color: const Color(0xFF1B1712))),
+                ),
+                const SizedBox(height: 8),
+                Flexible(
+                  child: Text(p.name(lang).toUpperCase(),
+                      maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.bannerHeadline.copyWith(color: bc.text)),
+                ),
+                const SizedBox(height: 4),
+                Text(inr(p.price), style: context.t.body(size: 15, weight: FontWeight.w700, color: bc.text)),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: bc.ctaBg, borderRadius: BorderRadius.circular(Radii.smallBtn)),
+                  child: Text(context.s.view, style: context.t.body(size: 13, weight: FontWeight.w700, color: bc.ctaText)),
+                ),
+              ]),
+            ),
+          ),
+          Expanded(
+            flex: 9,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 12, 12, 12),
+              child: Container(
+                decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(Radii.card)),
+                child: TileImage(p.imageUrl, padding: 8, memWidth: 600, radius: Radii.card),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _CategoryGrid extends StatelessWidget {
+  const _CategoryGrid(this.cats);
+  final List<CategoryNode> cats;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Gap.side),
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: cats.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .74),
+        itemBuilder: (_, i) {
+          final k = cats[i];
+          return InkWell(
+            borderRadius: BorderRadius.circular(Radii.card),
+            onTap: () => context.push('/category/${k.id}'),
+            child: Column(children: [
+              AspectRatio(aspectRatio: 1, child: TileImage(k.image, padding: 8)),
+              const SizedBox(height: 6),
+              Text(k.name.toUpperCase(),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.t.body(size: 11, weight: FontWeight.w700, color: c.text).copyWith(height: 1.15)),
+            ]),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// CATALOG tiles (admin PDFs + generated catalogue) and HELP, as in the reference flow.
+class _CatalogRow extends ConsumerWidget {
+  const _CatalogRow(this.f);
+  final HomeFeed f;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.c;
+    final s = context.s;
+    Widget tile(IconData icon, String tag, String label, VoidCallback onTap, {bool accent = false}) => Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(Radii.card),
+            onTap: onTap,
+            child: Container(
+              height: 96,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: c.line)),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(tag, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: context.t.body(size: 9.5, weight: FontWeight.w800, color: c.accent)),
+                const SizedBox(height: 4),
+                Icon(icon, size: 28, color: accent ? c.accent : c.text),
+                const SizedBox(height: 6),
+                Text(label, maxLines: 1, style: context.t.body(size: 11.5, weight: FontWeight.w700)),
+              ]),
+            ),
+          ),
+        );
+    final cats = f.catalogues.take(2).toList();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Gap.side, 14, Gap.side, 0),
+      child: Row(children: [
+        for (final k in cats) ...[
+          tile(LucideIcons.bookOpen, (k['title'] as String? ?? '').toUpperCase(), s.catalog,
+              () => context.push('/catalogue?url=${Uri.encodeComponent(k['pdf_url'] as String)}&title=${Uri.encodeComponent(k['title'] as String? ?? '')}')),
+          const SizedBox(width: 8),
+        ],
+        tile(LucideIcons.fileDown, s.all.toUpperCase(), s.catalog, () => showDownloadCatalogue(context, ref, title: s.all)),
+        const SizedBox(width: 8),
+        tile(LucideIcons.headset, s.contact.toUpperCase(), s.help, () => _help(context, f.settings), accent: true),
+      ]),
+    );
+  }
+
+  void _help(BuildContext context, Map<String, dynamic> st) {
+    final s = context.s;
+    final phone = st['support_phone'] as String?;
+    final wa = st['support_whatsapp'] as String?;
+    showModalBottomSheet(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (phone?.isNotEmpty ?? false)
+            ListTile(leading: const Icon(LucideIcons.phone), title: Text(s.call_us), subtitle: Text(phone!),
+                onTap: () => launchUrl(Uri.parse('tel:$phone'))),
+          if (wa?.isNotEmpty ?? false)
+            ListTile(
+                leading: const Icon(LucideIcons.messageCircle),
+                title: Text(s.whatsapp_us),
+                onTap: () => launchUrl(Uri.parse('https://wa.me/${wa!.replaceAll(RegExp(r'\D'), '')}'), mode: LaunchMode.externalApplication)),
+          ListTile(
+              leading: const Icon(LucideIcons.messageSquareText),
+              title: Text(s.write_to_us),
+              onTap: () {
+                Navigator.pop(context);
+                context.push('/support');
+              }),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+  }
+}
+
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Column(children: [
+      Container(color: c.primary, height: MediaQuery.paddingOf(context).top + 136),
+      Expanded(
+        child: Skeleton(
+          child: ListView(padding: const EdgeInsets.all(16), physics: const NeverScrollableScrollPhysics(), children: [
+            const AspectRatio(aspectRatio: 16 / 7.4, child: Bone(r: 10)),
+            const SizedBox(height: 26),
+            const Bone(w: 140, h: 18),
+            const SizedBox(height: 14),
+            Row(children: List.generate(4, (_) => const Expanded(child: Padding(padding: EdgeInsets.all(5), child: AspectRatio(aspectRatio: .8, child: Bone(r: 10)))))),
+            const SizedBox(height: 20),
+            const Bone(h: 96, r: 10),
+          ]),
+        ),
+      ),
+    ]);
+  }
+}
+
+/// Reminder pop-up (PRD 6.4): image, title, message, one button. Closing it records a dismissal.
+Future<void> showReminder(BuildContext context, WidgetRef ref, Map<String, dynamic> r) async {
+  final c = context.c;
+  final api = ref.read(apiProvider);
+  final id = r['id'] as String;
+  var clicked = false;
+  await showDialog<void>(
+    context: context,
+    builder: (d) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      backgroundColor: c.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card)),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Stack(children: [
+          if (r['image_url'] != null)
+            AspectRatio(aspectRatio: 16 / 10, child: TileImage(r['image_url'] as String?, radius: 0, padding: 0, fit: BoxFit.cover, memWidth: 900))
+          else
+            Container(height: 10, color: c.accentStrong),
+          Positioned(
+            right: 6,
+            top: 6,
+            child: IconButton.filled(
+              style: IconButton.styleFrom(backgroundColor: c.primary, foregroundColor: c.onPrimary),
+              tooltip: context.s.close,
+              onPressed: () => Navigator.pop(d),
+              icon: const Icon(LucideIcons.x, size: 18),
+            ),
+          ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(headingCase(context, r['title'] as String? ?? ''), style: context.t.section),
+            const SizedBox(height: 8),
+            Text(r['message'] as String? ?? '', style: context.t.body(size: 15, color: c.text2)),
+          ]),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+          child: FilledButton(
+            onPressed: () {
+              clicked = true;
+              Navigator.pop(d);
+            },
+            child: Text(r['button_text'] as String? ?? context.s.view),
+          ),
+        ),
+      ]),
+    ),
+  );
+  unawaited(api.dismissReminder(id, clicked: clicked).catchError((_) {}));
+  if (clicked && context.mounted) {
+    await openLink(context, r['link_type'] as String?, r['link_value'] as String?, (p) => context.push(p));
+  }
+}

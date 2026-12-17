@@ -71,3 +71,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.invite-staff]
 verify_jwt = true
+
+[functions.doc-url]
+verify_jwt = true

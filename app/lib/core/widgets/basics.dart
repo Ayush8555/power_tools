@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -342,7 +344,7 @@ abstract final class Art {
         cv.drawCircle(ctr, 6, Paint()..color = c.primary);
         for (var i = 0; i < 12; i++) {
           final a = i * 3.14159 / 6;
-          final o = Offset(r * .68 * (a == 0 ? 0 : 1) * 0 + r * .68 * _sin(a), -r * .68 * _cos(a));
+          final o = Offset(r * .68 * math.sin(a), -r * .68 * math.cos(a));
           cv.drawCircle(ctr + o, i % 3 == 0 ? 3.5 : 2, Paint()..color = c.muted);
         }
       });
@@ -358,20 +360,6 @@ abstract final class Art {
         cv.drawLine(Offset(s.width * .25, s.height * .15), Offset(s.width * .75, s.height * .85),
             Paint()..color = c.accentStrong..strokeWidth = 8..strokeCap = StrokeCap.round);
       });
-
-  static double _sin(double a) => _taylor(a, true);
-  static double _cos(double a) => _taylor(a, false);
-  static double _taylor(double a, bool sin) {
-    // tiny local helper to avoid importing dart:math in this widget file
-    var x = a % (2 * 3.141592653589793);
-    var term = sin ? x : 1.0, sum = term;
-    for (var n = 1; n < 10; n++) {
-      final k = sin ? 2 * n : 2 * n - 1;
-      term *= -x * x / (k * (k + 1));
-      sum += term;
-    }
-    return sum;
-  }
 }
 
 class _ArtPainter extends CustomPainter {

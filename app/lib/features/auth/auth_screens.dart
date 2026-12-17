@@ -1,0 +1,861 @@
+import 'dart:typed_data';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/data/api.dart';
+import '../../core/env.dart';
+import '../../core/services/push.dart';
+import '../../core/state/providers.dart';
+import '../../core/theme/theme.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/basics.dart';
+import '../../core/widgets/shell.dart';
+
+SupabaseClient get _sb => Supabase.instance.client;
+
+/// EN · हिं · తె · HING — switches the whole app at once.
+class LangChips extends ConsumerWidget {
+  const LangChips({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.c;
+    final cur = ref.watch(langProvider);
+    const opts = [('en', 'EN'), ('hi', 'हिं'), ('te', 'తె'), ('hi_Latn', 'HING')];
+    return Wrap(spacing: 6, children: [
+      for (final (tag, label) in opts)
+        ChoiceChip(
+          label: Text(label),
+          selected: cur == tag,
+          showCheckmark: false,
+          labelStyle: TextStyle(
+            fontFamily: tag == 'hi' ? 'Mukta' : (tag == 'te' ? 'HindGuntur' : 'Plex'),
+            fontWeight: FontWeight.w700,
+            color: cur == tag ? c.onPrimary : c.text,
+          ),
+          selectedColor: c.primary,
+          backgroundColor: c.surface,
+          side: BorderSide(color: cur == tag ? c.primary : c.line),
+          onSelected: (_) => ref.read(localeProvider.notifier).set(localeFromTag(tag)),
+        ),
+    ]);
+  }
+}
+
+class _AuthFrame extends StatelessWidget {
+  const _AuthFrame({required this.title, this.subtitle, required this.children, this.back = false});
+  final String title;
+  final String? subtitle;
+  final List<Widget> children;
+  final bool back;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 32), children: [
+          Row(children: [
+            if (back)
+              IconButton(
+                  onPressed: () => context.canPop() ? context.pop() : context.go('/signin'),
+                  icon: const Icon(LucideIcons.arrowLeft)),
+            const Spacer(),
+            const LangChips(),
+          ]),
+          const SizedBox(height: 28),
+          Text(Env.brand.toUpperCase(), style: context.t.section.copyWith(color: c.accent, fontSize: 16, letterSpacing: 1.2)),
+          const SizedBox(height: 6),
+          Text(headingCase(context, title), style: context.t.display),
+          if (subtitle != null) ...[
+            const SizedBox(height: 8),
+            Text(subtitle!, style: context.t.body(size: 15, color: c.text2)),
+          ],
+          const SizedBox(height: 28),
+          ...children,
+        ]),
+      ),
+    );
+  }
+}
+
+String? _req(BuildContext c, String? v) => (v == null || v.trim().isEmpty) ? c.s.required : null;
+String? _email(BuildContext c, String? v) =>
+    _req(c, v) ?? (RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v!.trim()) ? null : c.s.invalid_email);
+String? _mobile(BuildContext c, String? v) =>
+    _req(c, v) ?? (RegExp(r'^[6-9]\d{9}$').hasMatch(v!.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91(?=\d{10}$)'), '')) ? null : c.s.invalid_mobile);
+String? _pin(BuildContext c, String? v) => _req(c, v) ?? (RegExp(r'^[1-9]\d{5}$').hasMatch(v!.trim()) ? null : c.s.invalid_pincode);
+String? _pw(BuildContext c, String? v) =>
+    _req(c, v) ?? (v!.length >= 8 && RegExp(r'[A-Za-z]').hasMatch(v) && RegExp(r'\d').hasMatch(v) ? null : c.s.pw_rule);
+String? gstinCheck(BuildContext c, String? v, {bool optional = true}) {
+  final t = (v ?? '').trim().toUpperCase();
+  if (t.isEmpty) return optional ? null : c.s.required;
+  return RegExp(r'^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$').hasMatch(t) ? null : c.s.invalid_gstin;
+}
+
+String authError(BuildContext context, Object e) {
+  final s = context.s;
+  final m = e is AuthException ? e.message.toLowerCase() : e.toString().toLowerCase();
+  if (m.contains('invalid login')) return s.sign_in_error;
+  if (m.contains('not confirmed')) return s.email_not_confirmed;
+  if (m.contains('already registered') || m.contains('already been registered') || m.contains('exists')) return s.email_in_use;
+  if (m.contains('expired') || m.contains('invalid') && m.contains('otp') || m.contains('token')) return s.wrong_otp;
+  if (m.contains('rate') || m.contains('too many') || m.contains('seconds')) return s.too_many_tries;
+  if (m.contains('socket') || m.contains('network') || m.contains('host lookup')) return s.offline;
+  return s.error_generic;
+}
+
+class PasswordField extends StatefulWidget {
+  const PasswordField({super.key, required this.controller, required this.label, this.validator, this.action = TextInputAction.next, this.onSubmit});
+  final TextEditingController controller;
+  final String label;
+  final String? Function(String?)? validator;
+  final TextInputAction action;
+  final VoidCallback? onSubmit;
+  @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  bool hide = true;
+  @override
+  Widget build(BuildContext context) => TextFormField(
+        controller: widget.controller,
+        obscureText: hide,
+        textInputAction: widget.action,
+        autofillHints: const [AutofillHints.password],
+        validator: widget.validator,
+        onFieldSubmitted: (_) => widget.onSubmit?.call(),
+        decoration: InputDecoration(
+          labelText: widget.label,
+          prefixIcon: const Icon(LucideIcons.lockKeyhole, size: 20),
+          suffixIcon: IconButton(
+            icon: Icon(hide ? LucideIcons.eye : LucideIcons.eyeOff, size: 20),
+            onPressed: () => setState(() => hide = !hide),
+          ),
+        ),
+      );
+}
+
+class BusyButton extends StatelessWidget {
+  const BusyButton({super.key, required this.label, required this.busy, required this.onPressed});
+  final String label;
+  final bool busy;
+  final VoidCallback? onPressed;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 52,
+        child: FilledButton(
+          onPressed: busy ? null : onPressed,
+          child: busy
+              ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: context.c.onPrimary))
+              : Text(label),
+        ),
+      );
+}
+
+// ================================================================ sign in
+class SignInScreen extends ConsumerStatefulWidget {
+  const SignInScreen({super.key});
+  @override
+  ConsumerState<SignInScreen> createState() => _SignInScreenState();
+}
+
+class _SignInScreenState extends ConsumerState<SignInScreen> {
+  final form = GlobalKey<FormState>();
+  final email = TextEditingController(text: prefs.get('last_email') as String? ?? '');
+  final pw = TextEditingController();
+  bool busy = false;
+  String? error;
+
+  Future<void> _go() async {
+    if (!form.currentState!.validate()) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    final e = email.text.trim().toLowerCase();
+    try {
+      await _sb.auth.signInWithPassword(email: e, password: pw.text);
+      await prefs.put('last_email', e);
+      TextInput.finishAutofillContext();
+      ref.invalidate(profileProvider);
+    } on AuthException catch (x) {
+      if (!mounted) return;
+      if (x.message.toLowerCase().contains('not confirmed')) {
+        try {
+          await _sb.auth.resend(type: OtpType.signup, email: e);
+        } catch (_) {}
+        if (mounted) context.push('/otp?email=${Uri.encodeComponent(e)}');
+      }
+      setState(() => error = authError(context, x));
+    } catch (x) {
+      if (mounted) setState(() => error = authError(context, x));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final c = context.c;
+    return _AuthFrame(
+      title: s.welcome_back,
+      subtitle: s.sign_in,
+      children: [
+        Form(
+          key: form,
+          child: AutofillGroup(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              TextFormField(
+                controller: email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
+                validator: (v) => _email(context, v),
+                decoration: InputDecoration(labelText: s.email, prefixIcon: const Icon(LucideIcons.mail, size: 20)),
+              ),
+              const SizedBox(height: 14),
+              PasswordField(controller: pw, label: s.password, validator: (v) => _req(context, v), action: TextInputAction.done, onSubmit: _go),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(onPressed: () => context.push('/forgot'), child: Text(s.forgot_pw)),
+              ),
+              if (error != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(error!, style: context.t.body(color: c.danger, weight: FontWeight.w600)),
+                ),
+              BusyButton(label: s.sign_in, busy: busy, onPressed: _go),
+              const SizedBox(height: 22),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Text(s.new_here, style: context.t.body(color: c.text2)),
+                TextButton(onPressed: () => context.push('/signup'), child: Text(s.create_acc)),
+              ]),
+              const SizedBox(height: 18),
+              Wrap(alignment: WrapAlignment.center, spacing: 4, children: [
+                TextButton(onPressed: () => context.push('/page/privacy_policy'), child: Text(s.privacy_policy, style: context.t.label)),
+                TextButton(onPressed: () => context.push('/page/terms'), child: Text(s.terms, style: context.t.label)),
+              ]),
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ================================================================ sign up
+/// Photo chosen on the wholesale form waits here until the email is verified.
+List<int>? pendingShopPhoto;
+
+class SignUpScreen extends ConsumerStatefulWidget {
+  const SignUpScreen({super.key});
+  @override
+  ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends ConsumerState<SignUpScreen> {
+  final form = GlobalKey<FormState>();
+  String kind = 'retail';
+  final name = TextEditingController(), mobile = TextEditingController(), email = TextEditingController();
+  final pw = TextEditingController(), pw2 = TextEditingController(), city = TextEditingController(), pin = TextEditingController();
+  final firm = TextEditingController(), gstin = TextEditingController(), address = TextEditingController();
+  List<int>? photo;
+  bool agree = false, busy = false;
+  String? error;
+
+  Future<void> _go() async {
+    final s = context.s;
+    setState(() => error = null);
+    if (!form.currentState!.validate()) return;
+    if (!agree) return setState(() => error = s.must_agree);
+    setState(() => busy = true);
+    final e = email.text.trim().toLowerCase();
+    try {
+      final phone = mobile.text.replaceAll(RegExp(r'\D'), '');
+      await _sb.auth.signUp(email: e, password: pw.text, data: {
+        'kind': kind,
+        'owner_name': name.text.trim(),
+        'phone': phone.length > 10 ? phone.substring(phone.length - 10) : phone,
+        'city': city.text.trim(),
+        'pincode': pin.text.trim(),
+        'language': Api.serverLang(ref.read(langProvider)),
+        if (kind == 'wholesale') ...{
+          'firm_name': firm.text.trim(),
+          'gstin': gstin.text.trim().toUpperCase(),
+          'address': address.text.trim(),
+        },
+      });
+      pendingShopPhoto = kind == 'wholesale' ? photo : null;
+      await prefs.put('last_email', e);
+      if (mounted) context.push('/otp?email=${Uri.encodeComponent(e)}');
+    } catch (x) {
+      if (mounted) setState(() => error = authError(context, x));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _pick() async {
+    final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1280, imageQuality: 80);
+    if (f == null) return;
+    final b = await f.readAsBytes();
+    setState(() => photo = b);
+  }
+
+  Widget _kindCard(String k, IconData icon, String title, String sub) {
+    final c = context.c;
+    final on = kind == k;
+    return Expanded(
+      child: Material(
+        color: on ? c.primary : c.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: on ? c.primary : c.line, width: 1.4)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Radii.card),
+          onTap: () => setState(() => kind = k),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(icon, color: on ? c.onPrimary : c.accent, size: 24),
+                const Spacer(),
+                Icon(on ? LucideIcons.circleCheck : LucideIcons.circle, size: 20, color: on ? c.onPrimary : c.muted),
+              ]),
+              const SizedBox(height: 12),
+              Text(title, style: context.t.body(size: 15, weight: FontWeight.w700, color: on ? c.onPrimary : c.text)),
+              const SizedBox(height: 2),
+              Text(sub, style: context.t.body(size: 12.5, color: on ? c.onPrimary.withValues(alpha: .8) : c.text2)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    final c = context.c;
+    const gap = SizedBox(height: 14);
+    return _AuthFrame(
+      title: s.create_acc,
+      back: true,
+      children: [
+        Text(s.i_am_a, style: context.t.label),
+        const SizedBox(height: 8),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _kindCard('retail', LucideIcons.user, s.retail_title, s.retail_sub),
+            const SizedBox(width: 10),
+            _kindCard('wholesale', LucideIcons.store, s.wholesale_title, s.wholesale_sub),
+          ]),
+        ),
+        if (kind == 'wholesale')
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(LucideIcons.info, size: 16, color: c.info),
+              const SizedBox(width: 6),
+              Expanded(child: Text(s.wait_approval, style: context.t.body(size: 12.5, color: c.text2))),
+            ]),
+          ),
+        const SizedBox(height: 20),
+        Form(
+          key: form,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(s.your_details, style: context.t.section.copyWith(fontSize: 17)),
+            const SizedBox(height: 10),
+            TextFormField(
+                controller: name,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                validator: (v) => _req(context, v),
+                decoration: InputDecoration(labelText: s.owner_name)),
+            gap,
+            TextFormField(
+                controller: mobile,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')), LengthLimitingTextInputFormatter(14)],
+                validator: (v) => _mobile(context, v),
+                decoration: InputDecoration(labelText: s.mobile, prefixText: '+91 ')),
+            gap,
+            TextFormField(
+                controller: email,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: (v) => _email(context, v),
+                decoration: InputDecoration(labelText: s.email)),
+            gap,
+            PasswordField(controller: pw, label: s.password, validator: (v) => _pw(context, v)),
+            Padding(padding: const EdgeInsets.only(top: 4, left: 4), child: Text(s.pw_rule, style: context.t.label)),
+            gap,
+            PasswordField(
+                controller: pw2, label: s.confirm_password, validator: (v) => v != pw.text ? s.pw_mismatch : null),
+            gap,
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                  child: TextFormField(
+                      controller: city,
+                      textCapitalization: TextCapitalization.words,
+                      validator: (v) => _req(context, v),
+                      decoration: InputDecoration(labelText: s.city))),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: TextFormField(
+                      controller: pin,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                      validator: (v) => _pin(context, v),
+                      decoration: InputDecoration(labelText: s.pincode))),
+            ]),
+            if (kind == 'wholesale') ...[
+              gap,
+              TextFormField(
+                  controller: firm,
+                  textCapitalization: TextCapitalization.words,
+                  validator: (v) => _req(context, v),
+                  decoration: InputDecoration(labelText: s.firm_name)),
+              gap,
+              TextFormField(
+                  controller: gstin,
+                  textCapitalization: TextCapitalization.characters,
+                  inputFormatters: [LengthLimitingTextInputFormatter(15)],
+                  validator: (v) => gstinCheck(context, v),
+                  decoration: InputDecoration(labelText: s.gstin_opt)),
+              gap,
+              TextFormField(
+                  controller: address,
+                  minLines: 2,
+                  maxLines: 4,
+                  validator: (v) => _req(context, v),
+                  decoration: InputDecoration(labelText: s.shop_address, alignLabelWithHint: true)),
+              gap,
+              Text(s.shop_photo_opt, style: context.t.label),
+              const SizedBox(height: 6),
+              Row(children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(Radii.card)),
+                  clipBehavior: Clip.antiAlias,
+                  child: photo == null
+                      ? Icon(LucideIcons.store, color: c.muted)
+                      : Image.memory(Uint8ListX.from(photo!), fit: BoxFit.cover),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                    onPressed: _pick,
+                    icon: const Icon(LucideIcons.imagePlus, size: 18),
+                    label: Text(photo == null ? s.add_photo : s.change_photo)),
+              ]),
+            ],
+            const SizedBox(height: 16),
+            InkWell(
+              onTap: () => setState(() => agree = !agree),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Checkbox(value: agree, onChanged: (v) => setState(() => agree = v ?? false)),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Wrap(children: [
+                      Text(s.agree_terms, style: context.t.body(color: c.text2)),
+                      TextButton(
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 28)),
+                          onPressed: () => context.push('/page/terms'),
+                          child: Text(s.terms)),
+                      const Text('  '),
+                      TextButton(
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero, minimumSize: const Size(0, 28)),
+                          onPressed: () => context.push('/page/privacy_policy'),
+                          child: Text(s.privacy_policy)),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+            if (error != null)
+              Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(error!, style: context.t.body(color: c.danger, weight: FontWeight.w600))),
+            const SizedBox(height: 8),
+            BusyButton(label: s.send_otp, busy: busy, onPressed: _go),
+          ]),
+        ),
+      ],
+    );
+  }
+}
+
+abstract final class Uint8ListX {
+  static Uint8List from(List<int> b) => b is Uint8List ? b : Uint8List.fromList(b);
+}
+
+// ================================================================ OTP
+class OtpScreen extends ConsumerStatefulWidget {
+  const OtpScreen({super.key, required this.email});
+  final String email;
+  @override
+  ConsumerState<OtpScreen> createState() => _OtpScreenState();
+}
+
+class _OtpScreenState extends ConsumerState<OtpScreen> {
+  final code = TextEditingController();
+  int wait = 30;
+  Timer? t;
+  bool busy = false;
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick();
+  }
+
+  void _tick() {
+    wait = 30;
+    t?.cancel();
+    t = Timer.periodic(const Duration(seconds: 1), (x) {
+      if (!mounted) return x.cancel();
+      setState(() => wait--);
+      if (wait <= 0) x.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    t?.cancel();
+    code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    if (code.text.length != 6) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await _sb.auth.verifyOTP(type: OtpType.signup, email: widget.email, token: code.text);
+      final photo = pendingShopPhoto;
+      if (photo != null) {
+        try {
+          final api = ref.read(apiProvider);
+          await api.setShopPhoto(await api.uploadCustomerPhoto(photo, 'shop.jpg'));
+        } catch (_) {/* photo can be added later from profile */}
+        pendingShopPhoto = null;
+      }
+      ref.invalidate(profileProvider);
+      if (mounted) context.go('/splash');
+    } catch (x) {
+      if (mounted) setState(() => error = authError(context, x));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    return _AuthFrame(
+      title: s.enter_otp,
+      subtitle: s.otp_sent_to(widget.email),
+      back: true,
+      children: [
+        OtpBoxes(controller: code, onDone: _verify),
+        if (error != null)
+          Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(error!, style: context.t.body(color: context.c.danger, weight: FontWeight.w600))),
+        const SizedBox(height: 20),
+        BusyButton(label: s.verify, busy: busy, onPressed: _verify),
+        const SizedBox(height: 12),
+        Center(
+          child: wait > 0
+              ? Text(s.resend_in(wait), style: context.t.label)
+              : TextButton(
+                  onPressed: () async {
+                    try {
+                      await _sb.auth.resend(type: OtpType.signup, email: widget.email);
+                      _tick();
+                    } catch (x) {
+                      if (context.mounted) setState(() => error = authError(context, x));
+                    }
+                  },
+                  child: Text(s.resend)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Six boxes over one hidden field: paste and SMS/email autofill both work.
+class OtpBoxes extends StatefulWidget {
+  const OtpBoxes({super.key, required this.controller, required this.onDone});
+  final TextEditingController controller;
+  final VoidCallback onDone;
+  @override
+  State<OtpBoxes> createState() => _OtpBoxesState();
+}
+
+class _OtpBoxesState extends State<OtpBoxes> {
+  final focus = FocusNode();
+  @override
+  void dispose() {
+    focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final v = widget.controller.text;
+    return GestureDetector(
+      onTap: () => focus.requestFocus(),
+      child: Stack(children: [
+        Opacity(
+          opacity: 0,
+          child: TextField(
+            controller: widget.controller,
+            focusNode: focus,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+            onChanged: (t) {
+              setState(() {});
+              if (t.length == 6) widget.onDone();
+            },
+          ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: List.generate(6, (i) {
+            final active = i == v.length && focus.hasFocus;
+            return Container(
+              width: 48,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(Radii.input),
+                border: Border.all(color: active ? c.primary : c.line, width: active ? 2 : 1),
+              ),
+              child: Text(i < v.length ? v[i] : '', style: context.t.code.copyWith(fontSize: 22)),
+            );
+          }),
+        ),
+      ]),
+    );
+  }
+}
+
+// ================================================================ forgot password
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
+  const ForgotPasswordScreen({super.key});
+  @override
+  ConsumerState<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+}
+
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
+  final form = GlobalKey<FormState>();
+  final email = TextEditingController(text: prefs.get('last_email') as String? ?? '');
+  final code = TextEditingController(), pw = TextEditingController(), pw2 = TextEditingController();
+  bool sent = false, busy = false;
+  String? error;
+
+  Future<void> _send() async {
+    if (_email(context, email.text) != null) return setState(() => error = context.s.invalid_email);
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await _sb.auth.resetPasswordForEmail(email.text.trim().toLowerCase());
+      setState(() => sent = true);
+    } catch (x) {
+      if (mounted) setState(() => error = authError(context, x));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _reset() async {
+    if (!form.currentState!.validate() || code.text.length != 6) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await _sb.auth.verifyOTP(type: OtpType.recovery, email: email.text.trim().toLowerCase(), token: code.text);
+      await _sb.auth.updateUser(UserAttributes(password: pw.text));
+      if (!mounted) return;
+      toast(context, context.s.password_updated);
+      ref.invalidate(profileProvider);
+      context.go('/splash');
+    } catch (x) {
+      if (mounted) setState(() => error = authError(context, x));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    return _AuthFrame(
+      title: s.forgot_pw.replaceAll('?', ''),
+      subtitle: sent ? s.otp_sent_to(email.text.trim()) : null,
+      back: true,
+      children: [
+        if (!sent) ...[
+          TextField(
+              controller: email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: InputDecoration(labelText: s.email, prefixIcon: const Icon(LucideIcons.mail, size: 20))),
+          const SizedBox(height: 18),
+          if (error != null)
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(error!, style: context.t.body(color: context.c.danger))),
+          BusyButton(label: s.send_otp, busy: busy, onPressed: _send),
+        ] else
+          Form(
+            key: form,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              OtpBoxes(controller: code, onDone: () {}),
+              const SizedBox(height: 18),
+              PasswordField(controller: pw, label: s.new_password, validator: (v) => _pw(context, v)),
+              const SizedBox(height: 14),
+              PasswordField(
+                  controller: pw2,
+                  label: s.confirm_password,
+                  action: TextInputAction.done,
+                  validator: (v) => v != pw.text ? s.pw_mismatch : null),
+              const SizedBox(height: 18),
+              if (error != null)
+                Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(error!, style: context.t.body(color: context.c.danger))),
+              BusyButton(label: s.update_password, busy: busy, onPressed: _reset),
+              TextButton(onPressed: busy ? null : _send, child: Text(s.resend)),
+            ]),
+          ),
+      ],
+    );
+  }
+}
+
+// ================================================================ waiting / rejected / blocked
+class WaitingScreen extends ConsumerWidget {
+  const WaitingScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.s;
+    final c = context.c;
+    final p = ref.watch(profileProvider).value;
+    final settings = ref.watch(_settingsProvider).value ?? const {};
+    final phone = settings['support_phone'] as String?;
+    final wa = settings['support_whatsapp'] as String?;
+    final (title, body, art) = switch (p?.status) {
+      'rejected' => (s.acc_rejected, p?.rejectReason == null ? null : '${s.reason}: ${p!.rejectReason}', Art.noData(context)),
+      'blocked' => (s.acc_blocked, null, Art.offline(context)),
+      _ => (s.wait_approval, null, Art.clock(context)),
+    };
+    return Scaffold(
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () => ref.read(profileProvider.notifier).refresh(),
+          child: ListView(padding: const EdgeInsets.all(24), children: [
+            Row(children: [const Spacer(), const LangChips()]),
+            const SizedBox(height: 40),
+            SizedBox(height: 160, child: art),
+            const SizedBox(height: 24),
+            Text(title, textAlign: TextAlign.center, style: context.t.body(size: 18, weight: FontWeight.w700)),
+            if (body != null) ...[
+              const SizedBox(height: 8),
+              Text(body, textAlign: TextAlign.center, style: context.t.body(color: c.text2)),
+            ],
+            if (p != null) ...[
+              const SizedBox(height: 24),
+              KCard(
+                child: Column(children: [
+                  InfoRow(s.owner_name, p.ownerName),
+                  if (p.firmName != null) InfoRow(s.firm_name, p.firmName!),
+                  InfoRow(s.email, p.email ?? ''),
+                  InfoRow(s.account_type, p.requestedType == 'wholesale' ? s.wholesale : s.retail),
+                ]),
+              ),
+            ],
+            const SizedBox(height: 24),
+            if (phone != null && phone.isNotEmpty)
+              FilledButton.icon(
+                onPressed: () => launchUrl(Uri.parse('tel:$phone')),
+                icon: const Icon(LucideIcons.phone, size: 18),
+                label: Text(s.call_us),
+              ),
+            const SizedBox(height: 10),
+            if (wa != null && wa.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(Uri.parse('https://wa.me/${wa.replaceAll(RegExp(r'\D'), '')}'), mode: LaunchMode.externalApplication),
+                icon: const Icon(LucideIcons.messageCircle, size: 18),
+                label: Text(s.whatsapp_us),
+              ),
+            const SizedBox(height: 10),
+            TextButton(onPressed: () => signOut(ref), child: Text(s.logout)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+final _settingsProvider = FutureProvider<Map<String, dynamic>>((ref) => ref.read(apiProvider).publicSettings());
+final publicSettingsProvider = _settingsProvider;
+
+// ================================================================ notification permission (PRD 6.2)
+class NotificationPermissionScreen extends ConsumerWidget {
+  const NotificationPermissionScreen({super.key});
+
+  Future<void> _finish(BuildContext context, WidgetRef ref, bool ask) async {
+    if (ask && await Push.requestPermission()) await Push.register(ref.read(apiProvider));
+    await prefs.put('asked_push', true);
+    if (context.mounted) context.go('/home');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.s;
+    final c = context.c;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(children: [
+            const Spacer(),
+            Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle),
+              child: Icon(LucideIcons.bellRing, size: 54, color: c.accent),
+            ),
+            const SizedBox(height: 28),
+            Text(s.notif_perm_title, textAlign: TextAlign.center, style: context.t.screenHeading),
+            const SizedBox(height: 12),
+            Text(s.notif_perm_body, textAlign: TextAlign.center, style: context.t.body(size: 15, color: c.text2)),
+            const Spacer(),
+            SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton(onPressed: () => _finish(context, ref, true), child: Text(s.allow_notifications))),
+            const SizedBox(height: 8),
+            TextButton(onPressed: () => _finish(context, ref, false), child: Text(s.not_now)),
+          ]),
+        ),
+      ),
+    );
+  }
+}
