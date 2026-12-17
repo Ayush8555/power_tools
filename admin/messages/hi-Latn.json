@@ -163,7 +163,8 @@
   "code_taken": "Ye code doosre product ka hai.",
   "bad_login": "Email ya password galat hai.",
   "price_must_be_above_0": "Daam 0 se zyada hona chahiye.",
-  "name_and_email_required": "Naam aur email zaroori hain."
+  "name_and_email_required": "Naam aur email zaroori hain.",
+  "last_owner": "Dukaan mein kam se kam ek chalu owner hona zaroori hai"
  },
  "login": {
   "title": "Sign in",
@@ -1328,6 +1329,103 @@
    "stock": "Stock",
    "alert_level": "Alert",
    "pending_demand": "Pending"
+  }
+ },
+ "adm": {
+  "title": "Admin Users",
+  "sub": "Jo log is panel mein sign in kar sakte hain",
+  "add": "+ Admin Jodein",
+  "role": {
+   "owner": "Owner",
+   "manager": "Manager",
+   "dispatch": "Dispatch"
+  },
+  "roleHint": {
+   "owner": "Sab kuch, admin users aur settings samet.",
+   "manager": "Admin users aur settings chhodkar sab kuch.",
+   "dispatch": "Sirf orders, challan aur stock jodna."
+  },
+  "roleLabel": "Role",
+  "language": "Bhasha",
+  "you": "aap",
+  "off": "band",
+  "active": "Sign in kar sakte hain",
+  "added": "Joda {at}",
+  "yes": "Haan, badlein",
+  "roleTitle": "{name} ko {role} banayein?",
+  "offTitle": "{name} ko band karein?",
+  "offText": "Wo sign in nahi kar payenge. Unka purana kaam activity log mein rahega. Phir se chalu kar sakte hain.",
+  "reset": "Naya password",
+  "resetTitle": "{name} ko naya password dein?",
+  "resetText": "Unka purana password kaam nahi karega. Aapko dene ke liye ek temporary password dikhega.",
+  "pwTitle": "Temporary password",
+  "pwText": "Ye admin ko dein. Sign in ke baad wo profile menu se password badal lein.",
+  "pwOnce": "Ye password sirf ek baar dikhega.",
+  "email": "Email",
+  "tempPassword": "Temporary password",
+  "done": "Ho gaya",
+  "name": "Naam",
+  "cancel": "Cancel",
+  "create": "Admin Jodein",
+  "addNote": "Temporary password se sign-in banega. Koi email nahi jayega."
+ },
+ "set": {
+  "title": "Settings",
+  "save": "Settings Save",
+  "unsaved": "Badlav save nahi hue",
+  "manage": "dekhein",
+  "sec": {
+   "shop": "Dukaan",
+   "orders": "Orders aur rate",
+   "alerts": "Email alerts",
+   "app": "App",
+   "pages": "Policy pages"
+  },
+  "f": {
+   "shop_name": "Dukaan ka naam",
+   "gstin": "GSTIN",
+   "address": "Pata",
+   "support_phone": "Support phone",
+   "support_whatsapp": "Support WhatsApp",
+   "logo": "Logo",
+   "logoHint": "Chaukor tasveer. Challan aur sign-in screen par lagegi.",
+   "min_order_value": "Kam se kam order ₹",
+   "minOrderHint": "0 = koi minimum nahi",
+   "low_stock_default": "Naye product ka kam-stock alert",
+   "lowStockHint": "Har product ka apna level bhi ho sakta hai",
+   "block_orders_above_stock": "Stock se zyada order rokein",
+   "blockHint": "Band: customer zyada order kar sakte hain; zyada wala pending item banega.",
+   "show_mrp_to_retail": "Retail customers ko MRP dikhayein",
+   "mrpHint": "Rate ke paas kata hua dikhega",
+   "coupons_enabled": "App mein coupons",
+   "catalogue_margin_pct": "Catalogue margin %",
+   "owner_email": "Owner ka email",
+   "ownerEmailHint": "Naye order, nayi request aur subah 9 baje ki stock report yahan aayegi",
+   "admin_url": "Admin panel ka web address",
+   "adminUrlHint": "Email mein \"Kholein\" link ke liye",
+   "alert_emails": "Alert email bhejein",
+   "alertHint": "Agar sirf panel ki ghanti chahiye to band karein",
+   "min_app_version": "Kam se kam app version",
+   "versionHint": "Purane app ko update karna hoga, jaise 1.2.0",
+   "maintenance_message": "Maintenance message",
+   "maintenanceHint": "Bhara ho to app mein sirf ye message dikhega aur koi order nahi kar payega. Normal ke liye khaali chhodein."
+  },
+  "maintenanceOn": "Jab tak ye bhara hai, app customers ke liye band hai.",
+  "page": {
+   "privacy_policy": "Privacy Policy",
+   "terms": "Terms",
+   "about_us": "Hamare baare mein"
+  },
+  "pagesHint": "App aur public web page par dikhega. Khaali bhasha mein English dikhega.",
+  "openPublic": "Web page kholein",
+  "v": {
+   "required": "Kripya ise bharein",
+   "email": "Sahi email likhein",
+   "phone": "Phone number likhein, jaise +91 98480 12345",
+   "gstin": "GSTIN 15 akshar ka ho, jaise 36ABCDE1234F1Z5",
+   "version": "1.2.0 jaisa likhein",
+   "number": "0 ya zyada likhein",
+   "fix": "Kripya laal nishaan wale box theek karein"
   }
  }
 }

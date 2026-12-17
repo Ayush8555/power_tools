@@ -3,7 +3,7 @@ export function errKey(e: unknown): { key: string; values?: Record<string, strin
   const m = (e as { message?: string })?.message ?? String(e ?? '');
   const known = ['not_allowed', 'price_category_required', 'reason_required', 'discount_0_to_50', 'qty_required', 'confirm_first',
     'too_late_for_discount', 'amount_required', 'total_below_zero', 'too_late', 'bad_qty', 'no_items', 'not_found',
-    'bookings_of_one_customer_only', 'price_must_be_above_0', 'name_and_email_required', 'unknown_report', 'not_enough_stock', 'email_in_use', 'service_key_missing'];
+    'bookings_of_one_customer_only', 'price_must_be_above_0', 'name_and_email_required', 'unknown_report', 'not_enough_stock', 'email_in_use', 'service_key_missing', 'last_owner'];
   const hc = m.match(/has_customers:(\d+)/);
   if (hc) return { key: 'has_customers', values: { n: hc[1] } };
   const bq = m.match(/bad_qty:(\S+)/);

@@ -13,3 +13,20 @@ select r.id as reminder_id,
 from public.reminders r;
 revoke all on public.admin_reminder_stats from anon;
 grant select on public.admin_reminder_stats to authenticated;
+
+-- An admin may edit their own name and language, but only an owner changes roles or turns admins off,
+-- and the shop can never be left without an active owner.
+create or replace function public.guard_admin_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (new.role is distinct from old.role or new.is_active is distinct from old.is_active or new.auth_user_id is distinct from old.auth_user_id)
+     and not public.is_owner() and current_user not in ('postgres', 'service_role', 'supabase_admin') then
+    raise exception 'not_allowed';
+  end if;
+  if old.role = 'owner' and old.is_active and (new.role <> 'owner' or not new.is_active)
+     and not exists(select 1 from public.admins where role = 'owner' and is_active and id <> old.id) then
+    raise exception 'last_owner';
+  end if;
+  return new;
+end $$;
+create trigger t_admins_guard before update on public.admins for each row execute function public.guard_admin_update();

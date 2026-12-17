@@ -163,7 +163,8 @@
   "code_taken": "This code is already used by another product.",
   "bad_login": "Email or password is wrong.",
   "price_must_be_above_0": "Price must be more than 0.",
-  "name_and_email_required": "Name and email are required."
+  "name_and_email_required": "Name and email are required.",
+  "last_owner": "The shop must keep at least one active owner"
  },
  "login": {
   "title": "Sign in",
@@ -1328,6 +1329,103 @@
    "stock": "Stock",
    "alert_level": "Alert at",
    "pending_demand": "Pending"
+  }
+ },
+ "adm": {
+  "title": "Admin Users",
+  "sub": "People who can sign in to this panel",
+  "add": "+ Add Admin",
+  "role": {
+   "owner": "Owner",
+   "manager": "Manager",
+   "dispatch": "Dispatch"
+  },
+  "roleHint": {
+   "owner": "Everything, including admin users and settings.",
+   "manager": "Everything except admin users and settings.",
+   "dispatch": "Orders, challans and adding stock only."
+  },
+  "roleLabel": "Role",
+  "language": "Language",
+  "you": "you",
+  "off": "turned off",
+  "active": "Can sign in",
+  "added": "Added {at}",
+  "yes": "Yes, change",
+  "roleTitle": "Make {name} a {role}?",
+  "offTitle": "Turn off {name}?",
+  "offText": "They will not be able to sign in. Their past work stays in the activity log. You can turn them on again.",
+  "reset": "New password",
+  "resetTitle": "Give {name} a new password?",
+  "resetText": "Their old password stops working. You will see a temporary password to give them.",
+  "pwTitle": "Temporary password",
+  "pwText": "Give these to the admin. After signing in they should change the password from their profile menu.",
+  "pwOnce": "This password is shown only once.",
+  "email": "Email",
+  "tempPassword": "Temporary password",
+  "done": "Done",
+  "name": "Name",
+  "cancel": "Cancel",
+  "create": "Add Admin",
+  "addNote": "A sign-in is made with a temporary password. Nothing is emailed."
+ },
+ "set": {
+  "title": "Settings",
+  "save": "Save Settings",
+  "unsaved": "Changes not saved",
+  "manage": "manage",
+  "sec": {
+   "shop": "Shop",
+   "orders": "Orders and prices",
+   "alerts": "Email alerts",
+   "app": "App",
+   "pages": "Policy pages"
+  },
+  "f": {
+   "shop_name": "Shop name",
+   "gstin": "GSTIN",
+   "address": "Address",
+   "support_phone": "Support phone",
+   "support_whatsapp": "Support WhatsApp",
+   "logo": "Logo",
+   "logoHint": "Square picture. Used on challans and the sign-in screen.",
+   "min_order_value": "Minimum order value ₹",
+   "minOrderHint": "0 = no minimum",
+   "low_stock_default": "Low-stock alert level for new products",
+   "lowStockHint": "Each product can still have its own level",
+   "block_orders_above_stock": "Block orders above stock",
+   "blockHint": "Off: customers can order more; the extra becomes pending items.",
+   "show_mrp_to_retail": "Show MRP to retail customers",
+   "mrpHint": "Shown crossed out next to the price",
+   "coupons_enabled": "Coupons in the app",
+   "catalogue_margin_pct": "Catalogue margin %",
+   "owner_email": "Owner email",
+   "ownerEmailHint": "New orders, new requests and the 9 AM stock summary go here",
+   "admin_url": "Admin panel web address",
+   "adminUrlHint": "Used for \"Open\" links in emails",
+   "alert_emails": "Send alert emails",
+   "alertHint": "Turn off if you only want the bell in this panel",
+   "min_app_version": "Minimum app version",
+   "versionHint": "Older apps must update before use, e.g. 1.2.0",
+   "maintenance_message": "Maintenance message",
+   "maintenanceHint": "If filled, the app shows only this message and nobody can order. Leave empty for normal use."
+  },
+  "maintenanceOn": "The app is closed for customers while this is filled.",
+  "page": {
+   "privacy_policy": "Privacy Policy",
+   "terms": "Terms",
+   "about_us": "About us"
+  },
+  "pagesHint": "Shown in the app and on the public web page. Empty languages show English.",
+  "openPublic": "Open web page",
+  "v": {
+   "required": "Please fill this",
+   "email": "Enter a valid email",
+   "phone": "Enter a phone number, e.g. +91 98480 12345",
+   "gstin": "GSTIN should be 15 characters, e.g. 36ABCDE1234F1Z5",
+   "version": "Use the form 1.2.0",
+   "number": "Enter 0 or more",
+   "fix": "Please fix the marked boxes"
   }
  }
 }
