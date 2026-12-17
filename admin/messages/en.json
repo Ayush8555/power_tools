@@ -1027,5 +1027,98 @@
   "needPdf": "Please upload the PDF",
   "catalogueName": "Catalogue name",
   "cover": "Cover picture (optional)"
+ },
+ "rem": {
+  "title": "Reminders",
+  "sub": "A pop-up customers see when they open the app",
+  "add": "+ New Reminder",
+  "none": "No reminders here",
+  "col": {
+   "title": "Reminder",
+   "audience": "Who",
+   "dates": "Dates",
+   "mode": "Shows",
+   "state": "Status",
+   "seen": "Seen / Closed"
+  },
+  "seenClosed": "Seen by {seen} · Closed by {closed}",
+  "noEnd": "No end",
+  "prio": "Priority {n}",
+  "aud": {
+   "all": "Everyone",
+   "retail": "Retail",
+   "wholesale": "Wholesale",
+   "price_category": "Price categories",
+   "customers": "Chosen customers"
+  },
+  "state": {
+   "all": "All",
+   "live": "Showing now",
+   "scheduled": "Starts later",
+   "draft": "Draft",
+   "stopped": "Stopped",
+   "ended": "Ended"
+  },
+  "mode": {
+   "once": "Once",
+   "every_open": "Every app open",
+   "daily": "Once a day"
+  },
+  "modeHint": {
+   "once": "Not shown again after the customer closes it",
+   "every_open": "Shown each time until the end date",
+   "daily": "Shown again the next day after closing"
+  },
+  "prioName": {
+   "1": "1 — Highest",
+   "2": "2 — Normal",
+   "3": "3 — Low"
+  },
+  "sec": {
+   "message": "Message",
+   "button": "Button (optional)",
+   "who": "Who and when"
+  },
+  "f": {
+   "title": "Title",
+   "message": "Message",
+   "image": "Picture (optional)",
+   "imageHint": "JPG, PNG or WebP up to 2 MB. Shown 16:9.",
+   "button": "Button text",
+   "start": "Start",
+   "end": "End",
+   "endHint": "Empty = until you stop it",
+   "mode": "How often",
+   "priority": "Priority",
+   "priorityHint": "Only one pop-up shows per open: highest priority, then newest.",
+   "push": "Also send as push notification"
+  },
+  "pushedAt": "Push sent {at}",
+  "v": {
+   "title": "Please write the English title",
+   "message": "Please write the English message",
+   "link": "Please choose where the button goes",
+   "button": "Please write the button text",
+   "audience": "Please choose at least one",
+   "start": "Please choose the start time",
+   "end": "End must be after start",
+   "fix": "Please fix the marked boxes"
+  },
+  "publishTitle": "Publish this reminder?",
+  "publishText": "Customers will see it when they open the app from the start time.",
+  "publishTextPush": "Customers will see it when they open the app, and a push notification is sent at the start time.",
+  "publish": "Publish",
+  "saveChanges": "Save changes",
+  "saveDraft": "Save as draft",
+  "published": "Reminder is published",
+  "draftSaved": "Draft saved",
+  "stop": "Stop",
+  "stopped": "Reminder stopped",
+  "stopTitle": "Stop this reminder?",
+  "stopText": "Customers will not see it any more. You can publish it again later.",
+  "delete": "Delete",
+  "deleteTitle": "Delete this reminder?",
+  "deleteText": "It will be stopped and removed from this list.",
+  "nowState": "Now: {s}"
  }
 }

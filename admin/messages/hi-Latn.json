@@ -1027,5 +1027,98 @@
   "needPdf": "Kripya PDF upload karein",
   "catalogueName": "Catalogue ka naam",
   "cover": "Cover tasveer (zaroori nahi)"
+ },
+ "rem": {
+  "title": "Reminders",
+  "sub": "App kholte hi customers ko dikhne wala pop-up",
+  "add": "+ Naya Reminder",
+  "none": "Yahan koi reminder nahi",
+  "col": {
+   "title": "Reminder",
+   "audience": "Kise",
+   "dates": "Tareekh",
+   "mode": "Kab dikhe",
+   "state": "Status",
+   "seen": "Dekha / Band kiya"
+  },
+  "seenClosed": "{seen} ne dekha · {closed} ne band kiya",
+  "noEnd": "Koi end nahi",
+  "prio": "Priority {n}",
+  "aud": {
+   "all": "Sabhi",
+   "retail": "Retail",
+   "wholesale": "Wholesale",
+   "price_category": "Price categories",
+   "customers": "Chune hue customers"
+  },
+  "state": {
+   "all": "Sabhi",
+   "live": "Abhi dikh raha",
+   "scheduled": "Baad mein shuru",
+   "draft": "Draft",
+   "stopped": "Roka gaya",
+   "ended": "Khatam"
+  },
+  "mode": {
+   "once": "Ek baar",
+   "every_open": "Har baar app kholne par",
+   "daily": "Din mein ek baar"
+  },
+  "modeHint": {
+   "once": "Customer ke band karne ke baad dobara nahi dikhega",
+   "every_open": "Aakhri tareekh tak har baar dikhega",
+   "daily": "Band karne ke baad agle din phir dikhega"
+  },
+  "prioName": {
+   "1": "1 — Sabse zyada",
+   "2": "2 — Normal",
+   "3": "3 — Kam"
+  },
+  "sec": {
+   "message": "Message",
+   "button": "Button (zaroori nahi)",
+   "who": "Kise aur kab"
+  },
+  "f": {
+   "title": "Title",
+   "message": "Message",
+   "image": "Tasveer (zaroori nahi)",
+   "imageHint": "JPG, PNG ya WebP, 2 MB tak. 16:9 mein dikhegi.",
+   "button": "Button par likha",
+   "start": "Shuru",
+   "end": "Khatam",
+   "endHint": "Khaali = jab tak aap na rokein",
+   "mode": "Kitni baar",
+   "priority": "Priority",
+   "priorityHint": "Har baar ek hi pop-up: sabse oonchi priority, phir sabse naya.",
+   "push": "Push notification bhi bhejein"
+  },
+  "pushedAt": "Push bheja {at}",
+  "v": {
+   "title": "Kripya English title likhein",
+   "message": "Kripya English message likhein",
+   "link": "Kripya chunein ki button kahan le jaye",
+   "button": "Kripya button ka text likhein",
+   "audience": "Kripya kam se kam ek chunein",
+   "start": "Kripya shuru ka samay chunein",
+   "end": "Khatam, shuru ke baad hona chahiye",
+   "fix": "Kripya laal nishaan wale box theek karein"
+  },
+  "publishTitle": "Ye reminder chalu karein?",
+  "publishText": "Shuru ke samay se customers app kholte hi ise dekhenge.",
+  "publishTextPush": "Customers app kholte hi ise dekhenge, aur shuru ke samay push notification jayega.",
+  "publish": "Publish",
+  "saveChanges": "Badlav save karein",
+  "saveDraft": "Draft save karein",
+  "published": "Reminder chalu ho gaya",
+  "draftSaved": "Draft save hua",
+  "stop": "Rokein",
+  "stopped": "Reminder rok diya",
+  "stopTitle": "Ye reminder rokein?",
+  "stopText": "Customers ko ye ab nahi dikhega. Baad mein phir chalu kar sakte hain.",
+  "delete": "Hatayein",
+  "deleteTitle": "Ye reminder hatayein?",
+  "deleteText": "Ye ruk jayega aur is list se hat jayega.",
+  "nowState": "Abhi: {s}"
  }
 }
