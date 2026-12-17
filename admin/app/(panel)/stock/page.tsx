@@ -27,8 +27,8 @@ function Stock() {
   const sp = useSearchParams();
   const canPrice = can(me.role, 'manager');
   const cat = useCatalog();
-  const [catId, setCatId] = useState<string>('all');
-  const [subId, setSubId] = useState<string | null>(null);
+  const [catId, setCatId] = useState<string>(sp.get('cat') ?? 'all');
+  const [subId, setSubId] = useState<string | null>(sp.get('sub'));
   const [q, setQ] = useState(sp.get('q') ?? '');
   const dq = useDebounced(q.trim(), 300);
   const [filter, setFilter] = useState<'all' | 'low' | 'out'>((sp.get('filter') as 'low' | 'out') ?? 'all');

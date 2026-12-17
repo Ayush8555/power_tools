@@ -1,6 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Download } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
@@ -9,20 +9,23 @@ import { useCatalog } from '@/lib/catalog';
 import { date, inr } from '@/lib/format';
 import { downloadXlsx } from '@/lib/excel';
 import { useToast } from '@/components/toast';
-import { Button, CallButtons, ErrorBox, Input, PageHeader, SearchBox, Select, Status, Switch } from '@/components/ui';
+import { Button, CallButtons, ErrorBox, Input, PageHeader, SearchBox, Select, Status, Switch, Loading } from '@/components/ui';
 import { DataTable, PAGE, Pager, type Col } from '@/components/data-table';
 
 export type CustRow = { id: string; customer_code: number; firm_name: string | null; owner_name: string; phone: string | null; email: string | null; city: string | null;
   type: string; price_category_name: string | null; total_purchase: number; last_order_at: string | null; status: string };
 
-export default function Customers() {
+export default function CustomersPage() { return <Suspense fallback={<Loading />}><Customers /></Suspense>; }
+
+function Customers() {
+  const sp = useSearchParams();
   const t = useTranslations('cust');
   const locale = useLocale();
   const router = useRouter();
   const toast = useToast();
   const cat = useCatalog();
   const [q, setQ] = useState(''); const dq = useDebounced(q.trim().toLowerCase());
-  const [type, setType] = useState(''); const [pc, setPc] = useState(''); const [city, setCity] = useState(''); const dcity = useDebounced(city.trim());
+  const [type, setType] = useState(''); const [pc, setPc] = useState(sp.get('pc') ?? ''); const [city, setCity] = useState(''); const dcity = useDebounced(city.trim());
   const [status, setStatus] = useState('active'); const [idle, setIdle] = useState(false);
   const [page, setPage] = useState(0);
   useEffect(() => setPage(0), [dq, type, pc, dcity, status, idle]);
