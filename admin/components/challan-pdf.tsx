@@ -6,7 +6,7 @@ import { loadChallan, type ChallanData } from '@/lib/challan-data';
 import { saveBlob } from '@/lib/excel';
 
 let fonts = false;
-function registerFonts() {
+export function registerFonts() {
   if (fonts) return; fonts = true;
   const o = window.location.origin;
   Font.register({ family: 'Plex', fonts: [
