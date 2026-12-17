@@ -42,11 +42,11 @@ insert into public.message_templates(key, title_en, title_hi, title_te, title_hi
   'స్వాగతం! మీ ఖాతా ఆమోదించబడింది. ఇప్పుడే ఆర్డర్ చేయండి.', 'Welcome! Aapka account approve ho gaya. Ab order karein.'),
  ('push_account_rejected', 'Account not approved', 'खाता मंज़ूर नहीं हुआ', 'ఖాతా ఆమోదించబడలేదు', 'Account approve nahi hua',
   '{reason}', '{reason}', '{reason}', '{reason}'),
- ('push_help_reply', 'Reply from Ameen Power Tools', 'Ameen Power Tools से जवाब', 'Ameen Power Tools నుండి సమాధానం', 'Ameen Power Tools se jawab',
+ ('push_help_reply', 'Reply from Madina Power Tools', 'Madina Power Tools से जवाब', 'Madina Power Tools నుండి సమాధానం', 'Madina Power Tools se jawab',
   'We replied to your request.', 'हमने आपकी रिक्वेस्ट का जवाब दिया है।', 'మీ అభ్యర్థనకు మేము సమాధానం ఇచ్చాము.', 'Humne aapki request ka jawab diya hai.');
 
 insert into public.settings(key, value) values
-  ('shop_name', '"Ameen Power Tools"'),
+  ('shop_name', '"Madina Power Tools"'),
   ('logo_url', 'null'),
   ('address', '"Shop No. 12, Ranigunj, Secunderabad, Telangana 500003"'),
   ('gstin', '""'),

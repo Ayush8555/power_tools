@@ -7,7 +7,7 @@ insert into auth.users(id, email, raw_user_meta_data) values
  ('b0000000-0000-0000-0000-000000000002', 'w1@ameen.test', '{"kind":"wholesale","owner_name":"Faizan Ahmed","firm_name":"Madina Power Tools","phone":"9000000002","address":"Hafizpet","city":"Hyderabad"}'),
  ('b0000000-0000-0000-0000-000000000003', 'w2@ameen.test', '{"kind":"wholesale","owner_name":"Suresh Reddy","firm_name":"Sri Sai Hardware","phone":"9000000003","address":"Kukatpally","city":"Hyderabad"}'),
  ('b0000000-0000-0000-0000-000000000004', 'pending@ameen.test', '{"kind":"wholesale","owner_name":"Imran Khan","firm_name":"Khan Traders","phone":"9000000004","address":"Charminar","city":"Hyderabad"}');
-insert into admins(auth_user_id, name, email, role) values ('a0000000-0000-0000-0000-000000000001', 'Ameen', 'owner@ameen.test', 'owner');
+insert into admins(auth_user_id, name, email, role) values ('a0000000-0000-0000-0000-000000000001', 'Madina Power Tools', 'owner@ameen.test', 'owner');
 
 create or replace function pg_temp.as_user(u text) returns void language sql as $$
   select set_config('request.jwt.claim.sub', u, false), set_config('role', 'authenticated', false) $$;

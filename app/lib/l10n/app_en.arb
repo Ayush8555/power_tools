@@ -1,0 +1,417 @@
+{
+  "@@locale": "en",
+  "nav_home": "Home",
+  "nav_products": "Products",
+  "nav_bookings": "Bookings",
+  "nav_cart": "Cart",
+  "nav_pending": "Pending",
+  "search_hint": "Search by code or name",
+  "category_list": "Category List",
+  "view_all": "View All",
+  "sec_new": "New Arrivals",
+  "sec_trending": "Trending",
+  "sec_my_top": "Your Most Bought",
+  "sec_offers": "Special Offers",
+  "sec_best": "Best Sellers",
+  "code": "Code",
+  "pcs_ctn": "Pcs/CTN",
+  "add": "Add",
+  "buy_spares": "Buy Spares",
+  "add_to_cart": "Add to Cart",
+  "out_of_stock": "Out of stock",
+  "qty": "Quantity",
+  "special_instr": "Special instructions",
+  "place_booking": "Place Booking",
+  "booking_done": "Booking placed successfully",
+  "total_amount": "Total Amount",
+  "discount": "Discount",
+  "tab_upcoming": "Upcoming",
+  "tab_completed": "Completed",
+  "st_pending": "Pending",
+  "st_confirmed": "Confirmed",
+  "st_packed": "Packed",
+  "st_dispatched": "Dispatched",
+  "st_completed": "Completed",
+  "st_cancelled": "Cancelled",
+  "view_details": "View Details",
+  "booking_id": "Booking ID",
+  "pending_qty": "Pending Qty",
+  "remove": "Remove",
+  "dl_catalogue": "Download Catalogue",
+  "dl_no_price": "Without price",
+  "dl_price": "With price",
+  "dl_margin": "With margin price",
+  "dl_now": "Download Now",
+  "sign_in": "Sign in",
+  "email": "Email",
+  "password": "Password",
+  "forgot_pw": "Forgot password?",
+  "send_otp": "Send OTP",
+  "enter_otp": "Enter OTP",
+  "create_acc": "Create account",
+  "i_am_retail": "I am a retail buyer",
+  "i_am_wholesale": "I am a wholesaler",
+  "wait_approval": "Your account is under review. We will inform you after approval.",
+  "profile": "Profile",
+  "language": "Language",
+  "theme": "Theme",
+  "support": "Help & Support",
+  "notifications": "Notifications",
+  "logout": "Logout",
+  "delete_acc": "Delete my account",
+  "no_data": "No data found",
+  "cart_empty": "Your cart is empty",
+  "offline": "You are offline",
+  "retry": "Retry",
+  "close": "Close",
+  "greet_namaste": "Namaste, {name}",
+  "@greet_namaste": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "greet_salam": "Assalamu Alaikum, {name}",
+  "@greet_salam": {
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "welcome_back": "Welcome back",
+  "new_here": "New here?",
+  "privacy_policy": "Privacy Policy",
+  "terms": "Terms & Conditions",
+  "about_us": "About Us",
+  "sign_in_error": "Wrong email or password",
+  "acc_blocked": "Your account is blocked. Please call us.",
+  "acc_rejected": "Account not approved",
+  "reason": "Reason",
+  "email_not_confirmed": "Please confirm your email first",
+  "i_am_a": "I am a",
+  "retail_title": "Retail buyer",
+  "retail_sub": "Buy single pieces",
+  "wholesale_title": "Wholesaler / Dealer",
+  "wholesale_sub": "Buy in bulk for your shop",
+  "owner_name": "Owner name",
+  "mobile": "Mobile number",
+  "confirm_password": "Confirm password",
+  "pw_rule": "At least 8 characters, with a letter and a number",
+  "city": "City",
+  "pincode": "Pincode",
+  "firm_name": "Firm / shop name",
+  "gstin": "GSTIN",
+  "gstin_opt": "GSTIN (optional)",
+  "shop_address": "Full shop address",
+  "address": "Address",
+  "shop_photo_opt": "Shop photo (optional)",
+  "add_photo": "Add photo",
+  "change_photo": "Change photo",
+  "agree_terms": "I agree to the Terms and Privacy Policy",
+  "required": "Required",
+  "invalid_email": "Enter a valid email",
+  "invalid_mobile": "Enter a 10-digit mobile number",
+  "invalid_pincode": "Enter a 6-digit pincode",
+  "invalid_gstin": "This GSTIN does not look right",
+  "pw_mismatch": "Passwords do not match",
+  "must_agree": "Please accept the Terms and Privacy Policy",
+  "otp_sent_to": "We sent a 6-digit code to {email}",
+  "@otp_sent_to": {
+    "placeholders": {
+      "email": {
+        "type": "Object"
+      }
+    }
+  },
+  "resend_in": "Resend in {seconds} s",
+  "@resend_in": {
+    "placeholders": {
+      "seconds": {
+        "type": "Object"
+      }
+    }
+  },
+  "resend": "Resend code",
+  "verify": "Verify",
+  "wrong_otp": "Wrong or expired code",
+  "email_in_use": "This email already has an account",
+  "too_many_tries": "Too many tries. Please wait and try again.",
+  "your_details": "Your details",
+  "call_us": "Call us",
+  "whatsapp_us": "WhatsApp us",
+  "new_password": "New password",
+  "update_password": "Update password",
+  "password_updated": "Password updated",
+  "catalog": "CATALOG",
+  "help": "HELP",
+  "new_tag": "NEW",
+  "view": "View",
+  "my_orders": "My Orders",
+  "booking_pending_items": "Booking Pending Items",
+  "my_user_list": "My User List",
+  "app_version": "Version {v}",
+  "@app_version": {
+    "placeholders": {
+      "v": {
+        "type": "Object"
+      }
+    }
+  },
+  "search_here": "Search here…",
+  "loading_more": "Loading more tools",
+  "specs": "Specifications",
+  "warranty": "Warranty",
+  "warranty_months": "{n} months",
+  "@warranty_months": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "spare_parts": "Spare parts",
+  "notify_me": "Notify me",
+  "notify_set": "We will tell you when it is back",
+  "in_stock": "In stock",
+  "copied": "Code copied",
+  "mrp": "MRP",
+  "item_note": "Note for this item",
+  "added_to_cart": "Added to cart",
+  "min_qty": "Minimum {n} pcs",
+  "@min_qty": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "step_qty": "In steps of {n}",
+  "@step_qty": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "update_cart": "Update cart",
+  "recent": "Recent searches",
+  "type_2": "Type at least 2 letters",
+  "clear": "Clear",
+  "scan_title": "Scan product QR",
+  "camera_reason": "The camera is used only to scan the QR code on product labels.",
+  "allow": "Allow",
+  "camera_denied": "Camera permission is off. Turn it on in phone settings.",
+  "not_found_code": "No product with code {code}",
+  "@not_found_code": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "point_camera": "Point the camera at the QR on the label",
+  "preparing": "Preparing PDF…",
+  "cart_title": "Cart",
+  "items": "Items",
+  "subtotal": "Subtotal",
+  "you_saved": "You saved {amount} with your special discount",
+  "@you_saved": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "coupon": "Coupon",
+  "coupon_hint": "Coupon code",
+  "apply": "Apply",
+  "coupon_invalid": "This coupon is not valid",
+  "coupon_used": "This coupon is already used",
+  "coupon_min": "Add more items to use this coupon",
+  "confirm_booking_title": "Place this booking?",
+  "confirm_booking_msg": "Total {amount}. Payment is offline, as agreed with us.",
+  "@confirm_booking_msg": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "yes": "Yes",
+  "no": "No",
+  "min_order": "Minimum order value is {amount}",
+  "@min_order": {
+    "placeholders": {
+      "amount": {
+        "type": "Object"
+      }
+    }
+  },
+  "needs_internet": "Internet is needed to place a booking",
+  "prices_updated": "Prices updated",
+  "go_home": "Go to Home",
+  "view_booking": "View booking",
+  "cart_empty_sub": "Add products to your cart from the catalogue",
+  "browse_products": "Browse products",
+  "cart_note_hint": "Write any instruction for this booking",
+  "placed_at": "Placed at",
+  "order_status": "Order Status",
+  "dispatcher_details": "Dispatcher Details",
+  "transport": "Transport",
+  "vehicle_no": "Vehicle no.",
+  "lr_no": "LR no.",
+  "remarks": "Remarks",
+  "document": "Document",
+  "download": "Download",
+  "challan": "Challan",
+  "cancel_booking": "Cancel booking",
+  "cancel_confirm": "Cancel this booking?",
+  "cancel_reason_hint": "Reason (optional)",
+  "booking_document": "Booking document",
+  "items_count": "{n} items",
+  "@items_count": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "price_x_qty": "Price {price} × {qty} = {total}",
+  "@price_x_qty": {
+    "placeholders": {
+      "price": {
+        "type": "Object"
+      },
+      "qty": {
+        "type": "Object"
+      },
+      "total": {
+        "type": "Object"
+      }
+    }
+  },
+  "cart_instructions": "Here is my special cart instruction",
+  "extra_discount": "Extra discount",
+  "coupon_discount": "Coupon discount",
+  "dispatched_qty": "Dispatched {n}",
+  "@dispatched_qty": {
+    "placeholders": {
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "from_booking": "From booking #{no}",
+  "@from_booking": {
+    "placeholders": {
+      "no": {
+        "type": "Object"
+      }
+    }
+  },
+  "today": "Today",
+  "earlier": "Earlier",
+  "mark_all_read": "Mark all read",
+  "edit_profile": "Edit profile",
+  "change_request_sent": "Your change request is sent. Madina Power Tools will update it soon.",
+  "change_pending": "Your change request is waiting for Madina Power Tools",
+  "change_password": "Change password",
+  "current_password": "Current password",
+  "wrong_password": "Password is wrong",
+  "notification_settings": "Notification settings",
+  "offers_reminders": "Offers and reminders",
+  "order_updates_always": "Order updates are always on",
+  "theme_system": "System",
+  "theme_light": "Light",
+  "theme_dark": "Dark",
+  "apply_wholesale": "Apply as wholesaler",
+  "applied_wholesale": "Your wholesaler request is with Madina Power Tools",
+  "add_user": "Add user",
+  "staff_name": "Staff name",
+  "invite_sent": "Invite sent to {email}",
+  "@invite_sent": {
+    "placeholders": {
+      "email": {
+        "type": "Object"
+      }
+    }
+  },
+  "active": "Active",
+  "owner_role": "Owner",
+  "staff_role": "Staff",
+  "call": "Call",
+  "whatsapp": "WhatsApp",
+  "write_to_us": "Write to us",
+  "subject": "Subject",
+  "message": "Message",
+  "send": "Send",
+  "ticket_sent": "We got your request. We will reply soon.",
+  "my_requests": "My requests",
+  "replied": "Replied",
+  "open_status": "Open",
+  "closed": "Closed",
+  "save": "Save",
+  "cancel": "Cancel",
+  "saved": "Saved",
+  "delete_what_deleted": "What we delete",
+  "delete_deleted_list": "Your profile, login and saved data: name, phone, email, address, photos, cart and alerts.",
+  "delete_what_kept": "What we keep",
+  "delete_kept_list": "Booking and challan records needed for GST, with your name removed.",
+  "delete_when": "We finish the deletion within 7 days and email you.",
+  "delete_confirm_pw": "Enter your password to confirm",
+  "delete_done": "Request sent. Your account will be deleted within 7 days.",
+  "notif_perm_title": "Get updates about your orders",
+  "notif_perm_body": "We tell you when your booking is confirmed, packed and dispatched, and when stock is back.",
+  "allow_notifications": "Allow notifications",
+  "not_now": "Not now",
+  "error_generic": "Something went wrong. Please try again.",
+  "item_unavailable": "{code} is not available now",
+  "@item_unavailable": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "min_qty_error": "Minimum quantity for {code} is {n}",
+  "@min_qty_error": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      },
+      "n": {
+        "type": "Object"
+      }
+    }
+  },
+  "not_enough_stock": "Not enough stock for {code}",
+  "@not_enough_stock": {
+    "placeholders": {
+      "code": {
+        "type": "Object"
+      }
+    }
+  },
+  "too_many": "Please wait a minute and try again",
+  "force_update_title": "Please update the app",
+  "force_update_body": "A new version is needed to keep ordering.",
+  "update_now": "Update now",
+  "pcs": "pcs",
+  "categories": "Categories",
+  "all": "All",
+  "share": "Share",
+  "open": "Open",
+  "next": "Next",
+  "back": "Back",
+  "done": "Done",
+  "not_available": "Not available",
+  "account_type": "Account type",
+  "retail": "Retail",
+  "wholesale": "Wholesale",
+  "customer_code": "Customer code",
+  "alt_phone": "Other phone",
+  "state": "State",
+  "contact": "Contact"
+}
