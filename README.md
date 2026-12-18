@@ -48,7 +48,7 @@ supabase functions deploy send-push low-stock-alert notify-order invite-staff do
 Set the secrets. They live only on Supabase, never in the app or the panel:
 
 ```bash
-supabase secrets set PUSH_SECRET=$(openssl rand -hex 24) RESEND_API_KEY=re_xxx MAIL_FROM="Madina Power Tools <orders@your-domain>"
+supabase secrets set PUSH_SECRET=$(openssl rand -hex 24) BREVO_API_KEY=xkeysib-xxx MAIL_FROM="Madina Power Tools <orders@your-domain>"
 ```
 
 ```bash
@@ -59,7 +59,7 @@ supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat firebase-service-account.js
 |---|---|
 | `PUSH_SECRET` | Lets the database call the functions. Any long random text. |
 | `FIREBASE_SERVICE_ACCOUNT` | Push notifications (Firebase → Project settings → Service accounts → Generate key). |
-| `RESEND_API_KEY`, `MAIL_FROM` | Emails to the owner and to customers (resend.com, verified domain). |
+| `BREVO_API_KEY`, `MAIL_FROM` | Emails to the owner and to customers (Brevo → SMTP & API → API key; the `MAIL_FROM` address must be a verified Brevo sender). |
 
 Then tell the database where the functions are. Use the same `PUSH_SECRET`. Run this in the SQL editor:
 
@@ -75,7 +75,7 @@ on conflict (key) do update set value = excluded.value;
 - Authentication → URL configuration → **Site URL**: the panel address.
   - The app needs no redirect URL: sign-up and password reset use the 6-digit code from the email.
 - Authentication → Emails: paste the templates from `supabase/templates/`.
-  - Set up custom SMTP with the same Resend domain; the built-in mailer is rate-limited.
+  - Set up custom SMTP with Brevo (`smtp-relay.brevo.com`, port 587, your Brevo login and SMTP key). Without it no sign-up code reaches customers.
 - Keep "Confirm email" on.
 
 ### First owner login

@@ -50,11 +50,12 @@ content_path = "./supabase/templates/recovery.html"
 subject = "You are invited / आपको जोड़ा गया है"
 content_path = "./supabase/templates/invite.html"
 
-# Custom SMTP (Resend or Brevo) from the shop's domain with SPF + DKIM — set in the hosted dashboard.
+# Brevo SMTP from the shop's domain with SPF + DKIM (Brevo → SMTP & API → SMTP key).
+# Self-hosted: the same values go in the docker .env as SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS.
 # [auth.email.smtp]
-# host = "smtp.resend.com"
-# port = 465
-# user = "resend"
+# host = "smtp-relay.brevo.com"
+# port = 587
+# user = "your-brevo-login@example.com"
 # pass = "env(SMTP_PASS)"
 # admin_email = "no-reply@your-domain"
 # sender_name = "Madina Power Tools"
