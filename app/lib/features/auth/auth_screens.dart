@@ -636,6 +636,8 @@ class _OtpBoxesState extends State<OtpBoxes> {
       child: Stack(children: [
         Opacity(
           opacity: 0,
+          // keep the real field visible to screen readers (Opacity 0 would hide it from them)
+          alwaysIncludeSemantics: true,
           child: TextField(
             controller: widget.controller,
             focusNode: focus,
@@ -649,7 +651,7 @@ class _OtpBoxesState extends State<OtpBoxes> {
             },
           ),
         ),
-        Row(
+        ExcludeSemantics(child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: List.generate(6, (i) {
             final active = i == v.length && focus.hasFocus;
@@ -665,7 +667,7 @@ class _OtpBoxesState extends State<OtpBoxes> {
               child: Text(i < v.length ? v[i] : '', style: context.t.code.copyWith(fontSize: 22)),
             );
           }),
-        ),
+        )),
       ]),
     );
   }
