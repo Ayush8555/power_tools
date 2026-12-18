@@ -304,6 +304,7 @@ Future<void> quickAdd(BuildContext context, WidgetRef ref, Product p) async {
       SnackBar(
         content: Text('${s.added_to_cart} · ${p.firstQty} ${s.pcs}'),
         duration: const Duration(seconds: 2),
+        persist: false, // with an action Flutter keeps it on screen otherwise, covering the Add to Cart bar
         action: SnackBarAction(label: s.qty, onPressed: () => showAddSheet(context, p)),
       ),
     );

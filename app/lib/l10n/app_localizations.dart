@@ -688,7 +688,7 @@ abstract class S {
   /// No description provided for @invalid_mobile.
   ///
   /// In en, this message translates to:
-  /// **'Enter a 10-digit mobile number'**
+  /// **'Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9)'**
   String get invalid_mobile;
 
   /// No description provided for @invalid_pincode.
@@ -750,6 +750,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'This email already has an account'**
   String get email_in_use;
+
+  /// No description provided for @mobile_in_use.
+  ///
+  /// In en, this message translates to:
+  /// **'This mobile number is already registered'**
+  String get mobile_in_use;
 
   /// No description provided for @too_many_tries.
   ///

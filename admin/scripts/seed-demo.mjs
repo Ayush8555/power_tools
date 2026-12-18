@@ -75,10 +75,10 @@ const { data: cat1, error: pcErr } = await db.from('price_categories').select('i
 if (pcErr || !cat1) fail('default price category', pcErr ?? new Error('none — run the migrations first'));
 
 const customers = [
-  { email: 'retail@madina.demo', meta: { kind: 'retail', owner_name: 'Ravi Kumar', phone: '9000000001', city: 'Hyderabad', pincode: '500003', language: 'en' } },
-  { email: 'wholesale@madina.demo', meta: { kind: 'wholesale', owner_name: 'Mohammed Saleem', firm_name: 'Sri Sai Hardware', phone: '9000000002', city: 'Hyderabad', pincode: '500003', address: 'Ranigunj, Secunderabad', language: 'hi' },
+  { email: 'retail@madina.demo', meta: { kind: 'retail', owner_name: 'Ravi Kumar', phone: '9849012345', city: 'Hyderabad', pincode: '500003', language: 'en' } },
+  { email: 'wholesale@madina.demo', meta: { kind: 'wholesale', owner_name: 'Mohammed Saleem', firm_name: 'Sri Sai Hardware', phone: '9705123456', city: 'Hyderabad', pincode: '500003', address: 'Ranigunj, Secunderabad', language: 'hi' },
     approve: true },
-  { email: 'newdealer@madina.demo', meta: { kind: 'wholesale', owner_name: 'Suresh Reddy', firm_name: 'Reddy Tools', phone: '9000000003', city: 'Warangal', pincode: '506002', language: 'te' } },
+  { email: 'newdealer@madina.demo', meta: { kind: 'wholesale', owner_name: 'Suresh Reddy', firm_name: 'Reddy Tools', phone: '8341234567', city: 'Warangal', pincode: '506002', language: 'te' } },
 ];
 for (const c of customers) {
   const { user, created } = await ensureUser(c.email, c.meta);

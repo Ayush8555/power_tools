@@ -309,7 +309,8 @@ class SEn extends S {
   String get invalid_email => 'Enter a valid email';
 
   @override
-  String get invalid_mobile => 'Enter a 10-digit mobile number';
+  String get invalid_mobile =>
+      'Enter a valid 10-digit Indian mobile number (starts with 6, 7, 8 or 9)';
 
   @override
   String get invalid_pincode => 'Enter a 6-digit pincode';
@@ -344,6 +345,9 @@ class SEn extends S {
 
   @override
   String get email_in_use => 'This email already has an account';
+
+  @override
+  String get mobile_in_use => 'This mobile number is already registered';
 
   @override
   String get too_many_tries => 'Too many tries. Please wait and try again.';

@@ -309,7 +309,8 @@ class SHi extends S {
   String get invalid_email => 'सही ईमेल डालें';
 
   @override
-  String get invalid_mobile => '10 अंकों का मोबाइल नंबर डालें';
+  String get invalid_mobile =>
+      'सही 10 अंकों का भारतीय मोबाइल नंबर डालें (6, 7, 8 या 9 से शुरू)';
 
   @override
   String get invalid_pincode => '6 अंकों का पिनकोड डालें';
@@ -344,6 +345,9 @@ class SHi extends S {
 
   @override
   String get email_in_use => 'इस ईमेल से खाता पहले से है';
+
+  @override
+  String get mobile_in_use => 'यह मोबाइल नंबर पहले से रजिस्टर है';
 
   @override
   String get too_many_tries => 'बहुत बार कोशिश हुई। थोड़ी देर बाद करें।';
@@ -1162,7 +1166,8 @@ class SHiLatn extends SHi {
   String get invalid_email => 'Sahi email daalein';
 
   @override
-  String get invalid_mobile => '10 digit ka mobile number daalein';
+  String get invalid_mobile =>
+      'Sahi 10 digit ka Indian mobile number daalein (6, 7, 8 ya 9 se shuru)';
 
   @override
   String get invalid_pincode => '6 digit ka pincode daalein';
@@ -1197,6 +1202,9 @@ class SHiLatn extends SHi {
 
   @override
   String get email_in_use => 'Is email se account pehle se hai';
+
+  @override
+  String get mobile_in_use => 'Ye mobile number pehle se registered hai';
 
   @override
   String get too_many_tries => 'Bahut baar try hua. Thodi der baad karein.';

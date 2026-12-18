@@ -230,6 +230,68 @@ ART["trimmerline"] = svg(f'''
 <circle cx="100" cy="104" r="18" fill="{D}"/>
 <path d="M150 120 q20 10 26 40" stroke="{RH}" stroke-width="4" fill="none" stroke-linecap="round"/>''')
 
+ART["generator"] = svg(f'''
+<rect x="36" y="62" width="128" height="96" rx="8" fill="none" stroke="{D}" stroke-width="7"/>
+<rect x="48" y="74" width="104" height="22" rx="8" fill="{R}"/>
+<rect x="54" y="78" width="60" height="5" rx="2.5" fill="{RH}"/>
+<rect x="52" y="102" width="56" height="44" rx="6" fill="{M2}"/>
+{vents(60, 110, 6, 28, 7, M3)}
+<rect x="114" y="102" width="34" height="44" rx="6" fill="{DD}"/>
+<circle cx="124" cy="114" r="4" fill="{M1}"/><circle cx="138" cy="114" r="4" fill="{M1}"/>
+<circle cx="131" cy="132" r="3.2" fill="{LED}"/>
+<rect x="30" y="156" width="20" height="8" rx="3" fill="{DD}"/><rect x="150" y="156" width="20" height="8" rx="3" fill="{DD}"/>''')
+
+ART["carwasher"] = svg(f'''
+<rect x="62" y="70" width="70" height="78" rx="12" fill="{R}"/>
+<rect x="68" y="76" width="44" height="6" rx="3" fill="{RH}"/>
+<rect x="74" y="92" width="46" height="26" rx="6" fill="{D}"/>
+<circle cx="97" cy="105" r="3.2" fill="{LED}"/>
+<path d="M98 50 v20" stroke="{DD}" stroke-width="6" stroke-linecap="round"/>
+<path d="M80 50 h36" stroke="{DD}" stroke-width="7" stroke-linecap="round"/>
+<circle cx="74" cy="152" r="12" fill="{DD}"/><circle cx="74" cy="152" r="5" fill="{M2}"/>
+<circle cx="122" cy="152" r="12" fill="{DD}"/><circle cx="122" cy="152" r="5" fill="{M2}"/>
+<path d="M132 120 q30 0 30 -30 t20 -30" stroke="{D}" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect x="170" y="48" width="8" height="26" rx="3" fill="{M3}" transform="rotate(30 174 61)"/>''')
+
+ART["compressor"] = svg(f'''
+<rect x="30" y="108" width="140" height="44" rx="22" fill="{R}"/>
+<rect x="42" y="114" width="110" height="7" rx="3.5" fill="{RH}"/>
+<rect x="66" y="70" width="58" height="38" rx="6" fill="{D}"/>
+{vents(74, 78, 6, 22, 7, M3)}
+<circle cx="146" cy="86" r="14" fill="{M1}" stroke="{M3}" stroke-width="3"/>
+<path d="M146 86 l6 -7" stroke="{DD}" stroke-width="2.5" stroke-linecap="round"/>
+<rect x="138" y="98" width="16" height="10" fill="{M2}"/>
+<circle cx="52" cy="158" r="9" fill="{DD}"/><circle cx="148" cy="158" r="9" fill="{DD}"/>''')
+
+ART["vacuum"] = svg(f'''
+<path d="M56 74 h76 l-8 80 h-60z" fill="{R}"/>
+<rect x="52" y="64" width="84" height="16" rx="6" fill="{D}"/>
+<rect x="64" y="90" width="12" height="52" rx="6" fill="{RH}" opacity=".6"/>
+<rect x="84" y="50" width="20" height="16" rx="5" fill="{DD}"/>
+<circle cx="118" cy="72" r="3.2" fill="{LED}"/>
+<path d="M136 100 q28 0 28 30 v20" stroke="{D}" stroke-width="7" fill="none" stroke-linecap="round"/>
+<rect x="150" y="148" width="34" height="10" rx="4" fill="{M3}"/>
+<circle cx="70" cy="158" r="6" fill="{DD}"/><circle cx="118" cy="158" r="6" fill="{DD}"/>''')
+
+ART["sander"] = svg(f'''
+<rect x="34" y="128" width="130" height="16" rx="4" fill="{M2}"/>
+<rect x="34" y="140" width="130" height="8" rx="3" fill="{M3}"/>
+<path d="M46 128 v-22 a20 20 0 0 1 20 -20 h70 a18 18 0 0 1 18 18 v24z" fill="{R}"/>
+<rect x="60" y="92" width="70" height="6" rx="3" fill="{RH}"/>
+{vents(110, 104, 4, 14)}
+<path d="M64 86 q0 -36 36 -36 h20 q14 0 14 14 v22" stroke="{D}" stroke-width="12" fill="none" stroke-linecap="round"/>
+<circle cx="80" cy="110" r="3.2" fill="{LED}"/>''')
+
+ART["mixer"] = svg(f'''
+<rect x="70" y="40" width="60" height="48" rx="12" fill="{R}"/>
+<rect x="76" y="46" width="40" height="6" rx="3" fill="{RH}"/>
+{vents(84, 60, 5, 16, 7)}
+<rect x="30" y="56" width="140" height="12" rx="6" fill="{D}"/>
+<rect x="94" y="88" width="12" height="10" fill="{M3}"/>
+<rect x="97" y="98" width="6" height="46" fill="{M2}"/>
+<path d="M100 144 c-24 0 -24 20 0 20 c24 0 24 -20 0 -20" stroke="{M3}" stroke-width="5" fill="none"/>
+<path d="M82 154 h36" stroke="{M3}" stroke-width="5" stroke-linecap="round"/>''')
+
 # product category tiles
 ART["cat-power"] = ART["grinder"]
 ART["cat-cordless"] = ART["cdrill"]

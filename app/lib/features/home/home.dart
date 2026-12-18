@@ -119,7 +119,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
-/// Header from the Workshop Kraft design: avatar (opens menu), greeting, bell / cart / QR, search with "#00001" hint.
+/// Header from the Workshop Kraft design: avatar (opens menu), greeting, bell / cart / QR, search with "#6468" hint.
 class _Header extends ConsumerWidget {
   const _Header(this.f);
   final HomeFeed f;
@@ -171,7 +171,7 @@ class _Header extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                   decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(Radii.smallBtn)),
-                  child: Text('#00001', style: context.t.code.copyWith(color: c.muted)),
+                  child: Text('#6468', style: context.t.code.copyWith(color: c.muted)),
                 ),
                 IconButton(
                   tooltip: s.scan_title,

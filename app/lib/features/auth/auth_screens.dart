@@ -88,8 +88,20 @@ class _AuthFrame extends StatelessWidget {
 String? _req(BuildContext c, String? v) => (v == null || v.trim().isEmpty) ? c.s.required : null;
 String? _email(BuildContext c, String? v) =>
     _req(c, v) ?? (RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v!.trim()) ? null : c.s.invalid_email);
-String? _mobile(BuildContext c, String? v) =>
-    _req(c, v) ?? (RegExp(r'^[6-9]\d{9}$').hasMatch(v!.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp(r'^91(?=\d{10}$)'), '')) ? null : c.s.invalid_mobile);
+/// A real Indian mobile: 10 digits starting 6-9 (an optional +91/91/0 in front is dropped),
+/// and not an obvious dummy such as 9999999999, 9876543210 or 6789012345.
+String? indianMobile(String? v) {
+  var d = (v ?? '').replaceAll(RegExp(r'\D'), '');
+  if (d.length == 12 && d.startsWith('91')) d = d.substring(2);
+  if (d.length == 11 && d.startsWith('0')) d = d.substring(1);
+  if (!RegExp(r'^[6-9]\d{9}$').hasMatch(d)) return null;
+  if (RegExp(r'^(\d)\1{9}$').hasMatch(d)) return null;
+  if ('01234567890123456789'.contains(d) || '98765432109876543210'.contains(d)) return null;
+  if (RegExp(r'^(\d)\1{6}').hasMatch(d.substring(1)) || RegExp(r'^(\d\d)\1{4}$').hasMatch(d)) return null;
+  return d;
+}
+
+String? _mobile(BuildContext c, String? v) => _req(c, v) ?? (indianMobile(v) != null ? null : c.s.invalid_mobile);
 String? _pin(BuildContext c, String? v) => _req(c, v) ?? (RegExp(r'^[1-9]\d{5}$').hasMatch(v!.trim()) ? null : c.s.invalid_pincode);
 String? _pw(BuildContext c, String? v) =>
     _req(c, v) ?? (v!.length >= 8 && RegExp(r'[A-Za-z]').hasMatch(v) && RegExp(r'\d').hasMatch(v) ? null : c.s.pw_rule);
@@ -104,6 +116,9 @@ String authError(BuildContext context, Object e) {
   final m = e is AuthException ? e.message.toLowerCase() : e.toString().toLowerCase();
   if (m.contains('invalid login')) return s.sign_in_error;
   if (m.contains('not confirmed')) return s.email_not_confirmed;
+  // The server refuses a sign-up whose mobile is invalid or already belongs to another account
+  // (the check runs in the database, which GoTrue reports as "Database error saving new user").
+  if (m.contains('database error saving new user') || m.contains('mobile')) return s.mobile_in_use;
   if (m.contains('already registered') || m.contains('already been registered') || m.contains('exists')) return s.email_in_use;
   if (m.contains('expired') || m.contains('invalid') && m.contains('otp') || m.contains('token')) return s.wrong_otp;
   if (m.contains('rate') || m.contains('too many') || m.contains('seconds')) return s.too_many_tries;
@@ -280,11 +295,11 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
     setState(() => busy = true);
     final e = email.text.trim().toLowerCase();
     try {
-      final phone = mobile.text.replaceAll(RegExp(r'\D'), '');
+      final phone = indianMobile(mobile.text)!;
       await _sb.auth.signUp(email: e, password: pw.text, data: {
         'kind': kind,
         'owner_name': name.text.trim(),
-        'phone': phone.length > 10 ? phone.substring(phone.length - 10) : phone,
+        'phone': phone,
         'city': city.text.trim(),
         'pincode': pin.text.trim(),
         'language': Api.serverLang(ref.read(langProvider)),
@@ -386,7 +401,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 textInputAction: TextInputAction.next,
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')), LengthLimitingTextInputFormatter(14)],
                 validator: (v) => _mobile(context, v),
-                decoration: InputDecoration(labelText: s.mobile, prefixText: '+91 ')),
+                decoration: InputDecoration(labelText: '${s.mobile} *', prefixText: '+91 ')),
             gap,
             TextFormField(
                 controller: email,

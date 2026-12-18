@@ -310,7 +310,8 @@ class STe extends S {
   String get invalid_email => 'సరైన ఈమెయిల్ నమోదు చేయండి';
 
   @override
-  String get invalid_mobile => '10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి';
+  String get invalid_mobile =>
+      'సరైన 10 అంకెల భారతీయ మొబైల్ నంబర్ నమోదు చేయండి (6, 7, 8 లేదా 9తో మొదలు)';
 
   @override
   String get invalid_pincode => '6 అంకెల పిన్‌కోడ్ నమోదు చేయండి';
@@ -346,6 +347,9 @@ class STe extends S {
 
   @override
   String get email_in_use => 'ఈ ఈమెయిల్‌తో ఇప్పటికే ఖాతా ఉంది';
+
+  @override
+  String get mobile_in_use => 'ఈ మొబైల్ నంబర్ ఇప్పటికే నమోదైంది';
 
   @override
   String get too_many_tries =>
