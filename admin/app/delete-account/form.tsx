@@ -32,9 +32,9 @@ export function DeleteAccountForm({ l }: { l: Record<string, string> }) {
     if (error) return setErr(l.failed);
     setStep('sent');
   };
-  if (step === 'done' || step === 'sent') return <Card><div className="p-5"><h2 className="font-bold text-[18px] mb-1">{l.doneTitle}</h2><p className="text-text2">{step === 'done' ? l.doneText : l.sentText}</p></div></Card>;
+  if (step === 'done' || step === 'sent') return <Card bare><div className="p-5"><h2 className="font-bold text-[18px] mb-1">{l.doneTitle}</h2><p className="text-text2">{step === 'done' ? l.doneText : l.sentText}</p></div></Card>;
   if (step === 'confirm') return (
-    <Card><div className="p-5 grid gap-3">
+    <Card bare><div className="p-5 grid gap-3">
       <h2 className="font-bold text-[18px]">{l.confirmTitle}</h2><p className="text-text2">{l.confirmText}</p>
       {err && <p className="text-danger">{err}</p>}
       <div className="flex gap-2"><Button variant="outline" onClick={cancel}>{l.cancel}</Button><Button variant="danger" busy={busy} onClick={confirmDelete}>{l.confirmBtn}</Button></div>
@@ -42,14 +42,14 @@ export function DeleteAccountForm({ l }: { l: Record<string, string> }) {
   );
   return (
     <div className="grid gap-5">
-      <Card><form className="p-5 grid gap-3" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
+      <Card bare><form className="p-5 grid gap-3" onSubmit={(e) => { e.preventDefault(); signIn(); }}>
         <h2 className="font-bold text-[18px]">{l.signInTitle}</h2><p className="text-text2 text-[15px]">{l.signInText}</p>
         <Field label={l.email} required><Input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
         <Field label={l.password} required><Input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
         {err && <p className="text-danger">{err}</p>}
         <div><Button type="submit" busy={busy} disabled={!email || !pw}>{l.signIn}</Button></div>
       </form></Card>
-      <Card><form className="p-5 grid gap-3" onSubmit={(e) => { e.preventDefault(); webRequest(); }}>
+      <Card bare><form className="p-5 grid gap-3" onSubmit={(e) => { e.preventDefault(); webRequest(); }}>
         <h2 className="font-bold text-[18px]">{l.noLoginTitle}</h2><p className="text-text2 text-[15px]">{l.noLoginText}</p>
         <Field label={l.email} required><Input type="email" value={email2} onChange={(e) => setEmail2(e.target.value)} /></Field>
         <div><Button type="submit" variant="outline" busy={busy} disabled={!/^\S+@\S+\.\S+$/.test(email2)}>{l.send}</Button></div>

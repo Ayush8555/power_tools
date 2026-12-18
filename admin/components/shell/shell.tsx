@@ -80,7 +80,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
   return (
     <div className="min-h-dvh md:flex">
       {/* Sidebar: primary bg, onPrimary text */}
-      <aside className="no-print hidden md:flex flex-col w-[248px] shrink-0 bg-primary text-on-primary h-dvh sticky top-0">
+      <aside className="no-print hidden md:flex flex-col w-[248px] shrink-0 bg-side text-on-side h-dvh sticky top-0">
         <Link href={me.role === 'dispatch' ? '/orders' : '/'} className="px-5 pt-5 pb-4 block">
           <div className="h-display text-[26px] leading-none" style={{ fontFamily: '"Big Shoulders"' }}>MADINA</div>
           <div className="flex items-center gap-2 mt-1">
@@ -92,7 +92,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
           {items.map((n) => (
             <Link key={n.href} href={n.href}
               className={cx('flex items-center gap-3 h-11 px-3 rounded-icon text-[15px] font-medium',
-                active(n.href) ? 'bg-on-primary text-primary' : 'hover:bg-primary2/60 opacity-90')}>
+                active(n.href) ? 'bg-on-side text-side' : 'hover:bg-side2 opacity-90')}>
               <n.icon size={20} strokeWidth={1.8} />
               <span className="flex-1 truncate">{t(n.key)}</span>
               {badge(n) > 0 && (

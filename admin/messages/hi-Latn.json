@@ -640,7 +640,8 @@
   "pendingWarn": "{n} items kam ja rahe hain. Baaki pending items mein jayega aur customer ko bataya jayega.",
   "dispatched": "Dispatch ho gaya. Customer ko bata diya.",
   "cancel": "Cancel karein",
-  "save": "Save karein"
+  "save": "Save karein",
+  "itemsCol": "Items"
  },
  "challan": {
   "title": "Challans",

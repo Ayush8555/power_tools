@@ -67,14 +67,14 @@ function Compose({ onSent }: { onSent: () => void }) {
   return (
     <div className="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
       <div className="grid gap-4">
-        <Card><div className="grid gap-4 p-4">
+        <Card bare><div className="grid gap-4 p-4">
           <LangFields base="title" label={t('f.title')} required error={errs.title} value={d} onChange={(p) => set(p as Partial<Draft>)} max={65} />
           <LangFields base="body" label={t('f.body')} required area error={errs.body} value={d} onChange={(p) => set(p as Partial<Draft>)} max={240} />
           <Field label={t('f.image')} hint={t('f.imageHint')}><ImageInput value={d.image_url} onChange={(p) => set({ image_url: p })} folder="notifications" aspect={2} max={1024} /></Field>
           <LinkPicker type={d.link_type} value={d.link_value} onChange={(lt, lv) => set({ link_type: lt, link_value: lv })} />
           {errs.link && <p className="text-danger text-[14px] -mt-2">{errs.link}</p>}
         </div></Card>
-        <Card><div className="grid gap-4 p-4">
+        <Card bare><div className="grid gap-4 p-4">
           <AudiencePicker value={d.audience} ids={d.audience_ids} onChange={(a, ids) => set({ audience: a, audience_ids: ids })} />
           {errs.audience && <p className="text-danger text-[14px]">{errs.audience}</p>}
           <Field label={t('f.kind')}>

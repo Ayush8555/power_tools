@@ -78,7 +78,8 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
   );
 }
 
-export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
+/** `bare`: no inner padding, for cards whose content sets its own (lists, tables, forms). */
+export function Card({ children, className, title, action, bare }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode; bare?: boolean }) {
   return (
     <section className={cx('bg-surface border border-line rounded-card', className)}>
       {(title || action) && (
@@ -87,7 +88,7 @@ export function Card({ children, className, title, action }: { children: ReactNo
           {action}
         </div>
       )}
-      <div className="p-4">{children}</div>
+      {bare ? children : <div className="p-4">{children}</div>}
     </section>
   );
 }
@@ -99,7 +100,7 @@ export function PageHeader({ title, sub, action }: { title: ReactNode; sub?: Rea
         <h1 className="h-display text-[28px] md:text-[32px]">{title}</h1>
         {sub && <p className="text-text2 mt-1">{sub}</p>}
       </div>
-      {action && <div className="flex flex-wrap gap-2">{action}</div>}
+      {action && <div className="flex flex-wrap gap-2 min-w-0 max-w-full">{action}</div>}
     </div>
   );
 }
@@ -115,7 +116,7 @@ export function Chip({ active, children, onClick, count }: { active?: boolean; c
   );
 }
 export function ChipRow({ children }: { children: ReactNode }) {
-  return <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">{children}</div>;
+  return <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none min-w-0 max-w-full">{children}</div>;
 }
 
 /** Underlined tabs (orders, customer detail). */

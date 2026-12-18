@@ -47,7 +47,7 @@ function Orders() {
   const cols: Col<Row>[] = [
     { id: 'no', header: t('bookingId'), main: true, cell: (r) => <span className="font-bold text-[16px]">#{r.booking_no}</span>, sort: (r) => r.booking_no },
     { id: 'c', header: t('customer'), cell: (r) => <span><span className="font-semibold block">{r.customers.firm_name ?? r.customers.owner_name}</span><span className="text-[13px] text-text2">{r.customers.city}</span></span> },
-    { id: 'i', header: t('items'), cell: (r) => num(r.booking_items[0]?.count ?? 0), className: 'text-right' },
+    { id: 'i', header: t('itemsCol'), cell: (r) => num(r.booking_items[0]?.count ?? 0), className: 'text-right' },
     { id: 'a', header: t('amount'), cell: (r) => <span className="num font-semibold text-accent">{inr(r.total_amount)}</span>, sort: (r) => Number(r.total_amount), className: 'text-right' },
     { id: 't', header: t('time'), cell: (r) => dateTime(r.placed_at, locale), sort: (r) => r.placed_at },
     { id: 's', header: t('status'), cell: (r) => <Status s={r.status} /> },

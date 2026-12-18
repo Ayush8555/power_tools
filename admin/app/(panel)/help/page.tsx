@@ -76,7 +76,7 @@ function TicketView({ tk, onBack, onChanged }: { tk: Ticket; onBack: () => void;
   };
   const c = tk.customers;
   return (
-    <Card>
+    <Card bare>
       <div className="p-4 border-b border-line">
         <button className="lg:hidden text-accent font-semibold text-sm mb-2" onClick={onBack}>← {t('back')}</button>
         <div className="flex flex-wrap items-center gap-2"><h2 className="font-bold text-[18px] flex-1">{tk.subject}</h2><StatusPill s={tk.status} /></div>

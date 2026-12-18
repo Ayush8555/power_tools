@@ -8,7 +8,7 @@ export function PeriodPicker({ value, onChange, from, to, setFrom, setTo }: {
 }) {
   const t = useTranslations('period');
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
       <ChipRow>
         {(['today', 'week', 'month', 'year', 'custom'] as Period[]).map((p) => <Chip key={p} active={value === p} onClick={() => onChange(p)}>{t(p)}</Chip>)}
       </ChipRow>

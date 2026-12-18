@@ -14,7 +14,7 @@ export function PublicShell({ shop, locale, path, children }: { shop: string; lo
           </nav>
         </div>
       </header>
-      <main className="max-w-3xl mx-auto px-5 py-8">{children}</main>
+      <main className="max-w-3xl mx-auto px-5 py-8" lang={locale === 'hi-Latn' ? 'en' : locale}>{children}</main>
     </div>
   );
 }

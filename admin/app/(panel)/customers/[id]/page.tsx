@@ -9,7 +9,7 @@ import { must, useData } from '@/lib/use-data';
 import { useCatalog } from '@/lib/catalog';
 import { date, dateTime, inr, isoDay, num, rangeFor, type Period } from '@/lib/format';
 import { downloadCsv } from '@/lib/excel';
-import { openChallanPdf } from '@/components/challan-pdf';
+import { openChallanPdf } from '@/lib/challan-lazy';
 import { useToast } from '@/components/toast';
 import { useConfirm } from '@/components/confirm';
 import { Button, CallButtons, Card, Dialog, Empty, ErrorBox, Field, Input, Loading, Stat, Status, Switch, Tabs, Textarea, cx } from '@/components/ui';

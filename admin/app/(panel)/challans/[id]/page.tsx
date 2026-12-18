@@ -7,7 +7,7 @@ import { sb } from '@/lib/supabase/client';
 import { useData } from '@/lib/use-data';
 import { loadChallan } from '@/lib/challan-data';
 import { amountInWords, date, inr, num } from '@/lib/format';
-import { openChallanPdf, shareChallanWhatsApp, storeChallanPdf } from '@/components/challan-pdf';
+import { openChallanPdf, shareChallanWhatsApp, storeChallanPdf } from '@/lib/challan-lazy';
 import { useToast } from '@/components/toast';
 import { useConfirm } from '@/components/confirm';
 import { Button, Card, ErrorBox, Loading, Status, Switch } from '@/components/ui';

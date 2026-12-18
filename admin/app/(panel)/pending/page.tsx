@@ -64,7 +64,7 @@ export default function PendingPage() {
             const first = g.items[0]; const isOpen = open.has(g.key); const qty = sum(g.items);
             const p = first.products; const c = first.customers;
             return (
-              <Card key={g.key}>
+              <Card bare key={g.key}>
                 <div className="flex flex-wrap items-center gap-3 p-3">
                   <button className="flex items-center gap-2 flex-1 min-w-[220px] text-left min-h-11" onClick={() => toggle(g.key)} aria-expanded={isOpen}>
                     {isOpen ? <ChevronDown size={18} /> : <ChevronRight size={18} />}

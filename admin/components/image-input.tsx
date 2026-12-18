@@ -32,7 +32,7 @@ export function ImageInput({ value, onChange, folder, aspect, max = 1600, label 
   return (
     <div>
       <div className={cx('relative bg-tile rounded-card overflow-hidden border border-line flex items-center justify-center', !url && 'border-dashed')}
-        style={{ aspectRatio: aspect ? String(aspect) : '1', maxWidth: aspect ? 560 : 180 }}
+        style={{ aspectRatio: aspect ? String(aspect) : '1', maxWidth: !aspect ? 180 : aspect <= 1 ? 220 : 560 }}
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files?.[0]; if (f) pick(f); }}>
         {url ? <img src={url} alt={label ?? ''} className="w-full h-full object-cover" /> : (
           <label className="flex flex-col items-center gap-1 text-muted cursor-pointer p-4 text-center">

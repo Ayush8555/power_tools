@@ -296,7 +296,7 @@ function Catalogues() {
   };
   return (
     <div className="grid gap-5">
-      <Card title={t('marginTitle')}>
+      <Card bare title={t('marginTitle')}>
         <div className="p-4 pt-2 flex flex-wrap items-end gap-3">
           <Field label={t('marginLabel')} hint={t('marginHint', { pct: m || '0', ex: Math.round(1000 * (1 + (Number(m) || 0) / 100)) })} className="max-w-xs">
             <Input type="number" min={0} max={500} step="0.5" inputMode="decimal" value={m} onChange={(e) => setM(e.target.value)} />

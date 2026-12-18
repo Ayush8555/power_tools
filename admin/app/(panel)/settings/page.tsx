@@ -61,10 +61,10 @@ export default function SettingsPage() {
     <Field label={label} hint={hint} error={errs[k]}><Input type={type} inputMode={mode} value={type === 'number' ? n(k) : s(k)} onChange={(e) => set(k, e.target.value)} /></Field>
   );
   return (
-    <div className="pb-24">
+    <div className="pb-44 md:pb-24">
       <PageHeader title={t('title')} />
       <div className="grid gap-5 max-w-4xl">
-        <Card title={t('sec.shop')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
+        <Card bare title={t('sec.shop')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
           {F({ k: 'shop_name', label: t('f.shop_name') })}
           {F({ k: 'gstin', label: t('f.gstin') })}
           <div className="sm:col-span-2"><Field label={t('f.address')}><Textarea rows={2} value={s('address')} onChange={(e) => set('address', e.target.value)} /></Field></div>
@@ -73,7 +73,7 @@ export default function SettingsPage() {
           <div className="sm:col-span-2"><Field label={t('f.logo')} hint={t('f.logoHint')}><ImageInput value={(v.logo_url as string | null) ?? null} onChange={(p) => set('logo_url', p)} folder="brand" aspect={1} max={512} /></Field></div>
         </div></Card>
 
-        <Card title={t('sec.orders')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
+        <Card bare title={t('sec.orders')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
           {F({ k: 'min_order_value', label: t('f.min_order_value'), hint: t('f.minOrderHint'), type: 'number', mode: 'decimal' })}
           {F({ k: 'low_stock_default', label: t('f.low_stock_default'), hint: t('f.lowStockHint'), type: 'number', mode: 'numeric' })}
           <div className="sm:col-span-2 grid gap-1">
@@ -84,13 +84,13 @@ export default function SettingsPage() {
           {F({ k: 'catalogue_margin_pct', label: t('f.catalogue_margin_pct'), type: 'number', mode: 'decimal' })}
         </div></Card>
 
-        <Card title={t('sec.alerts')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
+        <Card bare title={t('sec.alerts')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
           {F({ k: 'owner_email', label: t('f.owner_email'), hint: t('f.ownerEmailHint'), type: 'email', mode: 'email' })}
           {F({ k: 'admin_url', label: t('f.admin_url'), hint: t('f.adminUrlHint'), type: 'url', mode: 'url' })}
           <div className="sm:col-span-2"><Switch checked={v.alert_emails !== false} onChange={(x) => set('alert_emails', x)} label={<span>{t('f.alert_emails')}<span className="block text-[13px] text-text2">{t('f.alertHint')}</span></span>} /></div>
         </div></Card>
 
-        <Card title={t('sec.app')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
+        <Card bare title={t('sec.app')}><div className="grid sm:grid-cols-2 gap-4 p-4 pt-2">
           {F({ k: 'min_app_version', label: t('f.min_app_version'), hint: t('f.versionHint') })}
           <div className="sm:col-span-2"><Field label={t('f.maintenance_message')} hint={t('f.maintenanceHint')}>
             <Textarea rows={2} value={s('maintenance_message')} onChange={(e) => set('maintenance_message', e.target.value)} />
@@ -98,7 +98,7 @@ export default function SettingsPage() {
           {s('maintenance_message').trim() && <p className="text-[14px] text-danger mt-1 font-semibold">{t('maintenanceOn')}</p>}</div>
         </div></Card>
 
-        <Card title={t('sec.pages')}><div className="p-4 pt-2 grid gap-3">
+        <Card bare title={t('sec.pages')}><div className="p-4 pt-2 grid gap-3">
           <div className="flex flex-wrap gap-2">{PAGES.map((p) => <button key={p} type="button" onClick={() => setPage(p)} className={`h-10 px-4 rounded-chip border text-[14px] font-semibold ${page === p ? 'bg-primary text-on-primary border-primary' : 'border-line'}`}>{t(`page.${p}`)}</button>)}</div>
           <div className="flex gap-1">{LANGS.map((l) => <button key={l} type="button" onClick={() => setPl(l)} className={`h-9 px-3 rounded-icon text-[13px] font-semibold ${pl === l ? 'bg-surface2' : 'text-muted'}`}>{tc(`lang.${l}`)}{pageText(page, l).trim() && <span className="text-success"> ●</span>}</button>)}</div>
           <Textarea rows={12} lang={pl === 'hil' ? 'en' : pl} value={pageText(page, pl)} onChange={(e) => set(page, { ...((v[page] as object) ?? {}), [pl]: e.target.value })} placeholder={pl === 'en' ? '' : pageText(page, 'en')} />

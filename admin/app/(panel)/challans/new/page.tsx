@@ -6,7 +6,7 @@ import { Trash2 } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
 import { must } from '@/lib/use-data';
 import { dateTime, inr, isoDay, num } from '@/lib/format';
-import { storeChallanPdf } from '@/components/challan-pdf';
+import { storeChallanPdf } from '@/lib/challan-lazy';
 import { useToast } from '@/components/toast';
 import { Button, Card, Field, Input, Loading, PageHeader, Switch, Textarea, cx } from '@/components/ui';
 import { CustomerPicker, ProductPicker, type PickedCustomer } from '@/components/pickers';

@@ -50,7 +50,7 @@ export default function CouponsPage() {
   return (
     <div>
       <PageHeader title={t('title')} action={<Button icon={<Plus size={18} />} onClick={() => setEdit({ kind: 'pct', audience: 'all', per_customer_limit: 1, min_order: 0, is_active: true })}>{t('add')}</Button>} />
-      <Card className="mb-4"><div className="p-4 flex flex-wrap items-center gap-3">
+      <Card bare className="mb-4"><div className="p-4 flex flex-wrap items-center gap-3">
         <Switch checked={d.data.enabled} onChange={setEnabled} label={<span className="font-semibold">{t('enabled')}</span>} />
         <span className="text-[14px] text-text2">{d.data.enabled ? t('enabledHint') : t('disabledHint')}</span>
       </div></Card>

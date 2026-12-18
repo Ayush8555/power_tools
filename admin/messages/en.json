@@ -640,7 +640,8 @@
   "pendingWarn": "{n} items go out short. The rest becomes pending items and the customer is told.",
   "dispatched": "Dispatched. The customer has been told.",
   "cancel": "Cancel",
-  "save": "Save"
+  "save": "Save",
+  "itemsCol": "Items"
  },
  "challan": {
   "title": "Challans",

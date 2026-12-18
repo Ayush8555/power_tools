@@ -107,7 +107,7 @@ export default function ReportsPage() {
             <Button variant="outline" size="sm" icon={<FileText size={16} />} busy={busy === 'pdf'} disabled={!rows?.length} onClick={() => out('pdf')}>PDF</Button>
           </div>
           {!NOW_ONLY.includes(kind) && <div className="mb-4"><PeriodPicker value={period} onChange={setPeriod} from={from} to={to} setFrom={setFrom} setTo={setTo} /></div>}
-          <Card>
+          <Card bare>
             {err ? <div className="p-4"><ErrorBox error={err} /></div> : !rows ? <div className="p-10 flex justify-center"><Spinner /></div> : rows.length === 0 ? <Empty text={t('empty')} /> : (
               <div className="overflow-auto max-h-[70dvh]">
                 <table className="w-full text-[14px]">

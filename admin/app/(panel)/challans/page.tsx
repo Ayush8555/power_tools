@@ -7,7 +7,7 @@ import { Plus, Download, MessageCircle } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
 import { mustCount, useData, useDebounced } from '@/lib/use-data';
 import { date, inr, num } from '@/lib/format';
-import { openChallanPdf, shareChallanWhatsApp } from '@/components/challan-pdf';
+import { openChallanPdf, shareChallanWhatsApp } from '@/lib/challan-lazy';
 import { useToast } from '@/components/toast';
 import { Button, ErrorBox, Input, PageHeader, SearchBox, Status } from '@/components/ui';
 import { DataTable, PAGE, Pager, type Col } from '@/components/data-table';

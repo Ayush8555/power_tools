@@ -80,23 +80,23 @@ export default function ReminderEdit({ params }: { params: Promise<{ id: string 
 
   const btn = textIn(r, 'button_text', lang);
   return (
-    <div className="pb-24">
+    <div className="pb-44 md:pb-24">
       <Link href="/reminders" className="text-accent font-semibold text-sm">← {t('title')}</Link>
       <PageHeader title={isNew ? t('add') : r.title_en} sub={!isNew && <span>{t(`state.${state}`)}{r.pushed_at && ` · ${t('pushedAt', { at: dateTime(r.pushed_at) })}`}</span>}
         action={!isNew && <Button variant="ghost" className="text-danger" onClick={remove}>{t('delete')}</Button>} />
       <div className="grid xl:grid-cols-[1fr_340px] gap-6 items-start">
         <div className="grid gap-4">
-          <Card title={t('sec.message')}><div className="grid gap-4 p-4 pt-2">
+          <Card bare title={t('sec.message')}><div className="grid gap-4 p-4 pt-2">
             <LangFields base="title" label={t('f.title')} required error={errs.title} value={r as Record<string, unknown>} onChange={(p) => set(p as Partial<Reminder>)} max={80} />
             <LangFields base="message" label={t('f.message')} required area error={errs.message} value={r as Record<string, unknown>} onChange={(p) => set(p as Partial<Reminder>)} max={1000} />
             <Field label={t('f.image')} hint={t('f.imageHint')}><ImageInput value={r.image_url ?? null} onChange={(p) => set({ image_url: p })} folder="reminders" aspect={16 / 9} max={1280} /></Field>
           </div></Card>
-          <Card title={t('sec.button')}><div className="grid gap-4 p-4 pt-2">
+          <Card bare title={t('sec.button')}><div className="grid gap-4 p-4 pt-2">
             <LinkPicker type={r.link_type ?? 'none'} value={r.link_value ?? null} onChange={(lt, lv) => set({ link_type: lt, link_value: lv })} />
             {errs.link && <p className="text-danger text-[14px] -mt-2">{errs.link}</p>}
             {r.link_type !== 'none' && <LangFields base="button_text" label={t('f.button')} required error={errs.button} value={r as Record<string, unknown>} onChange={(p) => set(p as Partial<Reminder>)} max={24} />}
           </div></Card>
-          <Card title={t('sec.who')}><div className="grid gap-4 p-4 pt-2">
+          <Card bare title={t('sec.who')}><div className="grid gap-4 p-4 pt-2">
             <AudiencePicker value={r.audience!} ids={r.audience_ids ?? []} onChange={(a, ids) => set({ audience: a, audience_ids: ids })} />
             {errs.audience && <p className="text-danger text-[14px]">{errs.audience}</p>}
             <div className="grid sm:grid-cols-2 gap-3">

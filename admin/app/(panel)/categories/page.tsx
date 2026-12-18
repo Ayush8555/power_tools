@@ -71,14 +71,14 @@ export default function CategoriesPage() {
       <PageHeader title={t('title')} sub={t('sub')} action={<Button icon={<Plus size={18} />} onClick={() => setEdit({ table: 'categories', row: { is_active: true } })}>{t('addCategory')}</Button>} />
       <div className="mb-4"><Switch checked={showHidden} onChange={setShowHidden} label={t('showHidden')} /></div>
       <div className="grid md:grid-cols-[minmax(260px,340px)_1fr] gap-5 items-start">
-        <Card title={t('categories')} className="pb-2">
+        <Card bare title={t('categories')} className="pb-2">
           <div className="p-3 pt-3">
             <SortableList items={cats} handleLabel={t('drag')} onReorder={(l) => reorder('categories', l)}
               render={(c, h) => <Row row={c} table="categories" handle={h} active={c.id === current?.id} onOpen={() => setSel(c.id)} />} />
           </div>
         </Card>
         {current && (
-          <Card title={pick(current, 'name', locale)} action={<Button size="sm" variant="outline" icon={<Plus size={16} />} onClick={() => setEdit({ table: 'subcategories', row: { category_id: current.id, parent_id: null, is_active: true } })}>{t('addSub')}</Button>}>
+          <Card bare title={pick(current, 'name', locale)} action={<Button size="sm" variant="outline" icon={<Plus size={16} />} onClick={() => setEdit({ table: 'subcategories', row: { category_id: current.id, parent_id: null, is_active: true } })}>{t('addSub')}</Button>}>
             <div className="p-3">
               {tops.length === 0 && <p className="text-muted p-3">{t('noSubs')}</p>}
               <SortableList items={tops} handleLabel={t('drag')} onReorder={(l) => reorder('subcategories', l)}

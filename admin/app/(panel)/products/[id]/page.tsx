@@ -193,7 +193,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   );
 
   return (
-    <div className="pb-24">
+    <div className="pb-44 md:pb-24">
       <Link href="/products" className="text-accent font-semibold text-sm">← {t('title')}</Link>
       <PageHeader title={isNew ? t('add') : <span className="flex items-center gap-3 flex-wrap">{f.name_en || f.code}<span className="code text-[14px] bg-surface2 rounded-sm px-1.5 py-0.5 normal-case">#{f.code}</span>{!f.is_active && <span className="text-[14px] text-danger normal-case">{t('hidden')}</span>}</span>}
         action={!isNew && <>
