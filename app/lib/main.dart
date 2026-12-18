@@ -22,6 +22,9 @@ import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!Env.configured) {
+    throw StateError('SUPABASE_URL / SUPABASE_ANON_KEY missing. Build with --dart-define-from-file=env.json (see app/README.md).');
+  }
   await Hive.initFlutter();
   prefs = await Hive.openBox('prefs');
   await initializeDateFormatting();

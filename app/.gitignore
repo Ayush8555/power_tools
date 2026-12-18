@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# build-time keys and Firebase files (never commit)
+env.json
+env.*.json
+!env.example.json
+ios/Runner/GoogleService-Info.plist

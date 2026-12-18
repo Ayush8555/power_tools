@@ -1,4 +1,4 @@
-// Transactional email through Resend (RESEND_API_KEY, MAIL_FROM like "Madina Power Tools <no-reply@ameen.in>").
+// Transactional email through Resend (RESEND_API_KEY, MAIL_FROM like "Madina Power Tools <no-reply@your-domain>").
 export async function sendMail(to: string, subject: string, html: string) {
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key || !to) return false;

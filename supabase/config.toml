@@ -18,7 +18,7 @@ file_size_limit = "10MiB"
 
 [auth]
 site_url = "https://admin.example.com"
-additional_redirect_urls = ["ameen://auth"]
+additional_redirect_urls = []
 # customers stay signed in until they log out; admin idle timeout (12 h) is enforced by the admin panel
 jwt_expiry = 3600
 enable_refresh_token_rotation = true

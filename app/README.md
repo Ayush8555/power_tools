@@ -1,3 +1,89 @@
-# ameen_app
+# Madina Power Tools — customer app
 
-A new Flutter project.
+Flutter app for dealers (wholesale) and shops (retail): browse, see your own prices, order, follow dispatch, pending items, help.
+Languages: English, हिंदी, తెలుగు, Hinglish. Android 6.0+ (minSdk 23); the iOS project is ready but not yet released.
+
+## Run
+
+```bash
+cp env.example.json env.json
+```
+
+Fill in `SUPABASE_URL` and `SUPABASE_ANON_KEY` (Supabase → Project settings → API). `SENTRY_DSN` is optional.
+`env.json` is git-ignored. Never put the service role key here: the app has only the anon key, and Row Level Security decides what it may read.
+
+```bash
+flutter pub get
+```
+
+```bash
+flutter run --dart-define-from-file=env.json
+```
+
+Without these keys the app stops at start with a message saying exactly that.
+
+## Push notifications (Firebase)
+
+1. Firebase console → add an Android app with package `in.madinapowertools.app`.
+2. Download `google-services.json` to `android/app/` (git-ignored). The Gradle build applies the plugin only when the file is there.
+3. For iOS later: `GoogleService-Info.plist` goes in `ios/Runner/` (git-ignored); enable Push and Background Modes in Xcode.
+4. The server key side is the `FIREBASE_SERVICE_ACCOUNT` secret on Supabase (see the main README). The app never holds it.
+
+## Release build (Play Store)
+
+Create the upload key once and keep it safe — losing it means you can't update the app:
+
+```bash
+keytool -genkey -v -keystore android/app/upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Create `android/key.properties` (git-ignored):
+
+```properties
+storePassword=...
+keyPassword=...
+keyAlias=upload
+storeFile=upload.jks
+```
+
+```bash
+flutter build appbundle --release --dart-define-from-file=env.json
+```
+
+Upload `build/app/outputs/bundle/release/app-release.aab`. Raise `version:` in `pubspec.yaml` (`1.0.1+2` → name + build number) for every upload.
+To force old versions to update, set **Settings → App → Minimum app version** in the panel.
+
+Play Store listing needs these links (served by the admin panel):
+privacy policy `https://<panel>/privacy`, account deletion `https://<panel>/delete-account`.
+
+## Translations
+
+Text lives in `lib/l10n/app_*.arb` (en is the template; `hi_Latn` is Hinglish). After editing:
+
+```bash
+flutter gen-l10n
+```
+
+`test/l10n_test.dart` fails if any language misses a key or a placeholder.
+
+## Tests
+
+```bash
+flutter test
+```
+
+`test/preview_test.dart` renders the main screens with demo data (light, dark and Hindi) and compares them with `test/goldens/`. After an intended design change:
+
+```bash
+flutter test --update-goldens test/preview_test.dart
+```
+
+## Layout
+
+```
+lib/
+  core/        theme, router, Supabase data layer (api.dart, models.dart), shared widgets
+  features/    auth, home, products (catalogue, categories, search, detail), cart, bookings (incl. pending items),
+               notifications, profile, misc (help, policy pages, force update, maintenance)
+  l10n/        translations
+```

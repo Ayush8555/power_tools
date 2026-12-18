@@ -1,11 +1,11 @@
 {
-    "name": "ameen_app",
-    "short_name": "ameen_app",
+    "name": "Madina Power Tools",
+    "short_name": "Madina",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Order power tools and spares from Madina Power Tools.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
