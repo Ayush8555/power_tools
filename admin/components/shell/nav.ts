@@ -29,3 +29,14 @@ export const NAV: NavItem[] = [
 
 /** Phone bottom bar (PRD 7.0 rule 7). */
 export const BOTTOM = ['/', '/orders', '/stock', '/customers'];
+
+/** May this role open this page? Uses the sidebar item the path sits under (longest match),
+ *  so typing a URL gives the same answer as the menu. Paths outside the sidebar are left to the page. */
+export function pathAllowed(role: 'owner' | 'manager' | 'dispatch', path: string): boolean {
+  const item = NAV.filter((n) => (n.href === '/' ? path === '/' : path === n.href || path.startsWith(n.href + '/')))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  if (!item) return true;
+  if (role === 'dispatch') return !!item.dispatch;
+  if (item.need === 'owner') return role === 'owner';
+  return true;
+}

@@ -19,6 +19,6 @@ Deno.serve(async (req) => {
     list.length ? `Running out of stock (${list.length}):` : 'No product is running out of stock.',
     ...list.slice(0, 60).map((p) => `#${p.code}  ${p.name} — ${p.stock} left`),
   ];
-  const ok = await sendMail(to, `Daily summary · ${list.length} running out`, kraftMail(get('shop_name') ?? 'Madina Power Tools', 'Daily summary', lines));
+  const ok = await sendMail(to, `Daily summary · ${list.length} running out`, kraftMail(get('shop_name') || 'Madina Power Tools', 'Daily summary', lines));
   return json({ sent: ok });
 });

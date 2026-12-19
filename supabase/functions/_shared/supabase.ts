@@ -17,7 +17,12 @@ export const cors = {
 // Calls coming from the database (pg_net / cron) carry the shared secret.
 export function fromDatabase(req: Request) {
   const s = Deno.env.get('PUSH_SECRET');
-  return !!s && req.headers.get('x-push-secret') === s;
+  const got = req.headers.get('x-push-secret') ?? '';
+  if (!s || got.length !== s.length) return false;
+  // compare in constant time, so the secret cannot be guessed from response times
+  let diff = 0;
+  for (let i = 0; i < s.length; i++) diff |= s.charCodeAt(i) ^ got.charCodeAt(i);
+  return diff === 0;
 }
 
 export const lang = (l?: string | null) => (l === 'hi' || l === 'te' || l === 'hi-Latn' ? l : 'en');

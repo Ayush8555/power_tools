@@ -185,7 +185,26 @@ PGHOST=/tmp PGPORT=5432 PGUSER=postgres bash supabase/tests/run.sh
 
 `run.sh` applies every migration on a stub of Supabase's `auth` and `storage` schemas, then runs `flow_test.sql`. That file covers sign-up, approval, prices per category, booking, challans, stock, pending items, coupons, deletion and the role rules.
 
-The last line must be the deliberate error `stock_qty_changes_only_through_stock_movements`. It proves stock cannot be edited directly.
+In `flow_test.sql` the error `stock_qty_changes_only_through_stock_movements` is expected. It proves stock cannot be edited directly.
+
+After that, `security_test.sql` checks, role by role, what each person can and cannot do: visitor without sign-in, signed-in stranger, dealer waiting for approval, retail, wholesale, dispatch, manager, switched-off staff and owner (about 100 checks). Any failure stops the script with `FAIL: …` and a non-zero exit. The last line must be `ALL SECURITY CHECKS PASSED`.
+
+### Over HTTP, against a running stack (local or a test copy, never the live shop)
+
+```bash
+API_URL=https://api.your-domain ANON_KEY=... SERVICE_KEY=... node supabase/tests/api_e2e.mjs
+```
+
+This signs up a retail customer and a dealer through the auth server (email codes read from Mailpit, `MAILPIT_URL`), books, approves the dealer as the manager, and tries forged tokens, price tampering and role escalation. It ends with `N passed, 0 failed`.
+
+### In the browser (needs Playwright)
+
+```bash
+ADMIN_URL=http://localhost:3000 node tests/admin_smoke.cjs   # every panel page as owner, manager and dispatch
+APP_URL=http://localhost:8080/ node tests/app_smoke.cjs      # app web build: retail, wholesale and waiting dealer
+```
+
+Both use the demo logins from `admin/scripts/seed-demo.mjs`.
 
 ---
 

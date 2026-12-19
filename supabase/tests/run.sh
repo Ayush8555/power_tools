@@ -8,3 +8,4 @@ args=(-q -v ON_ERROR_STOP=1 -d ameen_test -f tests/supabase_stub.sql)
 for f in migrations/*.sql; do args+=(-f "$f"); done
 psql "${args[@]}" -f seed.sql >/dev/null
 psql -q -d ameen_test -f tests/flow_test.sql
+psql -q -d ameen_test -f tests/security_test.sql

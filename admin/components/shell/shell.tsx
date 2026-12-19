@@ -3,16 +3,17 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { Bell, Menu, Moon, Sun, LogOut, KeyRound, MoreHorizontal, X } from 'lucide-react';
+import { Bell, Menu, Moon, Sun, LogOut, KeyRound, MoreHorizontal, ShieldCheck, X } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
 import { AdminProvider, can, type Me } from '../admin-context';
 import { ToastProvider, useToast } from '../toast';
 import { ConfirmProvider } from '../confirm';
 import { cx, Button, Dialog, Field, Input } from '../ui';
-import { NAV, BOTTOM, type NavItem } from './nav';
+import { NAV, BOTTOM, pathAllowed, type NavItem } from './nav';
 import { GlobalSearch } from './global-search';
 import { locales, localeChips, type Locale } from '@/i18n/config';
 import { dateTime } from '@/lib/format';
+import { useShopName, wordmark } from '@/lib/shop';
 
 type Counts = { requests: number; orders: number };
 
@@ -34,6 +35,8 @@ function visible(me: Me) {
 
 function Frame({ me, children }: { me: Me; children: ReactNode }) {
   const t = useTranslations('nav');
+  const mark = wordmark(useShopName());
+  const tAll = useTranslations();
   const path = usePathname();
   const router = useRouter();
   const toast = useToast();
@@ -82,10 +85,10 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
       {/* Sidebar: primary bg, onPrimary text */}
       <aside className="no-print hidden md:flex flex-col w-[248px] shrink-0 bg-side text-on-side h-dvh sticky top-0">
         <Link href={me.role === 'dispatch' ? '/orders' : '/'} className="px-5 pt-5 pb-4 block">
-          <div className="h-display text-[26px] leading-none" style={{ fontFamily: '"Big Shoulders"' }}>MADINA</div>
+          <div className="h-display text-[26px] leading-none" style={{ fontFamily: '"Big Shoulders"' }}>{mark[0]}</div>
           <div className="flex items-center gap-2 mt-1">
             <span className="h-1 w-6 bg-accent-strong rounded" />
-            <span className="text-[12px] tracking-[.2em] font-semibold opacity-80">POWER TOOLS</span>
+            <span className="text-[12px] tracking-[.2em] font-semibold opacity-80">{mark[1]}</span>
           </div>
         </Link>
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
@@ -105,7 +108,15 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
 
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar me={me} title={current ? t(current.key) : ''} bellTick={bellTick} onMenu={() => setMore(true)} />
-        <main className="flex-1 px-4 md:px-8 py-5 md:py-7 pb-28 md:pb-10 max-w-[1400px] w-full mx-auto">{children}</main>
+        <main className="flex-1 px-4 md:px-8 py-5 md:py-7 pb-28 md:pb-10 max-w-[1400px] w-full mx-auto">
+          {pathAllowed(me.role, path) ? children : (
+            <div role="alert" className="mt-16 mx-auto max-w-md text-center grid gap-3 justify-items-center">
+              <ShieldCheck size={40} className="text-muted" />
+              <p className="text-[17px] font-semibold">{tAll('err.not_allowed')}</p>
+              <Link href={me.role === 'dispatch' ? '/orders' : '/'} className="text-accent font-semibold underline">{tAll(me.role === 'dispatch' ? 'nav.orders' : 'nav.dashboard')}</Link>
+            </div>
+          )}
+        </main>
       </div>
 
       {/* Phone bottom bar: Dashboard, Orders, Stock, Customers, More */}

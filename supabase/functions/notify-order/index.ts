@@ -15,6 +15,6 @@ Deno.serve(async (req) => {
   const get = (k: string) => settings?.find((r) => r.key === k)?.value as any;
   if (get('alert_emails') === false || !get('owner_email')) return json({ skipped: 'off' });
   const link = get('admin_url') ? `${get('admin_url')}${a.link ?? ''}` : '';
-  const ok = await sendMail(get('owner_email'), a.title, kraftMail(get('shop_name') ?? 'Madina Power Tools', a.title, [link ? `Open: ${link}` : '']));
+  const ok = await sendMail(get('owner_email'), a.title, kraftMail(get('shop_name') || 'Madina Power Tools', a.title, [link ? `Open: ${link}` : '']));
   return json({ sent: ok });
 });

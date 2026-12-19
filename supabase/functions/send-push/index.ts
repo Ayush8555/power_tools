@@ -18,7 +18,7 @@ Deno.serve(async (req) => {
   if (error) return json({ error: error.message }, 500);
 
   const { data: brandRow } = await admin.from('settings').select('value').eq('key', 'shop_name').maybeSingle();
-  const brand = (brandRow?.value as string) ?? 'Madina Power Tools';
+  const brand = ((brandRow?.value as string) ?? '').trim() || 'Madina Power Tools';
   let total = 0;
 
   for (const n of rows ?? []) {
