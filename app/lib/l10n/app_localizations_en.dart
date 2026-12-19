@@ -640,12 +640,14 @@ class SEn extends S {
   String get edit_profile => 'Edit profile';
 
   @override
-  String get change_request_sent =>
-      'Your change request is sent. Madina Power Tools will update it soon.';
+  String change_request_sent(String shop) {
+    return 'Your change request is sent. $shop will update it soon.';
+  }
 
   @override
-  String get change_pending =>
-      'Your change request is waiting for Madina Power Tools';
+  String change_pending(String shop) {
+    return 'Your change request is waiting for $shop';
+  }
 
   @override
   String get change_password => 'Change password';
@@ -678,8 +680,9 @@ class SEn extends S {
   String get apply_wholesale => 'Apply as wholesaler';
 
   @override
-  String get applied_wholesale =>
-      'Your wholesaler request is with Madina Power Tools';
+  String applied_wholesale(String shop) {
+    return 'Your wholesaler request is with $shop';
+  }
 
   @override
   String get add_user => 'Add user';

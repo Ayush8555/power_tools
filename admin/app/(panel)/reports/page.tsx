@@ -8,6 +8,7 @@ import { downloadCsv, downloadXlsx, saveBlob } from '@/lib/excel';
 import { useToast } from '@/components/toast';
 import { PeriodPicker } from '@/components/period';
 import { Button, Card, Empty, ErrorBox, Spinner, cx } from '@/components/ui';
+import { DEFAULT_SHOP } from '@/lib/shop-name';
 
 const KINDS = ['sales_by_day', 'sales_by_month', 'by_product', 'by_category', 'by_customer', 'by_price_category', 'retail_vs_wholesale',
   'discounts', 'stock_valuation', 'stock_movement', 'challan_register', 'low_stock'] as const;
@@ -76,7 +77,7 @@ export default function ReportsPage() {
         const lab = (c: string) => enMsgs.rep.col[c] ?? c;
         const pdfFmt = (c: string, v: unknown) => (c === 'reason' && v && kind === 'stock_movement' ? enMsgs.stock.reasons[v as string] ?? String(v) : MONEY.has(c) && v != null ? `Rs ${Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : fmt(c, v));
         const blob = await reportPdf({
-          shop: (shop.data?.value as string) || 'Madina Power Tools', title: enMsgs.rep.kind[kind], sub: NOW_ONLY.includes(kind) ? `As of ${dateTime(new Date())}` : rangeText,
+          shop: (shop.data?.value as string) || DEFAULT_SHOP, title: enMsgs.rep.kind[kind], sub: NOW_ONLY.includes(kind) ? `As of ${dateTime(new Date())}` : rangeText,
           header: cols.map(lab), rows: rows.map((r) => cols.map((c) => pdfFmt(c, r[c]))),
           total: totals ? totals.map((v, i) => (v === 'total' ? enMsgs.rep.total : v == null ? '' : pdfFmt(cols[i], v))) : undefined,
           right: cols.map((c) => SUM.has(c) || MONEY.has(c) || ['stock', 'alert_level', 'pending_demand', 'stock_before', 'stock_after'].includes(c)),

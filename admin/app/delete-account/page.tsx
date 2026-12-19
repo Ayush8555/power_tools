@@ -3,13 +3,14 @@ import { getTranslations } from 'next-intl/server';
 import { PublicShell } from '@/components/public/public-shell';
 import { publicLocale, publicSettings } from '@/lib/public';
 import { DeleteAccountForm } from './form';
+import { DEFAULT_SHOP } from '@/lib/shop-name';
 
 export const metadata: Metadata = { title: 'Delete account', robots: { index: true, follow: true } };
 export default async function DeleteAccount({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const locale = await publicLocale((await searchParams).lang);
   const t = await getTranslations({ locale, namespace: 'pub' });
   const s = await publicSettings();
-  const shop = (s.shop_name as string) || 'Madina Power Tools';
+  const shop = (s.shop_name as string) || DEFAULT_SHOP;
   const labels = Object.fromEntries(['signInTitle', 'signInText', 'email', 'password', 'signIn', 'confirmTitle', 'confirmText', 'confirmBtn', 'doneTitle', 'doneText',
     'noLoginTitle', 'noLoginText', 'send', 'sentText', 'badLogin', 'failed', 'cancel'].map((k) => [k, t(`del.${k}`)]));
   return (

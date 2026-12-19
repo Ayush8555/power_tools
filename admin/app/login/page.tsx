@@ -8,6 +8,7 @@ import { sb } from '@/lib/supabase/client';
 import { Button, Field, Input, cx } from '@/components/ui';
 import { locales, localeChips, type Locale } from '@/i18n/config';
 import { errKey } from '@/lib/errors';
+import { useShopName, wordmark } from '@/lib/shop';
 
 export default function LoginPage() {
   return <Suspense><Login /></Suspense>;
@@ -15,6 +16,7 @@ export default function LoginPage() {
 
 function Login() {
   const t = useTranslations();
+  const mark = wordmark(useShopName());
   const locale = useLocale() as Locale;
   const router = useRouter();
   const sp = useSearchParams();
@@ -49,10 +51,10 @@ function Login() {
     <div className="min-h-dvh grid md:grid-cols-2">
       <div className="hidden md:flex flex-col justify-between bg-primary text-on-primary p-12">
         <div>
-          <div className="h-display text-[56px] leading-none">MADINA</div>
+          <div className="h-display text-[56px] leading-none">{mark[0]}</div>
           <div className="flex items-center gap-3 mt-2">
             <span className="h-1.5 w-10 bg-accent-strong rounded" />
-            <span className="tracking-[.25em] font-semibold opacity-85">POWER TOOLS</span>
+            <span className="tracking-[.25em] font-semibold opacity-85">{mark[1]}</span>
           </div>
         </div>
         <p className="text-[18px] max-w-sm opacity-85">{t('login.tagline')}</p>
@@ -66,8 +68,8 @@ function Login() {
         <div className="flex-1 flex items-center">
           <form onSubmit={submit} className="w-full max-w-sm mx-auto grid gap-4">
             <div className="md:hidden mb-2">
-              <div className="h-display text-[40px] leading-none">MADINA</div>
-              <div className="text-[12px] tracking-[.25em] font-semibold text-muted mt-1">POWER TOOLS</div>
+              <div className="h-display text-[40px] leading-none">{mark[0]}</div>
+              <div className="text-[12px] tracking-[.25em] font-semibold text-muted mt-1">{mark[1]}</div>
             </div>
             <h1 className="h-display text-[30px]">{t('login.title')}</h1>
             <Field label={t('login.email')} required>

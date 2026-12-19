@@ -4,11 +4,13 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import QRCode from 'qrcode';
 import { sb } from '@/lib/supabase/client';
+import { useShopName } from '@/lib/shop';
 
 /** QR labels (A4, 3 × 8). The QR holds the product code: the app's scanner opens the product. */
 export default function Page() { return <Suspense><Labels /></Suspense>; }
 function Labels() {
   const t = useTranslations('prod');
+  const shop = useShopName().toUpperCase();
   const ids = (useSearchParams().get('ids') ?? '').split(',').filter(Boolean);
   const [rows, setRows] = useState<{ id: string; code: string; name_en: string; brand: string | null; qr: string }[] | null>(null);
   const [copies, setCopies] = useState(1);
@@ -35,7 +37,7 @@ function Labels() {
               <div style={{ fontFamily: 'JetMono', fontWeight: 700, fontSize: 15 }}>#{r.code}</div>
               <div className="text-[10px] font-bold uppercase leading-tight line-clamp-3">{r.name_en}</div>
               {r.brand && <div className="text-[9px] text-[#746A5A]">{r.brand}</div>}
-              <div className="text-[8px] mt-0.5 tracking-wider" style={{ fontFamily: '"Big Shoulders"' }}>MADINA POWER TOOLS</div>
+              <div className="text-[8px] mt-0.5 tracking-wider" style={{ fontFamily: '"Big Shoulders"' }}>{shop}</div>
             </div>
           </div>
         ))}

@@ -1,6 +1,7 @@
 'use client';
 import { sb } from './supabase/client';
 import { must } from './use-data';
+import { DEFAULT_SHOP } from '@/lib/shop-name';
 
 export type ChallanItem = { code: string; name: string; qty: number; rate: number; amount: number };
 export type ChallanData = {
@@ -22,5 +23,5 @@ export async function loadChallan(id: string): Promise<ChallanData> {
   ]);
   const g = (k: string) => (st.find((x) => x.key === k)?.value as string | null) ?? '';
   return { ...ch, bookingNos: bk.map((b) => b.booking_no).sort((a, b) => a - b),
-    shop: { name: g('shop_name') || 'Madina Power Tools', address: g('address'), gstin: g('gstin'), phone: g('support_phone'), logo: g('logo_url') || null } };
+    shop: { name: g('shop_name') || DEFAULT_SHOP, address: g('address'), gstin: g('gstin'), phone: g('support_phone'), logo: g('logo_url') || null } };
 }

@@ -643,12 +643,14 @@ class STe extends S {
   String get edit_profile => 'ప్రొఫైల్ సవరించండి';
 
   @override
-  String get change_request_sent =>
-      'మార్పు అభ్యర్థన పంపబడింది. Madina Power Tools త్వరలో అప్‌డేట్ చేస్తారు.';
+  String change_request_sent(String shop) {
+    return 'మార్పు అభ్యర్థన పంపబడింది. $shop త్వరలో అప్‌డేట్ చేస్తారు.';
+  }
 
   @override
-  String get change_pending =>
-      'మీ మార్పు అభ్యర్థన Madina Power Tools వద్ద ఉంది';
+  String change_pending(String shop) {
+    return 'మీ మార్పు అభ్యర్థన $shop వద్ద ఉంది';
+  }
 
   @override
   String get change_password => 'పాస్‌వర్డ్ మార్చండి';
@@ -681,8 +683,9 @@ class STe extends S {
   String get apply_wholesale => 'హోల్‌సేల్ వ్యాపారిగా దరఖాస్తు చేయండి';
 
   @override
-  String get applied_wholesale =>
-      'మీ హోల్‌సేల్ అభ్యర్థన Madina Power Tools వద్ద ఉంది';
+  String applied_wholesale(String shop) {
+    return 'మీ హోల్‌సేల్ అభ్యర్థన $shop వద్ద ఉంది';
+  }
 
   @override
   String get add_user => 'యూజర్‌ను జోడించండి';

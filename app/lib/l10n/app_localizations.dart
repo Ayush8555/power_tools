@@ -1288,14 +1288,14 @@ abstract class S {
   /// No description provided for @change_request_sent.
   ///
   /// In en, this message translates to:
-  /// **'Your change request is sent. Madina Power Tools will update it soon.'**
-  String get change_request_sent;
+  /// **'Your change request is sent. {shop} will update it soon.'**
+  String change_request_sent(String shop);
 
   /// No description provided for @change_pending.
   ///
   /// In en, this message translates to:
-  /// **'Your change request is waiting for Madina Power Tools'**
-  String get change_pending;
+  /// **'Your change request is waiting for {shop}'**
+  String change_pending(String shop);
 
   /// No description provided for @change_password.
   ///
@@ -1360,8 +1360,8 @@ abstract class S {
   /// No description provided for @applied_wholesale.
   ///
   /// In en, this message translates to:
-  /// **'Your wholesaler request is with Madina Power Tools'**
-  String get applied_wholesale;
+  /// **'Your wholesaler request is with {shop}'**
+  String applied_wholesale(String shop);
 
   /// No description provided for @add_user.
   ///

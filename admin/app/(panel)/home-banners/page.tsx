@@ -13,6 +13,7 @@ import { SortableList } from '@/components/sortable';
 import { ImageInput } from '@/components/image-input';
 import { ProductPicker, type PickedProduct } from '@/components/pickers';
 import { LangFields, LinkPicker, PhoneFrame, AudiencePicker, fromLocal, linkOk, textIn, toLocal, type Audience, type Lang, type LinkType } from '@/components/compose';
+import { useShopName } from '@/lib/shop';
 
 type Banner = { id: string; image_url: string; title_en: string | null; title_hi: string | null; title_te: string | null; title_hil: string | null;
   link_type: LinkType; link_value: string | null; audience: 'all' | 'retail' | 'wholesale'; starts_at: string | null; ends_at: string | null; sort: number; is_active: boolean };
@@ -141,10 +142,11 @@ function BannerDialog({ row, count, onClose, onSaved }: { row: Partial<Banner>; 
 /** Rough sketch of the app home so the banner is seen in place. */
 function AppHome({ banner }: { banner: { img: string; title: string } | null }) {
   const t = useTranslations('home');
+  const shop = useShopName().toUpperCase();
   return (
     <div className="h-full bg-bg">
       <div className="bg-primary text-on-primary px-3 pt-2 pb-3">
-        <div className="h-display text-[17px] tracking-wide">MADINA POWER TOOLS</div>
+        <div className="h-display text-[17px] tracking-wide">{shop}</div>
         <div className="mt-2 h-9 rounded-input bg-surface text-muted text-[12px] flex items-center gap-2 px-3"><Search size={14} />{t('pv.search')}</div>
       </div>
       <div className="p-3">

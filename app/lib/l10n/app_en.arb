@@ -316,8 +316,24 @@
   "earlier": "Earlier",
   "mark_all_read": "Mark all read",
   "edit_profile": "Edit profile",
-  "change_request_sent": "Your change request is sent. Madina Power Tools will update it soon.",
-  "change_pending": "Your change request is waiting for Madina Power Tools",
+  "change_request_sent": "Your change request is sent. {shop} will update it soon.",
+  "@change_request_sent": {
+    "placeholders": {
+      "shop": {
+        "type": "String",
+        "example": "Madina Power Tools"
+      }
+    }
+  },
+  "change_pending": "Your change request is waiting for {shop}",
+  "@change_pending": {
+    "placeholders": {
+      "shop": {
+        "type": "String",
+        "example": "Madina Power Tools"
+      }
+    }
+  },
   "change_password": "Change password",
   "current_password": "Current password",
   "wrong_password": "Password is wrong",
@@ -328,7 +344,15 @@
   "theme_light": "Light",
   "theme_dark": "Dark",
   "apply_wholesale": "Apply as wholesaler",
-  "applied_wholesale": "Your wholesaler request is with Madina Power Tools",
+  "applied_wholesale": "Your wholesaler request is with {shop}",
+  "@applied_wholesale": {
+    "placeholders": {
+      "shop": {
+        "type": "String",
+        "example": "Madina Power Tools"
+      }
+    }
+  },
   "add_user": "Add user",
   "staff_name": "Staff name",
   "invite_sent": "Invite sent to {email}",

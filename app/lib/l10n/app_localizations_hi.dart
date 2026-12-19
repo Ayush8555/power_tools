@@ -640,12 +640,14 @@ class SHi extends S {
   String get edit_profile => 'प्रोफ़ाइल बदलें';
 
   @override
-  String get change_request_sent =>
-      'बदलाव की रिक्वेस्ट भेज दी गई। Madina Power Tools जल्दी अपडेट करेंगे।';
+  String change_request_sent(String shop) {
+    return 'बदलाव की रिक्वेस्ट भेज दी गई। $shop जल्दी अपडेट करेंगे।';
+  }
 
   @override
-  String get change_pending =>
-      'आपकी बदलाव की रिक्वेस्ट Madina Power Tools के पास है';
+  String change_pending(String shop) {
+    return 'आपकी बदलाव की रिक्वेस्ट $shop के पास है';
+  }
 
   @override
   String get change_password => 'पासवर्ड बदलें';
@@ -678,8 +680,9 @@ class SHi extends S {
   String get apply_wholesale => 'थोक व्यापारी के लिए अप्लाई करें';
 
   @override
-  String get applied_wholesale =>
-      'आपकी थोक व्यापारी रिक्वेस्ट Madina Power Tools के पास है';
+  String applied_wholesale(String shop) {
+    return 'आपकी थोक व्यापारी रिक्वेस्ट $shop के पास है';
+  }
 
   @override
   String get add_user => 'यूज़र जोड़ें';
@@ -1497,12 +1500,14 @@ class SHiLatn extends SHi {
   String get edit_profile => 'Profile edit karein';
 
   @override
-  String get change_request_sent =>
-      'Change request bhej di gayi. Madina Power Tools jaldi update karenge.';
+  String change_request_sent(String shop) {
+    return 'Change request bhej di gayi. $shop jaldi update karenge.';
+  }
 
   @override
-  String get change_pending =>
-      'Aapki change request Madina Power Tools ke paas hai';
+  String change_pending(String shop) {
+    return 'Aapki change request $shop ke paas hai';
+  }
 
   @override
   String get change_password => 'Password badlein';
@@ -1535,8 +1540,9 @@ class SHiLatn extends SHi {
   String get apply_wholesale => 'Wholesaler ke liye apply karein';
 
   @override
-  String get applied_wholesale =>
-      'Aapki wholesaler request Madina Power Tools ke paas hai';
+  String applied_wholesale(String shop) {
+    return 'Aapki wholesaler request $shop ke paas hai';
+  }
 
   @override
   String get add_user => 'User add karein';

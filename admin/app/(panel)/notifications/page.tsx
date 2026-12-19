@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useShopName } from '@/lib/shop';
 import { Bell, Send } from 'lucide-react';
 import { sb, mediaUrl } from '@/lib/supabase/client';
 import { must, useData } from '@/lib/use-data';
@@ -33,6 +34,7 @@ export default function NotificationsPage() {
 
 function Compose({ onSent }: { onSent: () => void }) {
   const t = useTranslations('notif');
+  const shop = useShopName().toUpperCase();
   const toast = useToast();
   const confirm = useConfirm();
   const blank: Draft = { audience: 'all', audience_ids: [], link_type: 'none', link_value: null, image_url: null, type: 'offer', when: 'now', send_at: null };
@@ -99,7 +101,7 @@ function Compose({ onSent }: { onSent: () => void }) {
         <div className="absolute inset-0 bg-gradient-to-b from-[#3b4a5a] to-[#1d2630] p-3 pt-8">
           <div className="text-center text-white/90 text-[40px] font-light leading-none mb-6">9:41</div>
           <div className="rounded-[14px] bg-white/90 text-[#111] p-3 shadow">
-            <div className="flex items-center gap-2 text-[11px] text-[#555] mb-1"><span className="w-4 h-4 rounded bg-primary inline-flex items-center justify-center"><Bell size={10} className="text-on-primary" /></span>MADINA POWER TOOLS · {t('pv.now')}</div>
+            <div className="flex items-center gap-2 text-[11px] text-[#555] mb-1"><span className="w-4 h-4 rounded bg-primary inline-flex items-center justify-center"><Bell size={10} className="text-on-primary" /></span>{shop} · {t('pv.now')}</div>
             <div className="flex gap-2">
               <div className="flex-1 min-w-0"><div className="font-semibold text-[13px] truncate">{title || t('f.title')}</div><div className="text-[12px] text-[#333] line-clamp-3">{body || '…'}</div></div>
               {d.image_url && <img src={mediaUrl(d.image_url)!} alt="" className="w-12 h-12 rounded object-cover" />}

@@ -65,8 +65,8 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ]),
           ),
-          if (p.pendingChange) _Notice(s.change_pending, c.info),
-          if (p.appliedWholesale) _Notice(s.applied_wholesale, c.info),
+          if (p.pendingChange) _Notice(s.change_pending(shopName(ref)), c.info),
+          if (p.appliedWholesale) _Notice(s.applied_wholesale(shopName(ref)), c.info),
           group([
             tile(LucideIcons.userPen, s.edit_profile, () => context.push('/profile/edit')),
             tile(LucideIcons.keyRound, s.change_password, () => context.push('/profile/password')),
@@ -224,7 +224,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       await ref.read(apiProvider).requestProfileChange(changes);
       await ref.read(profileProvider.notifier).refresh();
       if (!mounted) return;
-      toast(context, context.s.change_request_sent);
+      toast(context, context.s.change_request_sent(shopName(ref)));
       context.pop();
     } catch (_) {
       if (mounted) toast(context, context.s.error_generic, error: true);
@@ -245,7 +245,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
       body: Form(
         key: form,
         child: ListView(padding: const EdgeInsets.all(Gap.side), children: [
-          if (p.pendingChange) _Notice(s.change_pending, context.c.info),
+          if (p.pendingChange) _Notice(s.change_pending(shopName(ref)), context.c.info),
           for (final e in fields.entries) ...[
             TextFormField(
               controller: e.value,
@@ -505,7 +505,7 @@ class _ApplyWholesaleScreenState extends ConsumerState<ApplyWholesaleScreen> {
       await api.applyWholesale(firm.text.trim(), gstin.text.trim(), address.text.trim(), path);
       await ref.read(profileProvider.notifier).refresh();
       if (!mounted) return;
-      toast(context, context.s.applied_wholesale);
+      toast(context, context.s.applied_wholesale(shopName(ref)));
       context.pop();
     } catch (_) {
       if (mounted) toast(context, context.s.error_generic, error: true);

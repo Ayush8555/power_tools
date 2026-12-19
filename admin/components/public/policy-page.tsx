@@ -1,12 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import { PublicShell } from './public-shell';
 import { publicLocale, publicSettings, textFor } from '@/lib/public';
+import { DEFAULT_SHOP } from '@/lib/shop-name';
 
 export async function PolicyPage({ kind, path, lang }: { kind: 'privacy_policy' | 'terms'; path: string; lang?: string }) {
   const locale = await publicLocale(lang);
   const t = await getTranslations({ locale, namespace: 'pub' });
   const s = await publicSettings();
-  const shop = (s.shop_name as string) || 'Madina Power Tools';
+  const shop = (s.shop_name as string) || DEFAULT_SHOP;
   const text = textFor(s[kind], locale);
   return (
     <PublicShell shop={shop} locale={locale} path={path}>

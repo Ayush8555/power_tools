@@ -832,6 +832,12 @@ class WaitingScreen extends ConsumerWidget {
 final _settingsProvider = FutureProvider<Map<String, dynamic>>((ref) => ref.read(apiProvider).publicSettings());
 final publicSettingsProvider = _settingsProvider;
 
+/// Shop name as the owner set it in the admin panel (Settings), or the build-time brand until it loads.
+String shopName(WidgetRef ref) {
+  final n = (ref.watch(publicSettingsProvider).value?['shop_name'] as String?)?.trim() ?? '';
+  return n.isEmpty ? Env.brand : n;
+}
+
 // ================================================================ notification permission (PRD 6.2)
 class NotificationPermissionScreen extends ConsumerWidget {
   const NotificationPermissionScreen({super.key});
