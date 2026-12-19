@@ -178,7 +178,8 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
     toast.saved(t('hiddenNow')); setF({ ...f, is_active: false });
   };
   const si = STEPS.indexOf(step);
-  const LangBoxes = ({ base, area }: { base: 'name' | 'specs'; area?: boolean }) => (
+  // a plain function, not a component: a component made inside render remounts the inputs on every key press
+  const langBoxes = ({ base, area }: { base: 'name' | 'specs'; area?: boolean }) => (
     <div className="grid sm:grid-cols-2 gap-3">
       {(['en', 'hi', 'te', 'hil'] as const).map((l) => {
         const k = `${base}_${l}` as keyof Form;
@@ -225,7 +226,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
               </Field>
               <Field label={t('brand')}><Input value={f.brand} onChange={(e) => set({ brand: e.target.value })} /></Field>
             </div>
-            <LangBoxes base="name" />
+            {langBoxes({ base: 'name' })}
             <p className="text-[13px] text-muted -mt-2">{t('nameHint')}</p>
             <div className="grid sm:grid-cols-3 gap-3">
               <Field label={t('category')} required>
@@ -320,7 +321,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
         <div className="grid gap-4">
           <Card title={t('specs')}>
             <p className="text-[13px] text-muted mb-3">{t('specsHint')}</p>
-            <LangBoxes base="specs" area />
+            {langBoxes({ base: 'specs', area: true })}
             <Field label={t('warranty')} className="mt-3 max-w-xs"><Input type="number" min={0} inputMode="numeric" value={f.warranty_months} onChange={(e) => set({ warranty_months: e.target.value })} /></Field>
           </Card>
           {f.kind === 'machine' && (

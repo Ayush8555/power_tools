@@ -14,9 +14,9 @@ export function PeriodPicker({ value, onChange, from, to, setFrom, setTo }: {
       </ChipRow>
       {value === 'custom' && (
         <div className="flex items-center gap-2">
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-auto" aria-label={t('from')} />
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="!w-auto" aria-label={t('from')} />
           <span className="text-muted">–</span>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-auto" aria-label={t('to')} />
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="!w-auto" aria-label={t('to')} />
         </div>
       )}
     </div>

@@ -55,9 +55,9 @@ export default function Challans() {
       <ErrorBox error={error} retry={reload} />
       <div className="flex flex-wrap gap-2 mb-4 items-center">
         <SearchBox value={q} onChange={setQ} placeholder={t('searchHint')} className="flex-1 min-w-[240px] max-w-md" />
-        <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-auto" aria-label={t('from')} />
+        <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="!w-auto" aria-label={t('from')} />
         <span className="text-muted">–</span>
-        <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-auto" aria-label={t('to')} />
+        <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="!w-auto" aria-label={t('to')} />
       </div>
       <DataTable rows={data?.rows} cols={cols} loading={loading} rowKey={(r) => r.id} onRowClick={(r) => router.push(`/challans/${r.id}`)} empty={t('none')} />
       {data && <Pager page={page} setPage={setPage} count={data.count} />}

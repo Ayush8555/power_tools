@@ -6,8 +6,13 @@ type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 function tempPassword() {
   // 10 easy-to-read characters (no 0/O, 1/l/I) – shown once, the admin changes it after signing in.
-  const abc = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-  return Array.from(randomBytes(10), (b) => abc[b % abc.length]).join('');
+  // Always has a capital, a small letter and a number, so it passes the sign-in password rules.
+  const sets = ['ABCDEFGHJKMNPQRSTUVWXYZ', 'abcdefghjkmnpqrstuvwxyz', '23456789'];
+  const abc = sets.join('');
+  for (;;) {
+    const pw = Array.from(randomBytes(10), (b) => abc[b % abc.length]).join('');
+    if (sets.every((set) => [...pw].some((ch) => set.includes(ch)))) return pw;
+  }
 }
 
 async function requireOwner() {

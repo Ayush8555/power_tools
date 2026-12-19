@@ -58,6 +58,12 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
     setCounts({ requests: (a.count ?? 0) + (b.count ?? 0) + (c.count ?? 0), orders: d.count ?? 0 });
   }, []);
   useEffect(() => { loadCounts(); }, [loadCounts, path]);
+  // Scrolling the page over a number box must not change its value (1000 → 868 by accident).
+  useEffect(() => {
+    const stop = (e: WheelEvent) => { const a = document.activeElement; if (a instanceof HTMLInputElement && a.type === 'number' && a === e.target) a.blur(); };
+    document.addEventListener('wheel', stop, { passive: true });
+    return () => document.removeEventListener('wheel', stop);
+  }, []);
 
   // New booking → sound + toast (PRD 7.1). Every admin alert refreshes counts and the bell.
   const [bellTick, setBellTick] = useState(0);
