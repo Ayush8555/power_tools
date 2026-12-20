@@ -11,6 +11,13 @@ Ordering app for dealers and shops plus the shop's admin panel.
 
 Four languages everywhere: English, हिंदी, తెలుగు and Hinglish. Light and dark mode in the panel.
 
+**Going live:** follow `docs/DEPLOY_GUIDE.md` (step by step, Hinglish). Two GitHub Actions do the technical part, run from the Actions tab:
+
+| Workflow | Does |
+|---|---|
+| `Supabase deploy` | Turns on pg_cron/pg_net, applies the migrations, deploys the Edge Functions, sets their secrets and `private.app_config`. Safe to re-run; never loads demo data. |
+| `Android release (AAB)` | Runs the app tests and builds the Play Store `app-release.aab`, signed with the upload key from the repository secrets. |
+
 ---
 
 ## 1. Supabase project

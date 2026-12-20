@@ -1,0 +1,127 @@
+# Builds the Play Store file (app-release.aab), signed with the shop's upload key.
+# Run it from GitHub: Actions → "Android release (AAB)" → Run workflow. Needs the secrets listed in docs/DEPLOY_GUIDE.md.
+name: Android release (AAB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version shown in the Play Store, e.g. 1.0.0"
+        required: true
+        default: "1.0.0"
+      build_number:
+        description: "Build number: 1 for the first upload, then 2, 3, ... (must go up every upload)"
+        required: true
+        default: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+      UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      VERSION: ${{ inputs.version }}
+      BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the inputs and secrets
+        run: |
+          missing=""
+          for s in SUPABASE_URL SUPABASE_ANON_KEY UPLOAD_KEYSTORE_BASE64 ANDROID_KEY_PASSWORD GOOGLE_SERVICES_JSON; do
+            [ -n "${!s}" ] || missing="$missing $s"
+          done
+          if [ -n "$missing" ]; then echo "::error::Missing GitHub secrets:$missing (Settings → Secrets and variables → Actions)"; exit 1; fi
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
+          [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Build number must be a whole number"; exit 1; }
+          [[ "$SUPABASE_URL" =~ ^https:// ]] || { echo "::error::SUPABASE_URL must start with https://"; exit 1; }
+          case "$SUPABASE_ANON_KEY" in *service_role*) echo "::error::That is not the anon key"; exit 1;; esac
+          python3 - <<'PY'
+          import base64, json, os, sys
+          k = os.environ["SUPABASE_ANON_KEY"]
+          try:
+              body = k.split(".")[1]; body += "=" * (-len(body) % 4)
+              role = json.loads(base64.urlsafe_b64decode(body)).get("role")
+          except Exception:
+              role = "anon" if k.startswith("sb_publishable_") else None
+          if role != "anon":
+              print("::error::SUPABASE_ANON_KEY must be the anon (public) key, never the service_role key"); sys.exit(1)
+          g = json.loads(os.environ["GOOGLE_SERVICES_JSON"])
+          pk = [c["client_info"]["android_client_info"]["package_name"] for c in g.get("client", [])]
+          if "in.madinapowertools.app" not in pk:
+              print("::error::google-services.json is not for package in.madinapowertools.app (found: %s)" % pk); sys.exit(1)
+          PY
+
+      - name: Write the app settings, Firebase file and signing key
+        run: |
+          python3 - <<'PY'
+          import json, os
+          json.dump({"SUPABASE_URL": os.environ["SUPABASE_URL"].rstrip("/"),
+                     "SUPABASE_ANON_KEY": os.environ["SUPABASE_ANON_KEY"],
+                     "SENTRY_DSN": os.environ.get("SENTRY_DSN", "")}, open("app/env.json", "w"))
+          open("app/android/app/google-services.json", "w").write(os.environ["GOOGLE_SERVICES_JSON"])
+          PY
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 -d > app/android/app/upload.jks
+          {
+            echo "storePassword=$ANDROID_KEY_PASSWORD"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+            echo "keyAlias=upload"
+            echo "storeFile=upload.jks"
+          } > app/android/key.properties
+          keytool -list -keystore app/android/app/upload.jks -storepass "$ANDROID_KEY_PASSWORD" -alias upload > /dev/null \
+            || { echo "::error::The keystore or its password is wrong (UPLOAD_KEYSTORE_BASE64 / ANDROID_KEY_PASSWORD)"; exit 1; }
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Accept the Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Tests
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build the AAB
+        working-directory: app
+        run: flutter build appbundle --release --build-name="$VERSION" --build-number="$BUILD_NUMBER" --dart-define-from-file=env.json
+
+      - name: Check the signature
+        run: |
+          aab=app/build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$aab" > /dev/null || { echo "::error::The AAB is not signed"; exit 1; }
+          keytool -printcert -jarfile "$aab" | grep -E "Owner|SHA256:" | head -2
+          ls -lh "$aab"
+
+      - name: Remove the key and settings from the runner
+        if: always()
+        run: rm -f app/android/app/upload.jks app/android/key.properties app/env.json app/android/app/google-services.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: madina-power-tools-${{ inputs.version }}-${{ inputs.build_number }}
+          path: app/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
+          if-no-files-found: error
