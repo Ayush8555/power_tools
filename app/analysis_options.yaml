@@ -1,0 +1,18 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.50 moved Material to package:material_ui, but flutter_localizations, printing and
+    # other plugins still build on package:flutter/material.dart. We stay on it until they move.
+    deprecated_member_use: ignore
+  exclude:
+    - lib/l10n/app_localizations*.dart
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    avoid_print: true

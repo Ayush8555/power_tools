@@ -1,0 +1,178 @@
+"""Build supabase/migrations/0015_madina_catalogue.sql from catalog/products_from_video.csv.
+
+The CSV is the verified list from the catalogue video: every code exactly as the app shows it
+(codes are unique, names may repeat), with Pcs/CTN and price. Run: python3 catalog/make_migration.py
+"""
+import csv
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, '..', 'supabase', 'migrations', '0015_madina_catalogue.sql')
+
+CATS = [  # id suffix, English, Hindi, Telugu, Hinglish, icon
+    (1, 'Power Tools', 'पावर टूल्स', 'పవర్ టూల్స్', 'Power Tools', 'cat-power'),
+    (2, 'Cordless Tools', 'कॉर्डलेस टूल्स', 'కార్డ్‌లెస్ టూల్స్', 'Cordless Tools', 'cat-cordless'),
+    (3, 'Garden Tools', 'गार्डन टूल्स', 'గార్డెన్ టూల్స్', 'Garden Tools', 'cat-garden'),
+    (4, 'Welding Machines', 'वेल्डिंग मशीन', 'వెల్డింగ్ మెషీన్లు', 'Welding Machines', 'cat-welding'),
+]
+# sub-category: Hindi, Telugu, illustration
+SUBS = {
+    'Drill Machines': ('ड्रिल मशीन', 'డ్రిల్ మెషీన్లు', 'drill'),
+    'Angle Grinders': ('एंगल ग्राइंडर', 'యాంగిల్ గ్రైండర్లు', 'grinder'),
+    'Marble Cutters': ('मार्बल कटर', 'మార్బుల్ కట్టర్లు', 'marble'),
+    'Blowers': ('ब्लोअर', 'బ్లోయర్లు', 'blower'),
+    'Rotary Hammers': ('रोटरी हैमर', 'రోటరీ హ్యామర్లు', 'hammer'),
+    'Demolition Hammers': ('डिमोलिशन हैमर', 'డెమాలిషన్ హ్యామర్లు', 'hammer'),
+    'Metal Cutting Tools': ('मेटल कटिंग टूल्स', 'మెటల్ కట్టింగ్ టూల్స్', 'saw'),
+    'Electric Chainsaws': ('इलेक्ट्रिक चेनसॉ', 'ఎలక్ట్రిక్ చైన్‌సాలు', 'chainsaw'),
+    'Car Washers': ('कार वॉशर', 'కార్ వాషర్లు', 'carwasher'),
+    'Air Compressor': ('एयर कंप्रेसर', 'ఎయిర్ కంప్రెసర్', 'compressor'),
+    'Construction Tools': ('कंस्ट्रक्शन टूल्स', 'నిర్మాణ పరికరాలు', 'drill'),
+    'Vaccuum Cleaners': ('वैक्यूम क्लीनर', 'వాక్యూమ్ క్లీనర్లు', 'vacuum'),
+    'Wood Working Tools': ('वुड वर्किंग टूल्स', 'వుడ్ వర్కింగ్ టూల్స్', 'saw'),
+    'Sanders': ('सैंडर', 'సాండర్లు', 'sander'),
+    'Other Tools': ('अन्य टूल्स', 'ఇతర టూల్స్', 'heatgun'),
+    'Paint Mixture Machines': ('पेंट मिक्सर मशीन', 'పెయింట్ మిక్సర్ మెషీన్లు', 'mixer'),
+    'Impact Wrench': ('इम्पैक्ट रिंच', 'ఇంపాక్ట్ రెంచ్', 'impact'),
+    'Spares': ('स्पेयर पार्ट्स', 'స్పేర్ పార్ట్స్', 'gear'),
+    'Vertigo Gold Cordless Tools': ('वर्टिगो गोल्ड कॉर्डलेस', 'వర్టిగో గోల్డ్ కార్డ్‌లెస్', 'cdrill'),
+    'G Series Cordless Tools': ('जी सीरीज़ कॉर्डलेस', 'జి సిరీస్ కార్డ్‌లెస్', 'impact'),
+    'Super Steel Cordless Tools': ('सुपर स्टील कॉर्डलेस', 'సూపర్ స్టీల్ కార్డ్‌లెస్', 'cdrill'),
+    'Iron Power Cordless Tools': ('आयरन पावर कॉर्डलेस', 'ఐరన్ పవర్ కార్డ్‌లెస్', 'impact'),
+    'SS Batteries': ('एसएस बैटरी', 'ఎస్ఎస్ బ్యాటరీలు', 'battery'),
+    'SS Chargers': ('एसएस चार्जर', 'ఎస్ఎస్ ఛార్జర్లు', 'charger'),
+    'Generators': ('जनरेटर', 'జనరేటర్లు', 'generator'),
+    'Brush Cutters': ('ब्रश कटर', 'బ్రష్ కట్టర్లు', 'brushcutter'),
+    'Earth Augur': ('अर्थ ऑगर', 'ఎర్త్ ఆగర్', 'auger'),
+    'Chainsaws': ('चेनसॉ', 'చైన్‌సాలు', 'chainsaw'),
+    'Super Steel': ('सुपर स्टील', 'సూపర్ స్టీల్', 'welder'),
+    'Super Steel HQ': ('सुपर स्टील HQ', 'సూపర్ స్టీల్ HQ', 'welder'),
+    'Super Steel Prime': ('सुपर स्टील प्राइम', 'సూపర్ స్టీల్ ప్రైమ్', 'mig'),
+    'Vertigo Gold': ('वर्टिगो गोल्ड', 'వర్టిగో గోల్డ్', 'welder'),
+    'Transformer': ('ट्रांसफॉर्मर', 'ట్రాన్స్‌ఫార్మర్', 'welder'),
+    'Super Steel Welding Cable': ('सुपर स्टील वेल्डिंग केबल', 'సూపర్ స్టీల్ వెల్డింగ్ కేబుల్', 'cable'),
+}
+# "Buy Spares": the machines each spare group fits
+SPARES_FOR = {
+    'Angle Grinder 1290W (003/004)': ['5155', '5156'],
+    'Angle Grinder 1450W': ['6406', '5141'],
+    'Angle Grinder AG 1350W': ['6522'],
+    'Angle Grinder AG7 3500W': ['5175'],
+    'Blower NEO': ['6430'],
+    'Circular Saw CIS 2900': ['6519'],
+    'Marble Cutter CM4SA HD': ['5098'],
+    'Marble Cutter CM4SA NEO': ['5169'],
+    'Marble Cutter CM4SB NEO': ['5053'],
+    'Marble Cutter CM5 2310G': ['6437'],
+    'Marble Cutter CM5 2400G': ['6547'],
+    'Marble Cutter CM5 NEO': ['5054', '5055'],
+    'Marble Cutter CM5 PRO': ['6534', '6535', '6533'],
+    'Electric Blower EBL 1000W HQ': ['6423'],
+    'Vaccum Blower VBL': ['6422'],
+}
+
+
+def q(s):
+    return "null" if s is None or s == '' else "'" + str(s).replace("'", "''") + "'"
+
+
+def brand(n):
+    if 'VERTIGO' in n:
+        return 'Vertigo Gold'
+    if 'IRON POWER' in n or n.startswith('IP '):
+        return 'Iron Power'
+    return 'Super Steel'
+
+
+def kind(r):
+    if r['Sub-category'] == 'Spares' or r['Product name'].startswith('OPS '):
+        return 'spare'
+    if 'CABLE' in r['Product name']:
+        return 'accessory'
+    return 'machine'
+
+
+rows = list(csv.DictReader(open(os.path.join(HERE, 'products_from_video.csv'), encoding='utf-8-sig')))
+codes = [r['Code'] for r in rows]
+assert len(codes) == len({c.lower() for c in codes}), 'codes must be unique'
+cat_id = {c[1]: f"10000000-0000-0000-0000-00000000000{c[0]}" for c in CATS}
+
+L = ["-- 0015 The real Madina Power Tools catalogue, from the shop's catalogue video (generated by",
+     "-- catalog/make_migration.py from catalog/products_from_video.csv; edit the CSV, not this file).",
+     f"-- {len(rows)} products. Codes are exactly as in the app and unique; names may repeat.",
+     "-- Safe to run on a live database: rows that already exist (same id / same code) are left alone,",
+     "-- so prices or stock changed later in the admin panel are never overwritten.",
+     "",
+     "insert into public.categories(id, name_en, name_hi, name_te, name_hil, icon_url, sort) values"]
+L.append(",\n".join(f" ('{cat_id[c[1]]}', {q(c[1])}, {q(c[2])}, {q(c[3])}, {q(c[4])}, 'seed/{c[5]}.png', {c[0]})" for c in CATS))
+L.append("on conflict (id) do nothing;\n")
+
+# sub-categories in app order; spares get a 3rd level per machine
+subs, thirds = [], []
+for r in rows:
+    k = (r['Category'], r['Sub-category'])
+    if k not in subs:
+        subs.append(k)
+    m = r['Spare for (machine)']
+    if m and (k, m) not in thirds:
+        thirds.append((k, m))
+sub_id, n_in_cat = {}, {}
+L.append("insert into public.subcategories(id, category_id, parent_id, name_en, name_hi, name_te, name_hil, image_url, sort) values")
+vals = []
+for i, (c, s) in enumerate(subs, 1):
+    sub_id[(c, s)] = f"20000000-0000-0000-0000-{i:012d}"
+    n_in_cat[c] = n_in_cat.get(c, 0) + 1
+    hi, te, img = SUBS[s]
+    vals.append(f" ('{sub_id[(c, s)]}', '{cat_id[c]}', null, {q(s)}, {q(hi)}, {q(te)}, {q(s)}, 'seed/{img}.png', {n_in_cat[c]})")
+for j, ((c, s), m) in enumerate(thirds, 1):
+    sub_id[(c, s, m)] = f"20000000-0000-0000-0001-{j:012d}"
+    vals.append(f" ('{sub_id[(c, s, m)]}', '{cat_id[c]}', '{sub_id[(c, s)]}', {q(m)}, {q(m)}, {q(m)}, {q(m)}, 'seed/gear.png', {j})")
+L.append(",\n".join(vals))
+L.append("on conflict (id) do nothing;\n")
+
+L.append("create temp table _madina_products (n int, code text, name text, sub uuid, kind text, brand text, pcs int, price numeric);")
+L.append("insert into _madina_products values")
+vals = []
+for n, r in enumerate(rows, 1):
+    k = (r['Category'], r['Sub-category'], r['Spare for (machine)']) if r['Spare for (machine)'] else (r['Category'], r['Sub-category'])
+    pcs = r['Pcs/CTN'] or 'null'
+    vals.append(f" ({n}, {q(r['Code'])}, {q(r['Product name'])}, '{sub_id[k]}', '{kind(r)}', {q(brand(r['Product name']))}, {pcs}, {r['Price (Rs)']})")
+L.append(",\n".join(vals) + ";")
+L.append("""
+-- Products: wholesale price categories start at the retail price (trigger); the admin sets them.
+-- created_at keeps the app order (newest first shows the first rows of the video first).
+insert into public.products(id, code, name_en, name_hil, subcategory_id, kind, brand, pcs_per_ctn, retail_price,
+                            warranty_months, low_stock_at, min_wholesale_qty, created_at)
+select md5('madina-product:' || lower(m.code))::uuid, m.code, m.name, m.name, m.sub, m.kind, m.brand, m.pcs, m.price,
+       case when m.kind = 'machine' then 6 end, case when m.price >= 5000 then 2 else 5 end, 1,
+       timestamptz '2026-12-01 00:00+05:30' - make_interval(mins => m.n)
+from _madina_products m
+where not exists (select 1 from public.products p where lower(p.code) = lower(m.code))
+order by m.n;
+
+-- One photo per product until real photos are uploaded: the illustration of its sub-category.
+insert into public.product_images(product_id, url, thumb_url, sort)
+select p.id, s.image_url, s.image_url, 0
+from _madina_products m
+join public.products p on lower(p.code) = lower(m.code)
+join public.subcategories s on s.id = p.subcategory_id
+where not exists (select 1 from public.product_images i where i.product_id = p.id);
+""")
+L.append("-- \"Buy Spares\" on a machine lists the spares of its model.")
+L.append("insert into public.product_spares(machine_id, spare_id, sort)")
+L.append("select mp.id, sp.id, row_number() over (partition by mp.id order by m.n)::int")
+L.append("from (values")
+pairs = []
+for group, machines in SPARES_FOR.items():
+    for mc in machines:
+        pairs.append(f" ({q(mc)}, {q(group)})")
+L.append(",\n".join(pairs))
+L.append(""") as l(machine_code, grp)
+join public.products mp on lower(mp.code) = lower(l.machine_code)
+join public.subcategories g on g.name_en = l.grp and g.parent_id is not null
+join public.products sp on sp.subcategory_id = g.id
+join _madina_products m on lower(m.code) = lower(sp.code)
+on conflict (machine_id, spare_id) do nothing;
+drop table _madina_products;""")
+open(OUT, 'w').write("\n".join(L) + "\n")
+print('wrote', OUT, len(rows), 'products,', len(subs), 'sub-categories,', len(thirds), 'spare groups')

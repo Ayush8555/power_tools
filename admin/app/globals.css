@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@font-face { font-family: "Big Shoulders"; src: url("/fonts/BigShouldersDisplay-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("/fonts/IBMPlexSans-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("/fonts/IBMPlexSans-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("/fonts/IBMPlexSans-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Plex"; src: url("/fonts/IBMPlexSans-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "JetMono"; src: url("/fonts/JetBrainsMono-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Mukta"; src: url("/fonts/Mukta-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Mukta"; src: url("/fonts/Mukta-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Mukta"; src: url("/fonts/Mukta-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Mukta"; src: url("/fonts/Mukta-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "HindGuntur"; src: url("/fonts/HindGuntur-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "HindGuntur"; src: url("/fonts/HindGuntur-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "HindGuntur"; src: url("/fonts/HindGuntur-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+/* Workshop Kraft tokens (PRD 2.1). The only place with hex values. */
+:root {
+  --bg: #E9DFCC; --surface: #F6EFE2; --surface2: #DFD2BA; --surface3: #D4C5A9; --line: #D2C3A6;
+  --text: #1B1712; --text2: #3D352A; --muted: #746A5A; --primary: #1B1712; --primary2: #3A3127; --on-primary: #F5EEE1;
+  --side: #1B1712; --side2: #3A3127; --on-side: #F5EEE1;
+  --accent: #B43C0A; --accent-strong: #C2410C; --tile: #E1D4BC;
+  --success: #2F7D4F; --warning: #B7791F; --danger: #B42318; --info: #2B5C8A;
+  --edited: #F2D6A2; /* "changed, not saved yet" cell (banner 3 tag line colour) */
+  --body-font: "Plex", "Mukta", "HindGuntur", system-ui, sans-serif;
+  --head-font: "Big Shoulders", "Mukta", "HindGuntur", sans-serif;
+  color-scheme: light;
+}
+[data-theme=dark] {
+  --bg: #16130E; --surface: #201B15; --surface2: #29231B; --surface3: #332C22; --line: #3A3226;
+  --text: #EDE3D0; --text2: #CFC2AA; --muted: #9A8E7A; --primary: #D8C39A; --primary2: #C7AF82; --on-primary: #16130E;
+  --side: #0D0B08; --side2: #2A241C; --on-side: #EDE3D0;
+  --accent: #E8773F; --accent-strong: #C2410C; --tile: #231E17;
+  --success: #6FCF97; --warning: #E8B04A; --danger: #F0705F; --info: #8DB4E2;
+  --edited: #4A3A1E;
+  color-scheme: dark;
+}
+html[lang=hi] { --body-font: "Mukta", "Plex", sans-serif; --head-font: "Mukta", sans-serif; }
+html[lang=te] { --body-font: "HindGuntur", "Plex", sans-serif; --head-font: "HindGuntur", sans-serif; }
+
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-surface2: var(--surface2); --color-surface3: var(--surface3);
+  --color-line: var(--line); --color-text: var(--text); --color-text2: var(--text2); --color-muted: var(--muted);
+  --color-primary: var(--primary); --color-primary2: var(--primary2); --color-on-primary: var(--on-primary); --color-side: var(--side); --color-side2: var(--side2); --color-on-side: var(--on-side);
+  --color-accent: var(--accent); --color-accent-strong: var(--accent-strong); --color-tile: var(--tile);
+  --color-success: var(--success); --color-warning: var(--warning); --color-danger: var(--danger); --color-info: var(--info);
+  --color-edited: var(--edited);
+  --font-body: var(--body-font); --font-head: var(--head-font); --font-mono: "JetMono", ui-monospace, monospace;
+  --radius-card: 10px; --radius-nav: 14px; --radius-input: 10px; --radius-icon: 8px; --radius-sm: 6px; --radius-chip: 20px;
+}
+
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+html, body { background: var(--bg); color: var(--text); }
+body { font-family: var(--body-font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+html[lang=te] body { line-height: 1.6; }
+
+
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select, textarea, button { font: inherit; color: inherit; }
+::placeholder { color: var(--muted); }
+
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog { color: var(--text); }
+/* Text in another language than the page (public ?lang=, the 4-language boxes) gets that script's font. */
+[lang=hi]:not(html) { font-family: "Mukta", "Plex", sans-serif; }
+[lang=te]:not(html) { font-family: "HindGuntur", "Plex", sans-serif; }
+}
+
+@layer components {
+/* Headings: Big Shoulders, uppercase. Hindi / Telugu: Mukta 800 / Hind Guntur 700, not uppercased (PRD 4.1). */
+.h-display { font-family: var(--head-font); font-weight: 800; text-transform: uppercase; letter-spacing: .3px; line-height: 1.1; }
+html[lang=hi] .h-display, html[lang=te] .h-display { text-transform: none; letter-spacing: 0; }
+html[lang=te] .h-display { font-weight: 700; }
+[lang=hi]:not(html) .h-display, .h-display[lang=hi] { font-family: "Mukta", sans-serif; text-transform: none; letter-spacing: 0; }
+[lang=te]:not(html) .h-display, .h-display[lang=te] { font-family: "HindGuntur", sans-serif; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.code { font-family: "JetMono", ui-monospace, monospace; font-weight: 700; font-size: 12px; }
+.num { font-variant-numeric: tabular-nums; }
+}
+
+/* Tables become cards on phones (PRD 7.0 rule 7) */
+@media (max-width: 767px) {
+  table.rtable thead { display: none; }
+  table.rtable, table.rtable tbody { display: block; }
+  table.rtable tr { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  table.rtable td { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 !important; border: 0 !important; text-align: right; }
+  table.rtable td::before { content: attr(data-label); color: var(--muted); font-size: 13px; text-align: left; flex: none; }
+  table.rtable td[data-label=""]::before { content: none; }
+  table.rtable td.cell-main { font-weight: 700; justify-content: flex-start; text-align: left; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
+
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast-in { animation: toast-in .18s ease-out; }

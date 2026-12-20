@@ -1,0 +1,186 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../data/api.dart';
+import '../data/models.dart';
+
+/// Opened in main() before runApp.
+late Box prefs;
+
+final apiProvider = Provider<Api>((ref) => Api(Supabase.instance.client));
+
+// ---------------------------------------------------------------- language
+/// App languages: en, hi, te, hi_Latn (Hinglish).
+const appLocales = [Locale('en'), Locale('hi'), Locale('te'), Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn')];
+
+String localeTag(Locale l) => l.scriptCode == 'Latn' ? 'hi_Latn' : l.languageCode;
+Locale localeFromTag(String t) => t == 'hi_Latn' || t == 'hi-Latn'
+    ? const Locale.fromSubtags(languageCode: 'hi', scriptCode: 'Latn')
+    : Locale(['en', 'hi', 'te'].contains(t) ? t : 'en');
+
+class LocaleNotifier extends Notifier<Locale> {
+  @override
+  Locale build() {
+    final saved = prefs.get('locale') as String?;
+    if (saved != null) return localeFromTag(saved);
+    // First launch: phone language if Hindi or Telugu, else English.
+    final device = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    return Locale(device == 'hi' || device == 'te' ? device : 'en');
+  }
+
+  Future<void> set(Locale l) async {
+    state = l;
+    await prefs.put('locale', localeTag(l));
+    // also saved on the profile so pushes and emails come in this language
+    if (Supabase.instance.client.auth.currentSession != null) {
+      unawaited(ref.read(apiProvider).updateSettings(language: Api.serverLang(localeTag(l))).catchError((_) {}));
+    }
+  }
+}
+
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(LocaleNotifier.new);
+final langProvider = Provider<String>((ref) => localeTag(ref.watch(localeProvider)));
+
+// ---------------------------------------------------------------- theme
+class ThemeModeNotifier extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() => ThemeMode.values.byName(prefs.get('theme', defaultValue: 'system') as String);
+  Future<void> set(ThemeMode m) async {
+    state = m;
+    await prefs.put('theme', m.name);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+
+// ---------------------------------------------------------------- connectivity
+final onlineProvider = StreamProvider<bool>((ref) async* {
+  final c = Connectivity();
+  bool on(List<ConnectivityResult> r) => r.any((x) => x != ConnectivityResult.none);
+  yield on(await c.checkConnectivity());
+  yield* c.onConnectivityChanged.map(on);
+});
+
+// ---------------------------------------------------------------- session & profile
+final authProvider = StreamProvider<AuthState>((ref) => Supabase.instance.client.auth.onAuthStateChange);
+
+class ProfileNotifier extends AsyncNotifier<Profile?> {
+  @override
+  Future<Profile?> build() async {
+    ref.watch(authProvider);
+    if (Supabase.instance.client.auth.currentSession == null) return null;
+    final cached = prefs.get('profile') as String?;
+    try {
+      final p = await ref.read(apiProvider).profile();
+      if (p != null) await prefs.put('profile', jsonEncode(p.j));
+      return p;
+    } catch (_) {
+      // offline: open with the last known profile
+      if (cached != null) return Profile(Map<String, dynamic>.from(jsonDecode(cached) as Map));
+      rethrow;
+    }
+  }
+
+  Future<void> refresh() async {
+    state = AsyncData(await ref.read(apiProvider).profile());
+  }
+
+  void set(Profile? p) => state = AsyncData(p);
+}
+
+final profileProvider = AsyncNotifierProvider<ProfileNotifier, Profile?>(ProfileNotifier.new);
+
+// ---------------------------------------------------------------- home feed (cached, refreshed in background)
+class HomeNotifier extends AsyncNotifier<HomeFeed> {
+  bool reminderShown = false;
+
+  @override
+  Future<HomeFeed> build() async {
+    final lang = ref.watch(langProvider);
+    final cached = prefs.get('home_$lang') as String?;
+    if (cached != null && !state.hasValue) {
+      // show the cache at once, refresh behind it
+      Future.microtask(_refresh);
+      return HomeFeed(Map<String, dynamic>.from(jsonDecode(cached) as Map));
+    }
+    return _load(lang);
+  }
+
+  Future<HomeFeed> _load(String lang) async {
+    final f = await ref.read(apiProvider).homeFeed(lang, withReminder: !reminderShown);
+    final copy = Map<String, dynamic>.from(f.j)..remove('reminder');
+    await prefs.put('home_$lang', jsonEncode(copy));
+    ref.read(cartCountProvider.notifier).set(f.cartCount);
+    ref.read(unreadProvider.notifier).set(f.unread);
+    return f;
+  }
+
+  Future<void> _refresh() async {
+    try {
+      state = AsyncData(await _load(ref.read(langProvider)));
+    } catch (_) {/* stay on cache */}
+  }
+
+  Future<void> refresh() => _refresh();
+}
+
+final homeProvider = AsyncNotifierProvider<HomeNotifier, HomeFeed>(HomeNotifier.new);
+
+// ---------------------------------------------------------------- counters
+class CountNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+  void set(int v) => state = v;
+}
+
+final cartCountProvider = NotifierProvider<CountNotifier, int>(CountNotifier.new);
+final unreadProvider = NotifierProvider<CountNotifier, int>(CountNotifier.new);
+
+// ---------------------------------------------------------------- cart
+class CartNotifier extends AsyncNotifier<List<CartLine>> {
+  @override
+  Future<List<CartLine>> build() async {
+    ref.watch(authProvider);
+    final lines = await ref.read(apiProvider).cart();
+    ref.read(cartCountProvider.notifier).set(lines.length);
+    return lines;
+  }
+
+  int qtyOf(String productId) =>
+      state.value?.firstWhere((l) => l.productId == productId, orElse: () => CartLine({'product_id': '', 'qty': 0})).qty ?? 0;
+
+  Future<void> setQty(String productId, int qty, {String? note}) async {
+    final n = await ref.read(apiProvider).cartSet(productId, qty, note: note);
+    ref.read(cartCountProvider.notifier).set(n);
+    state = AsyncData(await ref.read(apiProvider).cart());
+  }
+
+  Future<void> reload() async => state = AsyncData(await ref.read(apiProvider).cart());
+}
+
+final cartProvider = AsyncNotifierProvider<CartNotifier, List<CartLine>>(CartNotifier.new);
+
+// ---------------------------------------------------------------- recent searches
+class RecentSearches extends Notifier<List<String>> {
+  @override
+  List<String> build() => (prefs.get('recent', defaultValue: <String>[]) as List).cast<String>();
+  void add(String q) {
+    final t = q.trim();
+    if (t.length < 2) return;
+    state = [t, ...state.where((e) => e.toLowerCase() != t.toLowerCase())].take(8).toList();
+    prefs.put('recent', state);
+  }
+
+  void clear() {
+    state = [];
+    prefs.put('recent', state);
+  }
+}
+
+final recentSearchesProvider = NotifierProvider<RecentSearches, List<String>>(RecentSearches.new);

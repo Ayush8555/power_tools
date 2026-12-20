@@ -1,0 +1,24 @@
+# This repository is public: keys, passwords and local tool state never go in it.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+key.properties
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+
+# Supabase CLI local state and function secrets
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+supabase/.env
+
+# dependencies, builds, logs, OS files
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
