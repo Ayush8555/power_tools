@@ -64,15 +64,21 @@ function NewChallan() {
     const used = new Map<string, number>();
     for (const c of prior) {
       if (!c.booking_ids?.some((b) => chosen.includes(b))) continue;
-      for (const i of c.items ?? []) { const k = `${i.code}|${Number(i.rate)}`; used.set(k, (used.get(k) ?? 0) + Number(i.qty)); }
+      // counted per code, whatever rate it went at: the database does the same (a re-rated line still sent those units)
+      for (const i of c.items ?? []) used.set(i.code, (used.get(i.code) ?? 0) + Number(i.qty));
     }
-    const fromB: Line[] = bookings.filter((b) => chosen.includes(b.id)).flatMap((b) => b.booking_items.map((i) => {
-      const k = `${i.code}|${Number(i.unit_price)}`;
+    // like the database, what was already sent comes off the highest booked rate of a code first
+    const booked = bookings.filter((b) => chosen.includes(b.id)).flatMap((b) => b.booking_items.map((i) => ({ i, b })));
+    const order = [...booked].sort((x, y) => Number(y.i.unit_price) - Number(x.i.unit_price));
+    const left = new Map<string, number>();
+    for (const { i, b } of order) {
       const full = ['dispatched', 'completed'].includes(b.status) ? i.qty_dispatched : i.qty_ordered;
-      const take = Math.min(full, used.get(k) ?? 0);
-      used.set(k, (used.get(k) ?? 0) - take);
-      return { key: i.id, code: i.code, name: i.name, qty: full - take, rate: Number(i.unit_price), product_id: i.product_id };
-    })).filter((l) => l.qty > 0);
+      const take = Math.min(full, used.get(i.code) ?? 0);
+      used.set(i.code, (used.get(i.code) ?? 0) - take);
+      left.set(i.id, full - take);
+    }
+    const fromB: Line[] = booked.map(({ i }) => ({ key: i.id, code: i.code, name: i.name, qty: left.get(i.id) ?? 0, rate: Number(i.unit_price), product_id: i.product_id }))
+      .filter((l) => l.qty > 0);
     setLines((cur) => [...fromB, ...cur.filter((l) => l.key.startsWith('m-'))]);
     setEdited(false);
   }, [chosen, bookings, prior]);
