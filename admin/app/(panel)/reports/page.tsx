@@ -19,6 +19,19 @@ const MONEY = new Set(['sale', 'value', 'retail', 'special', 'one_time', 'coupon
 const SUM = new Set(['sale', 'value', 'special', 'one_time', 'coupon', 'net_amount', 'orders', 'qty', 'total_qty']);
 const DATE = new Set(['day', 'date']); const TIME = new Set(['placed_at', 'at']);
 type Row = Record<string, string | number | null>;
+/** Column order per report, as the SQL selects them (the database returns JSON objects, whose keys come back sorted). */
+const ORDER: Record<Kind, string[]> = {
+  sales_by_day: ['day', 'orders', 'sale'], sales_by_month: ['month', 'orders', 'sale'],
+  by_product: ['code', 'name', 'qty', 'sale'], by_category: ['category', 'qty', 'sale'],
+  by_customer: ['code', 'customer', 'city', 'orders', 'sale'], by_price_category: ['price_category', 'orders', 'sale'],
+  retail_vs_wholesale: ['type', 'orders', 'sale'],
+  discounts: ['booking_no', 'customer', 'placed_at', 'special', 'one_time', 'reason', 'coupon_code', 'coupon'],
+  stock_valuation: ['code', 'name', 'qty', 'retail', 'value'],
+  stock_movement: ['at', 'code', 'name', 'qty', 'stock_before', 'stock_after', 'reason', 'supplier', 'bill_no', 'admin'],
+  challan_register: ['challan_no', 'date', 'customer', 'total_qty', 'net_amount', 'state'],
+  low_stock: ['code', 'name', 'stock', 'alert_level', 'pending_demand'],
+};
+const CODES = new Set(['code', 'customer_code', 'bill_no', 'challan_no']);
 
 export default function ReportsPage() {
   const t = useTranslations('rep');
@@ -41,11 +54,16 @@ export default function ReportsPage() {
     return () => { live = false; };
   }, [kind, period, from, to]);
 
-  const cols = useMemo(() => (rows?.length ? Object.keys(rows[0]) : []), [rows]);
+  const cols = useMemo(() => {
+    if (!rows?.length) return [];
+    const keys = Object.keys(rows[0]); const known = ORDER[kind].filter((c) => keys.includes(c));
+    return [...known, ...keys.filter((c) => !known.includes(c))];
+  }, [rows, kind]);
   const label = (c: string) => (t.has(`col.${c}`) ? t(`col.${c}`) : c);
   const fmt = (c: string, v: unknown, forFile = false): string => {
     if (v == null || v === '') return '';
     if (c === 'booking_no') return `#${v}`;
+    if (CODES.has(c)) return String(v);
     if (MONEY.has(c)) return forFile ? Number(v).toFixed(2) : inr(v as number);
     if (DATE.has(c)) return date(v as string);
     if (TIME.has(c)) return dateTime(v as string);
@@ -55,7 +73,8 @@ export default function ReportsPage() {
   };
   const totals = useMemo(() => {
     if (!rows?.length || !cols.some((c) => SUM.has(c))) return null;
-    return cols.map((c, i) => (SUM.has(c) ? rows.reduce((a, r) => a + Number(r[c] ?? 0), 0) : i === 0 ? 'total' : null));
+    const at = cols.findIndex((c) => !SUM.has(c));
+    return cols.map((c, i) => (SUM.has(c) ? rows.reduce((a, r) => a + Number(r[c] ?? 0), 0) : i === at ? 'total' : null));
   }, [rows, cols]);
   const rangeText = NOW_ONLY.includes(kind) ? t('asOfNow', { at: dateTime(new Date()) }) : `${date(range[0])} – ${date(new Date(range[1].getTime() - 1))}`;
   const fileName = `${t(`kind.${kind}`)} ${NOW_ONLY.includes(kind) ? isoDay() : `${isoDay(range[0])} to ${isoDay(new Date(range[1].getTime() - 1))}`}`.replace(/[^\w\- ]+/g, '');
@@ -66,7 +85,7 @@ export default function ReportsPage() {
     try {
       const header = cols.map(label);
       if (type === 'csv' || type === 'xlsx') {
-        const body = rows.map((r) => cols.map((c) => (MONEY.has(c) || (typeof r[c] === 'number' && c !== 'booking_no') ? Number(r[c] ?? 0) : fmt(c, r[c], true))));
+        const body = rows.map((r) => cols.map((c) => (MONEY.has(c) || (typeof r[c] === 'number' && c !== 'booking_no' && !CODES.has(c)) ? Number(r[c] ?? 0) : fmt(c, r[c], true))));
         if (totals) body.push(totals.map((v, i) => (v === 'total' ? t('total') : v == null ? '' : MONEY.has(cols[i]) ? Number((v as number).toFixed(2)) : v)));
         if (type === 'csv') downloadCsv(`${fileName}.csv`, header, body);
         else await downloadXlsx(`${fileName}.xlsx`, [{ title: t(`kind.${kind}`).slice(0, 30), header, rows: body }]);

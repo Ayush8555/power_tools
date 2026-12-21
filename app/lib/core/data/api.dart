@@ -90,6 +90,10 @@ class Api {
 
   Future<void> notifyMe(String productId) => db.rpc('notify_me', params: {'p_product': productId});
 
+  /// Products the signed-in customer asked to be told about (open alerts).
+  Future<Set<String>> myStockAlerts() async =>
+      ((await db.rpc('my_stock_alerts')) as List? ?? const []).map((e) => '$e').toSet();
+
   // ---------------------------------------------------------------- cart & booking
   Future<List<CartLine>> cart() async =>
       ((await db.from('v_cart').select().order('created_at')) as List).map((e) => CartLine(Map<String, dynamic>.from(e))).toList();

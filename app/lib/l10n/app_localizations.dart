@@ -895,6 +895,12 @@ abstract class S {
   /// **'We will tell you when it is back'**
   String get notify_set;
 
+  /// No description provided for @notify_on.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert on'**
+  String get notify_on;
+
   /// No description provided for @in_stock.
   ///
   /// In en, this message translates to:
@@ -1234,7 +1240,7 @@ abstract class S {
   /// No description provided for @cart_instructions.
   ///
   /// In en, this message translates to:
-  /// **'Here is my special cart instruction'**
+  /// **'Your instructions for this order'**
   String get cart_instructions;
 
   /// No description provided for @extra_discount.

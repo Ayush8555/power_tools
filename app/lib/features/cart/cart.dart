@@ -25,10 +25,24 @@ class CartScreen extends ConsumerStatefulWidget {
 }
 
 class _CartScreenState extends ConsumerState<CartScreen> {
-  final note = TextEditingController();
+  // the special instructions survive a reload or a new session on this phone (cleared on logout and after booking)
+  final note = TextEditingController(text: prefs.get('cart_note') as String? ?? '');
   final couponCtl = TextEditingController();
   String? coupon;
   bool placing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    note.addListener(() {
+      final v = note.text;
+      if (v.trim().isEmpty) {
+        prefs.delete('cart_note');
+      } else if (prefs.get('cart_note') != v) {
+        prefs.put('cart_note', v);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -92,6 +106,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         suffixIcon: coupon == null
                             ? null
                             : IconButton(
+                                tooltip: s.remove,
                                 icon: const Icon(LucideIcons.x, size: 18),
                                 onPressed: () => setState(() {
                                       coupon = null;
@@ -129,7 +144,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                     SizedBox(
                       height: 54,
                       child: FilledButton.icon(
-                        onPressed: below || placing ? null : () => _place(m),
+                        // a coupon that doesn't apply must be removed (or fixed) before booking
+                        onPressed: below || placing || (coupon != null && m.couponError != null) ? null : () => _place(m),
                         icon: placing
                             ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: c.onPrimary))
                             : const Icon(LucideIcons.packageCheck, size: 20),
@@ -187,6 +203,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final c = context.c;
     return showModalBottomSheet(
       context: context,
+      useRootNavigator: true, // above the floating bottom bar
       isDismissible: false,
       enableDrag: false,
       builder: (d) => SafeArea(
@@ -307,7 +324,9 @@ class _CartLineCardState extends ConsumerState<_CartLineCard> {
               onPressed: busy
                   ? null
                   : () async {
-                      if (await confirm(context, '${s.remove}?', danger: true, yes: s.remove)) await _set(0);
+                      if (await confirm(context, '${s.remove}?', body: '#${l.code} · ${l.name(lang).toUpperCase()}', danger: true, yes: s.remove)) {
+                        await _set(0);
+                      }
                     },
               icon: Icon(LucideIcons.trash2, size: 19, color: c.danger),
             ),
@@ -315,13 +334,20 @@ class _CartLineCardState extends ConsumerState<_CartLineCard> {
           const SizedBox(height: 8),
           Row(children: [
             QtyStepper(compact: true, value: l.qty, min: l.minQty < 1 ? 1 : l.minQty, step: l.step < 1 ? 1 : l.step, onChanged: (v) => _set(v)),
-            const SizedBox(width: 8),
-            TextButton.icon(
-              onPressed: _editNote,
-              icon: Icon((l.note ?? '').isEmpty ? LucideIcons.notebookPen : LucideIcons.stickyNote, size: 16),
-              label: Text((l.note ?? '').isEmpty ? s.item_note : l.note!, maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(width: 4),
+            // the note gives way (ellipsis); the line total always shows in full
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _editNote,
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
+                  icon: Icon((l.note ?? '').isEmpty ? LucideIcons.notebookPen : LucideIcons.stickyNote, size: 16),
+                  label: Text((l.note ?? '').isEmpty ? s.item_note : l.note!, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 4),
             Text(inr(l.lineTotal), style: context.t.price),
           ]),
         ]),

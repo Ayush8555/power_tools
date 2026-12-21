@@ -261,17 +261,26 @@ class _NotifyButtonState extends ConsumerState<NotifyButton> {
   late bool done = widget.p.alertSet;
   @override
   Widget build(BuildContext context) {
-    if (done) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.bellRing, size: 15, color: context.c.success),
-          const SizedBox(width: 4),
-          Text(
-            context.s.notify_me,
-            style: context.t.body(size: 12.5, weight: FontWeight.w600, color: context.c.success),
-          ),
-        ],
+    final set = done || (ref.watch(stockAlertsProvider).value?.contains(widget.p.id) ?? false);
+    if (set) {
+      // a status, not a button: "Alert on" with a ringing bell
+      return Semantics(
+        label: context.s.notify_on,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.bellRing, size: 15, color: context.c.success),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                context.s.notify_on,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: context.t.body(size: 12.5, weight: FontWeight.w600, color: context.c.success),
+              ),
+            ),
+          ],
+        ),
       );
     }
     return SmallButton(
@@ -281,6 +290,7 @@ class _NotifyButtonState extends ConsumerState<NotifyButton> {
       onTap: () async {
         try {
           await ref.read(apiProvider).notifyMe(widget.p.id);
+          ref.read(stockAlertsProvider.notifier).added(widget.p.id);
           setState(() => done = true);
           if (context.mounted) toast(context, context.s.notify_set);
         } catch (_) {

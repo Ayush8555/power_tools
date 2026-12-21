@@ -104,7 +104,9 @@ class _DownloadDialogState extends ConsumerState<_DownloadDialog> {
         footer: footer,
         progress: (v) => mounted ? setState(() => progress = v) : null,
       );
-      final name = '${shop.replaceAll(' ', '_')}_${widget.title.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')}.pdf';
+      // the file name says which prices are inside, so a dealer doesn't share the wrong one
+      const kind = {'none': 'No_price', 'price': 'With_price', 'margin': 'With_margin_price'};
+      final name = '${shop.replaceAll(' ', '_')}_${widget.title.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')}_${kind[mode] ?? mode}.pdf';
       if (mounted) Navigator.pop(context);
       await Printing.sharePdf(bytes: bytes, filename: name);
     } catch (_) {

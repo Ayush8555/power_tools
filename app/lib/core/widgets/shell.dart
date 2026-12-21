@@ -247,7 +247,7 @@ Future<void> signOutWith(ProviderContainer container) async {
 
 Future<void> _signOutSession() async {
   await Supabase.instance.client.auth.signOut();
-  for (final k in prefs.keys.where((k) => '$k'.startsWith('home_') || k == 'profile').toList()) {
+  for (final k in prefs.keys.where((k) => '$k'.startsWith('home_') || k == 'profile' || k == 'cart_note').toList()) {
     await prefs.delete(k);
   }
 }

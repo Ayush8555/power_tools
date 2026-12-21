@@ -114,6 +114,7 @@ function Stock() {
     const ids = subIds(subs, catId === 'all' ? null : catId, subId);
     if (ids) qb = qb.in('subcategory_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
     if (filter !== 'all') qb = qb.eq('stock_state', filter);
+    if (dq) { const s = dq.replace(/^#/, '').replace(/[%,()]/g, ' '); qb = qb.or(`code.ilike.${s}%,name_en.ilike.%${s}%`); }
     const all = await must<{ id: string; code: string; name_en: string; stock_qty: number; retail_price: number }[]>(qb);
     // in batches: one URL with all ~500 product ids is longer than the API gateway accepts (and replies are capped at 1000 rows)
     const pr: { product_id: string; price_category_id: string; price: number }[] = [];

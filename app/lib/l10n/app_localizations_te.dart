@@ -426,6 +426,9 @@ class STe extends S {
   String get notify_set => 'స్టాక్ రాగానే మీకు తెలియజేస్తాము';
 
   @override
+  String get notify_on => 'అలర్ట్ ఆన్';
+
+  @override
   String get in_stock => 'స్టాక్‌లో ఉంది';
 
   @override
@@ -612,7 +615,7 @@ class STe extends S {
   }
 
   @override
-  String get cart_instructions => 'కార్ట్ కోసం ప్రత్యేక సూచన';
+  String get cart_instructions => 'ఈ ఆర్డర్ కోసం మీ సూచనలు';
 
   @override
   String get extra_discount => 'అదనపు తగ్గింపు';

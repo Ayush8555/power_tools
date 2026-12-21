@@ -48,7 +48,12 @@ class _BookingsScreenState extends ConsumerState<BookingsScreen> {
                     selected: open == v,
                     button: true,
                     child: GestureDetector(
-                      onTap: () => setState(() => open = v),
+                      onTap: () {
+                        if (open == v) return;
+                        setState(() => open = v);
+                        // a booking may have moved tabs since this list loaded (cancelled, completed): show it fresh
+                        keys[v]!.currentState?.reload();
+                      },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         height: 38,
@@ -255,6 +260,9 @@ class StepDots extends StatelessWidget {
     final idx = cancelled ? -1 : b.stepIndex;
     final names = [s.st_pending, s.st_confirmed, s.st_packed, s.st_dispatched, s.st_completed];
     final at = {for (final t in b.timeline) t['status'] as String: parseDate(t['at'])};
+    // dates in the app's language (Hindi/Telugu month names; English and Hinglish stay English)
+    final loc = Localizations.localeOf(context);
+    final dateLang = loc.scriptCode == 'Latn' ? 'en' : loc.languageCode;
     return Column(children: [
       Row(children: [
         for (var i = 0; i < 5; i++) ...[
@@ -275,11 +283,23 @@ class StepDots extends StatelessWidget {
         Row(children: [
           for (var i = 0; i < 5; i++)
             Expanded(
-              child: Column(crossAxisAlignment: i == 0 ? CrossAxisAlignment.start : (i == 4 ? CrossAxisAlignment.end : CrossAxisAlignment.center), children: [
-                Text(names[i], style: context.t.body(size: 10.5, weight: i == idx ? FontWeight.w700 : FontWeight.w500, color: i <= idx ? c.text : c.muted)),
-                if (at[bookingSteps[i]] != null)
-                  Text(dateOnly(at[bookingSteps[i]]!, 'en'), style: context.t.body(size: 9.5, color: c.muted)),
-              ]),
+              // each label keeps to its own fifth of the row and wraps there (long Telugu words used to run into the next)
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Column(crossAxisAlignment: i == 0 ? CrossAxisAlignment.start : (i == 4 ? CrossAxisAlignment.end : CrossAxisAlignment.center), children: [
+                  // one line, shrunk to fit if needed: long Telugu words must not break in the middle
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(names[i],
+                        maxLines: 1,
+                        style: context.t.body(size: 10.5, weight: i == idx ? FontWeight.w700 : FontWeight.w500, color: i <= idx ? c.text : c.muted)),
+                  ),
+                  if (at[bookingSteps[i]] != null)
+                    Text(dateOnly(at[bookingSteps[i]]!, dateLang),
+                        textAlign: i == 0 ? TextAlign.start : (i == 4 ? TextAlign.end : TextAlign.center),
+                        style: context.t.body(size: 9.5, color: c.muted)),
+                ]),
+              ),
             ),
         ])
       else

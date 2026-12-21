@@ -324,7 +324,7 @@
  "pending": {
   "backBanner": "{name} ka stock aa gaya. {n} customers intezaar mein hain.",
   "notifyN": "{n} customers ko batayein ki ye wapas aa gaya",
-  "notified": "{n} customers ko bata diya",
+  "notified": "{n, plural, =0 {Intezaar karne waalon ko pehle hi bata diya gaya} other {# customers ko bata diya}}",
   "later": "Baad mein"
  },
  "admins": {
@@ -648,6 +648,7 @@
   "dispatchTitle": "Booking #{no} dispatch karein",
   "fromChallan": "Challan {no} se bhara gaya: transport details aur quantity. Ek baar check karein, phir dispatch karein.",
   "fromChallanDetails": "Transport details challan {no} se bhari gayi. Ek baar check karein, phir dispatch karein.",
+  "challanDiffers": "Challan aur bheja ja raha maal match nahi karte (challan → dispatch): {list}. Dispatch ke baad wo challan cancel karke naya banayein.",
   "qtyTooHigh": "#{code} ki dispatch qty order ya stock se zyada hai.",
   "pendingWarn": "{n} items kam ja rahe hain. Baaki pending items mein jayega aur customer ko bataya jayega.",
   "dispatched": "Dispatch ho gaya. Customer ko bata diya.",
@@ -918,7 +919,7 @@
   "qty": "{n} pcs",
   "inStock": "Stock mein: {n}",
   "notify": "{n} customers ko batayein ki aa gaya",
-  "notified": "{n} customers ko bata diya",
+  "notified": "{n, plural, =0 {Intezaar karne waalon ko pehle hi bata diya gaya} other {# customers ko bata diya}}",
   "makeChallan": "Challan Banayein",
   "clear": "Pending se hatayein",
   "clearTitle": "Ye pending item hatayein?",

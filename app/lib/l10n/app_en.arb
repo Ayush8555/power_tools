@@ -175,6 +175,7 @@
   "spare_parts": "Spare parts",
   "notify_me": "Notify me",
   "notify_set": "We will tell you when it is back",
+  "notify_on": "Alert on",
   "in_stock": "In stock",
   "copied": "Code copied",
   "mrp": "MRP",
@@ -293,7 +294,7 @@
       }
     }
   },
-  "cart_instructions": "Here is my special cart instruction",
+  "cart_instructions": "Your instructions for this order",
   "extra_discount": "Extra discount",
   "coupon_discount": "Coupon discount",
   "dispatched_qty": "Dispatched {n}",

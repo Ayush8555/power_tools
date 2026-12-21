@@ -423,6 +423,9 @@ class SEn extends S {
   String get notify_set => 'We will tell you when it is back';
 
   @override
+  String get notify_on => 'Alert on';
+
+  @override
   String get in_stock => 'In stock';
 
   @override
@@ -609,7 +612,7 @@ class SEn extends S {
   }
 
   @override
-  String get cart_instructions => 'Here is my special cart instruction';
+  String get cart_instructions => 'Your instructions for this order';
 
   @override
   String get extra_discount => 'Extra discount';

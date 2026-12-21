@@ -78,7 +78,10 @@ class ProfileNotifier extends AsyncNotifier<Profile?> {
     final cached = prefs.get('profile') as String?;
     try {
       final p = await ref.read(apiProvider).profile();
-      if (p != null) await prefs.put('profile', jsonEncode(p.j));
+      if (p != null) {
+        await prefs.put('profile', jsonEncode(p.j));
+        _syncLanguage(p);
+      }
       return p;
     } catch (_) {
       // offline: open with the last known profile
@@ -92,6 +95,17 @@ class ProfileNotifier extends AsyncNotifier<Profile?> {
   }
 
   void set(Profile? p) => state = AsyncData(p);
+
+  /// The app and the account speak one language. A language picked on this phone wins and is saved to the account
+  /// (pushes and emails use it); with no choice made here, the account's saved language is used.
+  void _syncLanguage(Profile p) {
+    final picked = prefs.get('locale') as String?;
+    if (picked == null) {
+      if (p.language != 'en') unawaited(ref.read(localeProvider.notifier).set(localeFromTag(p.language)));
+    } else if (Api.serverLang(picked) != p.language) {
+      unawaited(ref.read(apiProvider).updateSettings(language: Api.serverLang(picked)).catchError((_) {}));
+    }
+  }
 }
 
 final profileProvider = AsyncNotifierProvider<ProfileNotifier, Profile?>(ProfileNotifier.new);
@@ -165,6 +179,24 @@ class CartNotifier extends AsyncNotifier<List<CartLine>> {
 }
 
 final cartProvider = AsyncNotifierProvider<CartNotifier, List<CartLine>>(CartNotifier.new);
+
+// ---------------------------------------------------------------- "Notify me" alerts
+/// Open stock alerts of the signed-in customer, so every list shows "Notify me" as set (not only the product page).
+class StockAlertsNotifier extends AsyncNotifier<Set<String>> {
+  @override
+  Future<Set<String>> build() async {
+    ref.watch(authProvider);
+    try {
+      return await ref.read(apiProvider).myStockAlerts();
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  void added(String productId) => state = AsyncData({...?state.value, productId});
+}
+
+final stockAlertsProvider = AsyncNotifierProvider<StockAlertsNotifier, Set<String>>(StockAlertsNotifier.new);
 
 // ---------------------------------------------------------------- recent searches
 class RecentSearches extends Notifier<List<String>> {

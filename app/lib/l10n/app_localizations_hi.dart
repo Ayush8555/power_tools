@@ -423,6 +423,9 @@ class SHi extends S {
   String get notify_set => 'स्टॉक आते ही हम आपको बताएँगे';
 
   @override
+  String get notify_on => 'सूचना चालू';
+
+  @override
   String get in_stock => 'स्टॉक में है';
 
   @override
@@ -609,7 +612,7 @@ class SHi extends S {
   }
 
   @override
-  String get cart_instructions => 'कार्ट के लिए खास निर्देश';
+  String get cart_instructions => 'इस ऑर्डर के लिए आपके निर्देश';
 
   @override
   String get extra_discount => 'अतिरिक्त छूट';
@@ -1297,6 +1300,9 @@ class SHiLatn extends SHi {
   String get notify_set => 'Stock aate hi hum aapko batayenge';
 
   @override
+  String get notify_on => 'Alert set hai';
+
+  @override
   String get in_stock => 'Stock mein hai';
 
   @override
@@ -1483,7 +1489,7 @@ class SHiLatn extends SHi {
   }
 
   @override
-  String get cart_instructions => 'Cart ke liye special instruction';
+  String get cart_instructions => 'Is order ke liye aapke instructions';
 
   @override
   String get extra_discount => 'Extra discount';
