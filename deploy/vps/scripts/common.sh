@@ -12,8 +12,12 @@ die()  { printf '\033[1;31m✗ %s\033[0m\n' "$*" >&2; exit 1; }
 
 need_root() { [ "$(id -u)" = 0 ] || die "Run with sudo: sudo bash $0"; }
 
+panel_here() { [ "$(envget PANEL_ON_SERVER)" = yes ]; }   # admin panel on this server too (default: on Vercel)
+
 dc() { # MADINA_COMPOSE_EXTRA: an extra compose file (local testing only)
-  docker compose --project-directory "$KIT" -f "$KIT/docker-compose.yml" ${MADINA_COMPOSE_EXTRA:+-f "$MADINA_COMPOSE_EXTRA"} --env-file "$ENV_FILE" "$@"
+  local prof=(); [ -f "$ENV_FILE" ] && panel_here && prof=(--profile panel)
+  docker compose --project-directory "$KIT" -f "$KIT/docker-compose.yml" ${MADINA_COMPOSE_EXTRA:+-f "$MADINA_COMPOSE_EXTRA"} \
+    --env-file "$ENV_FILE" "${prof[@]}" "$@"
 }
 
 envget() { # value of KEY in the .env (single-quoted values)
@@ -67,4 +71,26 @@ upload_seed_media() {
     n=$((n + 1))
   done
   echo "  $n catalogue pictures in place"
+}
+
+# The panel's site in Caddy, only when the panel runs on this server (PANEL_URL's host name gets the HTTPS certificate)
+write_panel_site() {
+  local dir="$DATA_DIR/caddy/panel" host; mkdir -p "$dir"
+  if panel_here; then
+    host="$(envget PANEL_URL)"; host="${host#https://}"; host="${host%%/*}"
+    printf '%s {\n\tencode zstd gzip\n\theader -Server\n\treverse_proxy admin:3000\n}\n' "$host" > "$dir/panel.caddy"
+  else
+    rm -f "$dir/panel.caddy"
+    # a panel container from an earlier setup with PANEL_ON_SERVER=yes is no longer needed
+    docker rm -f $(docker ps -aq --filter label=com.docker.compose.project=madina --filter label=com.docker.compose.service=admin) >/dev/null 2>&1 || true
+  fi
+}
+
+reload_caddy() { dc exec -T caddy caddy reload --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1 || dc restart caddy >/dev/null; }
+
+# .env from the first version of this kit (panel always on the server, ADMIN_DOMAIN) → PANEL_URL + PANEL_ON_SERVER
+upgrade_env() {
+  grep -q '^PANEL_URL=' "$ENV_FILE" && return 0
+  local old; old="$(envget ADMIN_DOMAIN)"
+  printf "PANEL_URL='https://%s'\nPANEL_ON_SERVER='yes'\n" "${old:-localhost}" >> "$ENV_FILE"
 }

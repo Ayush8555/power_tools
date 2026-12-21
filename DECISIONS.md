@@ -189,9 +189,16 @@ These are the choices made where the PRD left room, or where the obvious way had
 
 ## Hosting
 
-- **Own server, no supabase.com or Vercel account.** The shop runs open-source Supabase (Postgres, GoTrue, PostgREST, Realtime,
-  Storage, Edge Runtime) and the panel in Docker on one VPS (`deploy/vps/`). The app and panel code did not change: they talk to
-  `https://<api domain>` exactly as they would to a Supabase project.
+- **Backend on our own server, panel on Vercel, app on phones.** The shop runs open-source Supabase (Postgres, GoTrue,
+  PostgREST, Realtime, Storage, Edge Runtime) in Docker on one VPS (`deploy/vps/`); no supabase.com account. The panel stays on
+  Vercel (region `bom1`, near the server) so it deploys itself on every push; it can move onto the VPS with
+  `PANEL_ON_SERVER='yes'`. The app and panel code did not change: they talk to `https://<api name>` exactly as they would to a
+  Supabase project.
+- The API name is built into the app, so it should not change after launch. Until there is a domain, `api.<ip>.sslip.io`
+  works with a real certificate; when it changes, the old name stays on the server (`API_OLD_DOMAINS`) so installed apps keep
+  working until they update.
+- The login service only redirects to `PANEL_URL` and `PANEL_URL/staff-invite`, never to any `*.vercel.app` (a wildcard would
+  let another Vercel site receive login links).
 - **Caddy instead of Kong** as the gateway: it also gets and renews the HTTPS certificates, and the routes we need are few.
   Like Kong, `/rest/v1` refuses requests without the anon or service key, the table list (OpenAPI) is service-key only, and files
   opened from `/storage/v1` get a sandboxing Content-Security-Policy.
@@ -200,7 +207,8 @@ These are the choices made where the PRD left room, or where the obvious way had
 - Migrations run as `postgres` (like the Supabase CLI) and are tracked in the CLI's own table, so a move to a Supabase project
   later stays possible.
 - **Secrets only on the server** (`/opt/madina-data/.env`, mode 600). GitHub holds just the anon key (public anyway) and a deploy
-  key that can run nothing but `update.sh` (forced command in `authorized_keys`).
+  key that can run nothing but `update.sh` (forced command in `authorized_keys`). Vercel holds the service key, because the panel's
+  server code needs it to add admin logins and remove deleted customers.
 - Daily backup at 2:30 AM (database dump + uploaded files, 14 days on the server). Copies off the server are the owner's job
   (guide, step 13); a server that dies takes its own backups with it.
 - Login rate limits that Supabase sets in its dashboard (`email_sent` 30/hour, sign-in and code checks 30 per 5 minutes per IP)

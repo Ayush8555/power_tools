@@ -1,6 +1,7 @@
 # Caddy: free HTTPS certificates (Let's Encrypt, renewed by itself) and the routes Supabase's gateway (Kong) would do.
 #   https://API_DOMAIN    → login, data, files, live updates, server functions (what the app and the panel talk to)
-#   https://ADMIN_DOMAIN  → admin panel (also /privacy, /terms, /delete-account for the Play Store)
+#   API_OLD_DOMAINS       → earlier API names that must keep working for apps already on phones (optional)
+#   The admin panel runs on Vercel; only if it runs here too, update.sh writes its site to /etc/caddy/panel/panel.caddy.
 
 {
 	email {$ACME_EMAIL}
@@ -20,7 +21,7 @@
 	}
 }
 
-{$API_DOMAIN} {
+{$API_DOMAIN} {$API_OLD_DOMAINS} {
 	encode zstd gzip
 	import cors
 	header {
@@ -99,11 +100,7 @@
 	}
 }
 
-{$ADMIN_DOMAIN} {
-	encode zstd gzip
-	header -Server
-	reverse_proxy admin:3000
-}
+import /etc/caddy/panel/*.caddy
 
 # Inside the Docker network only (port 8081 is not published): the login service reads the email templates from here.
 http://:8081 {

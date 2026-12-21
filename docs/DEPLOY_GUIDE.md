@@ -3,13 +3,15 @@
 Is guide mein shuru se lekar Play Store tak har step hai. Isi order mein chalo.
 Har step ke aage ☐ hai: kaam hone par tick lagate jao.
 
-**Sab kuch tumhare apne server (VPS) par chalega.** Supabase.com ya Vercel ka koi account **nahi** chahiye:
-database, login, photos, server functions aur admin panel, sab ek hi server par open-source software se chalte hain.
+**Teen hisse, teen jagah:**
+- **Backend** (database, login, photos, server functions): tumhara apna **server (VPS)**, open-source Supabase se. Supabase.com ka account **nahi** chahiye.
+- **Admin panel** (website): **Vercel** par. Abhi `madina-power-tools.vercel.app` jaise free address par; domain lene ke baad wahi Vercel par jod dena.
+- **App**: customers ke **phone** par (Play Store se, aur launch se pehle APK se). App ko kisi hosting ki zaroorat nahi: wo seedha server se baat karti hai.
 
-**Kya chahiye:** ek laptop/computer (Windows ya Mac), Chrome, tumhara GitHub account (Ayush8555), ek Gmail, ek VPS aur ek domain.
+**Kya chahiye:** ek laptop/computer (Windows ya Mac), Chrome, tumhara GitHub account (Ayush8555), ek Gmail aur ek VPS. Domain abhi optional hai (Step 2.2).
 Server par sirf **2 command** chalani hain; baaki setup script khud karegi. App ka build GitHub khud karega (GitHub Actions se).
 
-**Kitna time:** accounts + server setup mein 3–4 ghante. Play Store review mein 2–7 din.
+**Kitna time:** accounts + server + Vercel setup mein 3–4 ghante. Play Store review mein 2–7 din.
 
 ---
 
@@ -19,20 +21,27 @@ Server par sirf **2 command** chalani hain; baaki setup script khud karegi. App 
 |---|---|---|
 | Database, login, photos | **Tumhara VPS** | Saara data, customer login, email code |
 | Server functions | **Tumhara VPS** | Notification bhejna, staff invite, owner ko email |
-| Admin panel (website) | **Tumhara VPS** | Dukaan ka panel + Privacy / Terms / Delete-account pages |
 | HTTPS (🔒 lock) | **Tumhara VPS** (Let's Encrypt, free) | Certificate khud banta aur renew hota hai |
 | Backup | **Tumhara VPS** | Roz raat 2:30 baje database + photos ka backup |
+| Admin panel (website) | **Vercel** (vercel.com) | Dukaan ka panel + Privacy / Terms / Delete-account pages. `main` par push hote hi khud update |
 | Email (code, alerts) | **Brevo** (brevo.com) | Signup code, password reset, owner alerts |
 | Push notifications | **Firebase** (Google) | Phone par notification |
-| App | **Google Play Store** | Customers download karenge |
+| App | **Google Play Store** (+ APK) | Customers download karenge. App server se seedha baat karti hai |
 | Build + update | **GitHub Actions** | AAB + APK banana, server update karna (button dabao, ho jayega) |
+
+```
+ Customer ki app (phone) ──┐
+                           ├──►  https://api.<domain>  =  tumhara VPS  (database, login, photos, functions)
+ Admin panel (Vercel) ─────┘
+```
 
 ### Kharcha
 
 | Cheez | Kharcha | Note |
 |---|---|---|
 | VPS (4 GB RAM, 2 CPU, 50 GB) | ≈ ₹500–1,500/mahina | Hostinger KVM 2, DigitalOcean, Hetzner, AWS Lightsail jaise. **India (Mumbai) region** lo to app tez chalega |
-| Domain (jaise `madinapowertools.in`) | ≈ ₹800/saal | **Zaroori**: HTTPS aur app ke liye server ka naam chahiye |
+| Vercel | Free (Hobby) abhi ke liye | Hobby plan ki shart "non-commercial use" hai. Dukaan ka kaam badhe to Pro ($20/mahina) le lena |
+| Domain (jaise `madinapowertools.in`) | ≈ ₹800/saal | Abhi optional, par **jaldi lena best** (Step 2.2 padho) |
 | Google Play Console | $25 (≈ ₹2,100) ek baar | Zaroori |
 | Brevo | Free (300 email/din) | Shuru ke liye kaafi |
 | Firebase | Free | Push notifications free hain |
@@ -44,10 +53,11 @@ Server par sirf **2 command** chalani hain; baaki setup script khud karegi. App 
 Har jagah **dukaan ki ek hi Gmail** use karo (jaise `madinapowertools@gmail.com`), taaki sab ek jagah rahe. Password ek notebook/password manager mein likh lo.
 
 1. ☐ **VPS:** kisi bhi company se (Step 2.1 dekho).
-2. ☐ **Domain:** GoDaddy / Hostinger / Namecheap se `madinapowertools.in` jaisa domain.
+2. ☐ **Vercel:** vercel.com → Sign up → **Continue with GitHub** (Ayush8555).
 3. ☐ **Brevo:** brevo.com → Sign up free.
 4. ☐ **Firebase:** console.firebase.google.com (Gmail se login).
 5. ☐ **Google Play Console:** play.google.com/console → Developer account banao. Pehle Step 11.1 padho (Personal ya Organization).
+6. ☐ (Abhi ya baad mein) **Domain:** GoDaddy / Hostinger / Namecheap se `madinapowertools.in` jaisa domain.
 
 ---
 
@@ -61,20 +71,22 @@ Har jagah **dukaan ki ek hi Gmail** use karo (jaise `madinapowertools@gmail.com`
    - Server ka **IP address** (jaise `203.0.113.25`)
    - **root password** (ya jo SSH key unhone di)
 
-### 2.2 Domain ko server se jodo (DNS)
-Domain company (GoDaddy / Hostinger / Namecheap) → apna domain → **DNS / Manage DNS** → **Add record**. Ye **2 record** banao:
+### 2.2 Server ka naam (API address)
+App aur panel server ko ek **naam** se dhoondhte hain (jaise `api.madinapowertools.in`). Ye naam **app ke andar likha jata hai**, isliye:
+
+**A) Domain hai / abhi le sakte ho (best):** domain company (GoDaddy / Hostinger / Namecheap) → apna domain → **DNS / Manage DNS** → **Add record**:
 
 | Type | Name / Host | Value / Points to | TTL |
 |---|---|---|---|
 | `A` | `api` | Server ka IP | Default |
-| `A` | `admin` | Server ka IP | Default |
 
-Isse 2 address ban jayenge:
+DNS lagne mein 5 minute se 1 ghanta lagta hai. Check: computer par Command Prompt / Terminal mein `ping api.madinapowertools.in` → server ka IP dikhna chahiye.
 
-- `api.madinapowertools.in`: app aur panel isi se baat karte hain
-- `admin.madinapowertools.in`: admin panel
+**B) Domain abhi nahi:** kuch mat karo. Setup (Step 5) mein Enter dabane par free naam mil jayega, jaise `api.203-0-113-25.sslip.io` (IP ke dots ki jagah `-`). HTTPS isme bhi chalta hai.
 
-DNS lagne mein 5 minute se 1 ghanta lagta hai. Check karne ke liye computer par Command Prompt / Terminal mein `ping api.madinapowertools.in` chalao: server ka IP dikhna chahiye.
+> Baad mein domain loge to server par ek command se naya naam lag jata hai (Step 12), aur **purana naam bhi chalta rehta hai**, taaki jinke phone mein purani app hai unki app band na ho. Bas naye naam ke saath app ka naya build banana padega. Isliye Play Store par app daalne **se pehle** domain le lena sabse achha hai.
+
+Admin panel ke liye DNS abhi **nahi** chahiye: wo Vercel par hai. Domain lene ke baad Step 7.3 dekho.
 
 ### 2.3 Server par login karo
 - **Windows:** Start → "PowerShell" kholo. **Mac:** Terminal kholo.
@@ -94,8 +106,8 @@ ssh root@203.0.113.25
 ## 3. Brevo (email) ☐
 
 1. ☐ **Sender / domain verify karo** (Brevo → Senders, Domains & Dedicated IPs):
-   - Domains → Add domain → jo DNS records (SPF, DKIM, DMARC) Brevo bataye, wo apne domain ke DNS mein daal do (Step 2.2 wali jagah) → Verify.
-   - Sender banao: `orders@madinapowertools.in`.
+   - **Domain hai to (best):** Domains → Add domain → jo DNS records (SPF, DKIM, DMARC) Brevo bataye, wo apne domain ke DNS mein daal do (Step 2.2 wali jagah) → Verify. Sender banao: `orders@madinapowertools.in`.
+   - **Domain abhi nahi:** Senders → Add sender → apni Gmail. ⚠️ Gmail sender se email kabhi-kabhi spam mein jati hai; domain lene ke baad sender badal dena (Step 12).
 2. ☐ **SMTP key**: SMTP & API → **SMTP** tab → Generate a new SMTP key. Wahan **Login** (jaise `xxxx@smtp-brevo.com`) aur key dono copy karo.
 3. ☐ **API key**: SMTP & API → **API Keys** → Generate (naam `madina-server`). `xkeysib-...` jaisa hoga.
 
@@ -129,9 +141,10 @@ Script kuch sawal poochegi. Jawab type karo aur Enter:
 
 | Sawal | Kya daalna hai |
 |---|---|
-| API address | `api.madinapowertools.in` |
-| Admin panel address | `admin.madinapowertools.in` |
+| API address | `api.madinapowertools.in` (Step 2.2 A). Domain nahi hai to sirf **Enter** (Step 2.2 B) |
 | Your email | Apni Gmail (HTTPS certificate ke notice ke liye) |
+| Admin panel: vercel or server | Sirf **Enter** (`vercel`) |
+| Panel address on Vercel | Sirf **Enter**. Vercel ka asli address Step 7 mein milega |
 | Brevo SMTP login | Step 3.2 ka Login (`xxxx@smtp-brevo.com`) |
 | Brevo SMTP key | Step 3.2 ki key |
 | Sender email | Step 3.1 ka verified sender (`orders@madinapowertools.in`) |
@@ -143,7 +156,7 @@ Phir 10–15 minute rukna. Script khud ye sab karegi:
 
 - Docker, firewall (sirf 22, 80, 443 khule) aur 2 GB swap,
 - saare password aur keys khud banana (sirf server par: `/opt/madina-data/.env`),
-- database, login, photos, live updates, server functions aur admin panel chalu karna,
+- database, login, photos, live updates aur server functions chalu karna,
 - saari database migrations (0001 se 0026: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
 - HTTPS certificate (Let's Encrypt),
 - roz raat 2:30 baje backup,
@@ -154,21 +167,24 @@ Aakhir mein **"All set."** dikhna chahiye. ✅
 
 ❌ Lal ✗ aaye to: poora message copy karke mujhe bhejo.
 
-**Check karo:** Chrome mein `https://admin.madinapowertools.in` kholo → owner email/password se login → Dashboard dikhna chahiye.
+**Check karo:** Chrome mein `https://<API address>/auth/v1/health` kholo (jaise `https://api.madinapowertools.in/auth/v1/health`) → `"name":"GoTrue"` wala text dikhna chahiye, aur address bar mein 🔒.
 
 > "does not answer yet" warning aaye to DNS (Step 2.2) abhi nahi laga. 15–30 minute baad `sudo bash /opt/madina/deploy/vps/update.sh` dobara chalao.
 
-### 5.1 GitHub ke liye values nikaalo ☐
+### 5.1 GitHub aur Vercel ke liye values nikaalo ☐
 Server par ye chalao:
 
 ```bash
-sudo cat /opt/madina-data/GITHUB_SECRETS.txt
+sudo cat /opt/madina-data/KEYS_TO_COPY.txt
 ```
 
-Isme 4 cheezein hain: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `VPS_HOST`, `VPS_SSH_KEY`. Inko Step 6 mein GitHub mein daalna hai.
+Isme 2 hisse hain:
+- **GitHub** ke liye: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `VPS_HOST`, `VPS_SSH_KEY` (Step 6)
+- **Vercel** ke liye: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (Step 7)
+
 Terminal mein mouse se select karte hi copy ho jata hai (Windows PowerShell mein select karke **right-click**).
 
-> `VPS_SSH_KEY` sirf server update kar sakti hai, server ka control nahi deti. Phir bhi kisi ko mat dena.
+> ⚠️ `SUPABASE_SERVICE_ROLE_KEY` sabse bada secret hai: sirf Vercel mein daalna, kahin aur nahi. `VPS_SSH_KEY` sirf server update kar sakti hai, server ka control nahi deti; phir bhi kisi ko mat dena.
 
 ---
 
@@ -181,15 +197,15 @@ Har secret ka naam **bilkul same** likhna (capital letters). Repo public hai, pa
 
 | Secret ka naam | Value |
 |---|---|
-| `VPS_HOST` | `GITHUB_SECRETS.txt` se (server ka IP) |
-| `VPS_SSH_KEY` | `GITHUB_SECRETS.txt` se: `-----BEGIN OPENSSH PRIVATE KEY-----` se `-----END OPENSSH PRIVATE KEY-----` tak **poora**, dono lines samet |
+| `VPS_HOST` | `KEYS_TO_COPY.txt` se (server ka IP) |
+| `VPS_SSH_KEY` | `KEYS_TO_COPY.txt` ke aakhir se: `-----BEGIN OPENSSH PRIVATE KEY-----` se `-----END OPENSSH PRIVATE KEY-----` tak **poora**, dono lines samet |
 
 ### App (AAB + APK) build ke liye
 
 | Secret ka naam | Value |
 |---|---|
-| `SUPABASE_URL` | `GITHUB_SECRETS.txt` se (`https://api.madinapowertools.in`) |
-| `SUPABASE_ANON_KEY` | `GITHUB_SECRETS.txt` se (anon key; ye public key hai, app mein jaati hai) |
+| `SUPABASE_URL` | `KEYS_TO_COPY.txt` se (`https://api.madinapowertools.in`) |
+| `SUPABASE_ANON_KEY` | `KEYS_TO_COPY.txt` se (anon key; ye public key hai, app mein jaati hai) |
 | `GOOGLE_SERVICES_JSON` | Step 4.3 ki `google-services.json` Notepad mein kholo → poora text paste |
 | `ANDROID_KEY_PASSWORD` | Maine jo `key.properties` file bheji thi, usme `storePassword=` ke baad wala text (sirf password) |
 | `UPLOAD_KEYSTORE_BASE64` | `madina-upload.jks` file ka base64 text (neeche dekho kaise) |
@@ -220,17 +236,50 @@ base64 -i madina-upload.jks | pbcopy
 
 ---
 
-## 7. Admin panel settings ☐
+## 7. Admin panel (Vercel) ☐
 
-1. ☐ `https://admin.madinapowertools.in` kholo → owner email/password se login → **Settings**:
-   - **Shop**: Shop name, GSTIN, Address, **Support phone**, **Support WhatsApp**, Logo. (Privacy Policy aur Terms mein yahi contact dikhta hai, isliye sahi bharna.)
-   - **Email alerts**: Owner email, **Admin panel web address** = `https://admin.madinapowertools.in`, Send alert emails ON.
-   - **Orders and prices**: Minimum order value, low-stock level, wagaira apne hisaab se.
-   - Save.
-2. ☐ Ye 3 pages browser mein khol ke dekho (Play Store ko yahi chahiye):
-   - `https://admin.madinapowertools.in/privacy`
-   - `https://admin.madinapowertools.in/terms`
-   - `https://admin.madinapowertools.in/delete-account`
+### 7.1 Vercel par panel daalo
+1. ☐ vercel.com → **Add New… → Project** → GitHub repo `power_tools` → **Import**.
+2. ☐ **Project Name**: `madina-power-tools`.
+3. ☐ **Root Directory**: Edit → `admin` select karo. Framework: Next.js (khud aa jayega).
+4. ☐ **Environment Variables**: Step 5.1 ki file ke **Vercel** wale hisse se ye 3 daalo:
+
+   | Name | Value |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | `https://api.madinapowertools.in` (jo tumhara API address hai) |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | service role key (sirf yahan) |
+
+5. ☐ **Deploy**. 2–3 minute. Panel ka address milega, jaise `https://madina-power-tools.vercel.app`. Kholo → owner email/password (Step 5) se login → Dashboard dikhna chahiye. ✅
+
+Aage jab bhi code `main` par push hoga, Vercel panel khud dobara deploy kar dega.
+
+### 7.2 Panel ka address server ko batao ☐
+Staff invite email ka link panel par khulta hai, isliye server ko panel ka address pata hona chahiye. Server par:
+
+```bash
+sudo bash /opt/madina/deploy/vps/scripts/set-key.sh PANEL_URL
+```
+
+Vercel wala address daalo (jaise `https://madina-power-tools.vercel.app`) → Enter.
+
+Phir panel → **Settings**:
+- ☐ **Shop**: Shop name, GSTIN, Address, **Support phone**, **Support WhatsApp**, Logo. (Privacy Policy aur Terms mein yahi contact dikhta hai, isliye sahi bharna.)
+- ☐ **Email alerts**: Owner email, **Admin panel web address** = Vercel wala address, Send alert emails ON.
+- ☐ **Orders and prices**: Minimum order value, low-stock level, wagaira apne hisaab se.
+- Save.
+
+Ye 3 pages browser mein khol ke dekho (Play Store ko yahi chahiye):
+- `https://<panel address>/privacy`
+- `https://<panel address>/terms`
+- `https://<panel address>/delete-account`
+
+### 7.3 Baad mein: apna domain panel par jodo
+1. Vercel → Project → **Settings → Domains** → `admin.madinapowertools.in` add karo.
+2. Vercel jo DNS record bataye (aam taur par `CNAME` `admin` → `cname.vercel-dns.com`) wo domain ke DNS mein daalo.
+3. Server par `set-key.sh PANEL_URL` dobara chalao → `https://admin.madinapowertools.in`.
+4. Panel → Settings → Email alerts → **Admin panel web address** bhi naya daalo.
+5. Play Console mein Privacy policy / Delete account ke link naye address par badal do (purana `vercel.app` wala bhi chalta rahega).
 
 ---
 
@@ -307,7 +356,7 @@ Ab left menu ke saare form bharo. **Har jawab repo mein ready hai**, bas copy-pa
 | Data safety | `store/play/data-safety.md` |
 | Poori checklist | `store/play/README.md` |
 
-Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `admin.madinapowertools.in`).
+Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-power-tools.vercel.app`, ya domain ke baad `admin.madinapowertools.in`).
 
 **Review ke liye login (App access):** live app mein 2 account banao (`store/play/app-content.md`, section 2): ek retail, ek dealer (dealer ko panel se approve karo). Inka email/password Play Console mein daalo.
 
@@ -328,9 +377,12 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `admin.ma
 
 | Kya badla | Kya karna hai |
 |---|---|
-| Panel / database / server functions ka code | Actions → **VPS deploy** → Run (5–10 minute) |
+| Admin panel ka code | Kuch nahi: `main` par push hote hi Vercel khud deploy karega |
+| Database / server functions ka code | Actions → **VPS deploy** → Run (5–10 minute) |
 | App | Actions → **Android release (AAB + APK)** → naya Version (jaise `1.0.1`) aur **build number 1 badha ke** → AAB Play Console mein naye release mein upload |
 | Brevo / Firebase key badli | Server par `sudo bash /opt/madina/deploy/vps/scripts/set-key.sh FIREBASE_SERVICE_ACCOUNT` (JSON paste karo, Enter). Brevo ke liye naam `BREVO_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SENDER_EMAIL` ya `MAIL_FROM` |
+| Domain le liya (API ke liye) | DNS mein `A` record `api` → server IP (Step 2.2 A). Phir server par `sudo bash /opt/madina/deploy/vps/scripts/set-key.sh API_DOMAIN` → `api.madinapowertools.in`. Phir GitHub secret `SUPABASE_URL` aur Vercel ka `NEXT_PUBLIC_SUPABASE_URL` naye naam par badlo → Vercel **Redeploy** → app ka naya build (Step 9). Purana naam chalta rehta hai |
+| Domain le liya (panel ke liye) | Step 7.3 |
 | Naya owner login | `sudo bash /opt/madina/deploy/vps/scripts/make-owner.sh` (manager / dispatch staff panel ke **Admin Users** se) |
 | Purani app band karni ho | Panel → Settings → App → **Minimum app version** |
 | Dukaan band / maintenance | Panel → Settings → App → **Maintenance message** |
@@ -346,6 +398,7 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `admin.ma
 |---|---|---|
 | `madina-upload.jks` + password | Google Drive + pendrive (2 jagah) | Play Console support se upload key reset karwani padegi (kuch din lagte hain) |
 | Server ki `.env` file (`/opt/madina-data/.env`) | Password manager / pendrive | Isme database password aur saari keys hain. Naye server par restore ke liye **zaroori** |
+| Vercel ka `SUPABASE_SERVICE_ROLE_KEY` | Sirf Vercel + server ki `.env` | Leak ho jaye to mujhe batao: server par nayi keys banti hain, phir Vercel, GitHub aur app update |
 | Server ka root password | Password manager | VPS company ke panel se reset |
 | Firebase service account JSON | Password manager | Naya generate karo, `.env` mein badlo, `update.sh` |
 
@@ -372,7 +425,7 @@ sudo bash /opt/madina/deploy/vps/scripts/restore.sh /opt/madina-data/backups/db_
 
 `YES` likhne par backup ke baad ka sab data hat jayega. **Naya server** ho to: Step 2 aur 5 ki tarah setup karo, par setup se pehle purani `.env` file `/opt/madina-data/.env` par rakh do (`sudo mkdir -p /opt/madina-data` phir `scp` se copy). Phir backup files copy karke restore chalao, aur DNS ko naye IP par badlo.
 
-**Kabhi mat karna:** `.env` / jks / passwords kisi ko WhatsApp par bhejna, GitHub code mein daalna, ya app mein daalna.
+**Kabhi mat karna:** `.env` / `KEYS_TO_COPY.txt` / jks / passwords kisi ko WhatsApp par bhejna, GitHub code mein daalna, ya app mein daalna.
 
 ---
 
@@ -384,17 +437,19 @@ Server par logs dekhne ke liye (aakhri 100 line):
 sudo bash /opt/madina/deploy/vps/scripts/dc.sh logs --tail 100 auth
 ```
 
-`auth` ki jagah: `admin` (panel), `functions` (notification / email), `db` (database), `caddy` (HTTPS), `storage` (photos).
+`auth` ki jagah: `functions` (notification / email), `db` (database), `caddy` (HTTPS), `storage` (photos).
 Sab services ka haal: `sudo bash /opt/madina/deploy/vps/scripts/dc.sh ps` (sab "Up" / "healthy" hone chahiye).
 
 | Problem | Kya dekho |
 |---|---|
-| Panel / app khul hi nahi raha | `dc.sh ps`; DNS (Step 2.2) sahi IP par hai; `caddy` ke logs; `update.sh` dobara chalao |
+| App / panel kuch load nahi kar rahe | `https://<API address>/auth/v1/health` khulta hai? `dc.sh ps`; DNS (Step 2.2) sahi IP par hai; `caddy` ke logs; `update.sh` dobara chalao |
+| Panel ka page hi nahi khulta | Vercel → Project → **Deployments**: last wala lal to uska log; Environment Variables teeno sahi hain (badalne ke baad **Redeploy**) |
+| Panel login par "Failed to fetch" | Vercel ka `NEXT_PUBLIC_SUPABASE_URL` sahi API address hai (`https://` ke saath, aakhir mein `/` nahi) → Redeploy |
 | "Not secure" / certificate error | DNS sahi hai na? Port 80 aur 443 VPS company ke firewall mein bhi khule hon. `caddy` logs |
 | Signup ka code nahi aaya | Spam folder; Brevo mein sender verified hai; Brevo → Logs; `auth` ke logs; `.env` mein SMTP login/key sahi hai |
 | Notification nahi aaya | Phone par app ki notification permission; `GOOGLE_SERVICES_JSON` aur server wali Firebase JSON **same Firebase project** ki hon; `functions` logs |
 | Owner ko email alert nahi aaya | Panel → Settings → Email alerts → Owner email + "Send alert emails" ON; `MAIL_FROM` verified sender hai; `functions` logs |
-| Staff invite ka link nahi khula | Panel → Settings → Admin panel web address = `https://admin.<domain>` |
+| Staff invite ka link nahi khula | Server par `set-key.sh PANEL_URL` = panel ka asli address; Panel → Settings → Admin panel web address bhi wahi |
 | Disk bhar gayi | `df -h`; purane backups `/opt/madina-data/backups` mein; zyada disk wala plan lo |
 | AAB build lal | Actions run kholo → lal step → error padho (secret missing / galat password saaf likha aata hai) |
 | Play: "Version code 1 has already been used" | Build number badha ke dobara build karo |
@@ -403,4 +458,4 @@ Sab services ka haal: `sudo bash /opt/madina/deploy/vps/scripts/dc.sh ps` (sab "
 
 ---
 
-*Technical details (developers ke liye): `README.md`, `deploy/vps/`, `app/README.md`, `DECISIONS.md`, `store/play/README.md`.*
+*Technical details (developers ke liye): `README.md`, `deploy/vps/`, `admin/vercel.json`, `app/README.md`, `DECISIONS.md`, `store/play/README.md`.*

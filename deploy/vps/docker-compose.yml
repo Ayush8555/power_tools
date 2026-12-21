@@ -1,4 +1,5 @@
-# Madina Power Tools on your own server (VPS), with open-source Supabase. No supabase.com or Vercel account is needed.
+# Madina Power Tools backend on your own server (VPS), with open-source Supabase. No supabase.com account is needed.
+# The admin panel runs on Vercel (default), or on this server too when PANEL_ON_SERVER='yes' in the .env.
 #
 # Do not run `docker compose` by hand: use the scripts next to this file (they pass the right .env):
 #   sudo bash deploy/vps/setup.sh     first install on a new server
@@ -67,8 +68,9 @@ services:
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       GOTRUE_DB_MAX_POOL_SIZE: 10
-      GOTRUE_SITE_URL: https://${ADMIN_DOMAIN}
-      GOTRUE_URI_ALLOW_LIST: https://${ADMIN_DOMAIN},https://${ADMIN_DOMAIN}/staff-invite
+      # The admin panel's address (Vercel or this server): staff invite emails send people to PANEL_URL/staff-invite
+      GOTRUE_SITE_URL: ${PANEL_URL}
+      GOTRUE_URI_ALLOW_LIST: ${PANEL_URL},${PANEL_URL}/staff-invite
       GOTRUE_DISABLE_SIGNUP: "false"
       GOTRUE_JWT_ADMIN_ROLES: service_role
       GOTRUE_JWT_AUD: authenticated
@@ -210,8 +212,9 @@ services:
       - ${DATA_DIR}/deno-cache:/root/.cache/deno
     command: ["start", "--main-service", "/home/deno/main", "--user-worker-request-idle-timeout", "150000"]
 
-  # ----------------------------------------------------------------- admin panel (Next.js), replaces Vercel
+  # ----------------------------------------------------------------- admin panel (Next.js), only when it does not run on Vercel
   admin:
+    profiles: ["panel"]
     build:
       context: ../../admin
       dockerfile: ../deploy/vps/admin.Dockerfile
@@ -241,13 +244,14 @@ services:
       - "443:443/udp"
     environment:
       API_DOMAIN: ${API_DOMAIN}
-      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      API_OLD_DOMAINS: ${API_OLD_DOMAINS:-}
       ACME_EMAIL: ${ACME_EMAIL}
       ANON_KEY: ${ANON_KEY}
       SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ../../supabase/templates:/srv/templates:ro
+      - ${DATA_DIR}/caddy/panel:/etc/caddy/panel:ro
       - ${DATA_DIR}/caddy/data:/data
       - ${DATA_DIR}/caddy/config:/config
     networks:

@@ -11,7 +11,7 @@ read -rp "This replaces ALL current data with the backup. Type YES to go on: " o
 [ "$ok" = YES ] || die "Stopped, nothing changed"
 
 say "Stopping the services (database stays on)"
-dc stop admin functions auth rest realtime storage caddy
+dc stop $(dc config --services | grep -vx db)
 cp "$db" "$DATA_DIR/backups/_restore.dump"
 say "Restoring the database"
 # --clean drops each object before making it again; "does not exist" notices on a fresh database are normal
