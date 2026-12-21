@@ -157,7 +157,7 @@ Phir 10–15 minute rukna. Script khud ye sab karegi:
 - Docker, firewall (sirf 22, 80, 443 khule) aur 2 GB swap,
 - saare password aur keys khud banana (sirf server par: `/opt/madina-data/.env`),
 - database, login, photos, live updates aur server functions chalu karna,
-- saari database migrations (0001 se 0026: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
+- saari database migrations (0001 se 0028: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
 - HTTPS certificate (Let's Encrypt),
 - roz raat 2:30 baje backup,
 - owner login,
@@ -232,7 +232,7 @@ base64 -i madina-upload.jks | pbcopy
 ### 6.1 "VPS deploy" button check karo ☐
 1. GitHub → repo → **Actions** tab. Pehli baar ho to "I understand my workflows, go ahead and enable them" dabao.
 2. Left mein **VPS deploy** → **Run workflow** → branch `main` → **Run workflow**.
-3. 5–10 minute. Hara ✅ aana chahiye. Log mein "database changes: 0 new, 26 already there" aur "Done" dikhega.
+3. 5–10 minute. Hara ✅ aana chahiye. Log mein "database changes: 0 new, 28 already there" aur "Done" dikhega.
 
 ---
 
@@ -389,6 +389,19 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-p
 | Server ka Ubuntu update (mahine mein ek baar) | `sudo apt update && sudo apt upgrade -y && sudo reboot`. Reboot ke baad sab khud chalu ho jata hai |
 
 **Firebase key setup ke time skip ki thi?** Upar wali `set-key.sh FIREBASE_SERVICE_ACCOUNT` command chalao. `.env` file kabhi delete mat karna: usme database ka password hai.
+
+
+### Server kitne log utha sakta hai
+
+2 CPU / 4 GB server par poora load test kiya gaya: customers app khol ke products dekhte, search karte, photo download karte, cart mein daalte aur order karte rahe; naye log sign-up karte rahe; 3 staff ka panel live chalta raha aur orders confirm karte rahe.
+
+| Ek saath app chala rahe log | Nateeja |
+|---|---|
+| 500 tak | Sab tez, koi error nahi (95% jawab ¼ second se kam) |
+| ~800 | Kabhi-kabhi thoda ruk ke (100 mein ~1 se kam baar "dobara try karo") |
+| 1000+ | Server full: slow ho jata hai |
+
+RAM kabhi 1.7 GB se upar nahi gayi; CPU pehle bharta hai. Shared CPU wale VPS par ~400–500 log ek saath maan ke chalo (ye roz ke hazaaron customers hote hain). Bada karne ka time: server par `docker stats --no-stream` mein CPU lagataar 70%+ rahe to agla plan (4 CPU / 8 GB) lo; data wahi rehta hai.
 
 ---
 

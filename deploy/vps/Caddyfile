@@ -56,6 +56,9 @@
 
 	handle_path /auth/v1/* {
 		reverse_proxy auth:9999 {
+			# The caller's own address, set here so a client cannot fake it. The login service counts its per-address
+			# limits (wrong passwords, sign-ups, code checks) by this header; without it those limits do nothing.
+			header_up X-Real-IP {remote_host}
 			header_down -Access-Control-Allow-Origin
 			header_down -Access-Control-Allow-Credentials
 		}

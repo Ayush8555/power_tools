@@ -41,3 +41,21 @@ export function useDebounced<T>(v: T, ms = 300) {
   useEffect(() => { const t = setTimeout(() => setD(v), ms); return () => clearTimeout(t); }, [v, ms]);
   return d;
 }
+
+/**
+ * Runs fn at most once per `ms`: the first call runs at once, calls inside the window fold into one run at its end.
+ * Live updates use it so a burst of new orders costs one reload, not one per order per open tab.
+ */
+export function useThrottled(fn: () => void, ms = 2000) {
+  const last = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const f = useRef(fn);
+  f.current = fn;
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  return useCallback(() => {
+    if (timer.current) return;
+    const wait = last.current + ms - Date.now();
+    const go = () => { timer.current = null; last.current = Date.now(); f.current(); };
+    if (wait <= 0) go(); else timer.current = setTimeout(go, wait);
+  }, [ms]);
+}

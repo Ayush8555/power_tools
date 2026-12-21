@@ -34,7 +34,7 @@ password_requirements = "letters_digits"
 # secret = "env(CAPTCHA_SECRET)"
 
 [auth.rate_limit]
-email_sent = 30
+email_sent = 120
 sign_in_sign_ups = 30
 token_verifications = 30
 

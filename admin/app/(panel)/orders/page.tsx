@@ -3,7 +3,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { sb } from '@/lib/supabase/client';
-import { mustCount, useData, useDebounced } from '@/lib/use-data';
+import { mustCount, useData, useDebounced, useThrottled } from '@/lib/use-data';
 import { dateTime, inr, num } from '@/lib/format';
 import { ErrorBox, Loading, PageHeader, SearchBox, Status, Tabs } from '@/components/ui';
 import { DataTable, PAGE, Pager, type Col } from '@/components/data-table';
@@ -27,9 +27,10 @@ function Orders() {
     const r = await Promise.all(TABS.slice(0, 6).map((s) => sb().from('bookings').select('id', { count: 'exact', head: true }).eq('status', s)));
     return Object.fromEntries(TABS.slice(0, 6).map((s, i) => [s, r[i].count ?? 0])) as Record<string, number>;
   }, []);
-  // realtime: a new order shows up at once
+  // realtime: a new order shows up at once (a burst of changes reloads once every 2 s, not once per change)
+  const refresh = useThrottled(() => { counts.reload(); list.reload(); });
   useEffect(() => {
-    const ch = sb().channel('orders-list').on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => { counts.reload(); list.reload(); }).subscribe();
+    const ch = sb().channel('orders-list').on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, refresh).subscribe();
     return () => { sb().removeChannel(ch); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

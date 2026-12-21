@@ -90,10 +90,13 @@ services:
       GOTRUE_SMTP_MAX_FREQUENCY: 30s
       GOTRUE_PASSWORD_MIN_LENGTH: 8
       GOTRUE_PASSWORD_REQUIRED_CHARACTERS: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789"
-      GOTRUE_RATE_LIMIT_EMAIL_SENT: 30
+      # Emails (sign-up codes, password resets) per hour for the whole server. 30 blocked new customers on a busy
+      # launch hour in the load test; Brevo's free plan (300 a day) is the real ceiling.
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 120
       GOTRUE_RATE_LIMIT_VERIFY: 30
       GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 150
       GOTRUE_RATE_LIMIT_SIGN_UP_SIGN_IN: 30
+      GOTRUE_RATE_LIMIT_HEADER: X-Real-IP
       # Brevo SMTP sends the sign-up code, password reset and staff invite emails
       GOTRUE_SMTP_HOST: ${SMTP_HOST}
       GOTRUE_SMTP_PORT: ${SMTP_PORT}

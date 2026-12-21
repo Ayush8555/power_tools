@@ -16,6 +16,7 @@ import { dateTime } from '@/lib/format';
 import { useShopName, wordmark } from '@/lib/shop';
 import { passwordOk } from '@/lib/password';
 import { safeNext } from '@/lib/safe-next';
+import { useThrottled } from '@/lib/use-data';
 
 type Counts = { requests: number; orders: number };
 
@@ -60,6 +61,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
     setCounts({ requests: (a.count ?? 0) + (b.count ?? 0) + (c.count ?? 0), orders: d.count ?? 0 });
   }, []);
   useEffect(() => { loadCounts(); }, [loadCounts, path]);
+  const countsSoon = useThrottled(loadCounts);
   // Scrolling the page over a number box must not change its value (1000 → 868 by accident).
   useEffect(() => {
     const stop = (e: WheelEvent) => { const a = document.activeElement; if (a instanceof HTMLInputElement && a.type === 'number' && a === e.target) a.blur(); };
@@ -74,7 +76,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'admin_alerts' }, (p) => {
         const a = p.new as { kind: string; title: string; link: string | null };
         setBellTick((x) => x + 1);
-        loadCounts();
+        countsSoon();
         if (a.kind === 'new_booking') { ding(); toast.info(a.title, a.link ? { label: t('open'), href: a.link } : undefined); }
         else if (a.kind === 'new_request') toast.info(a.title, a.link ? { label: t('open'), href: a.link } : undefined);
       })

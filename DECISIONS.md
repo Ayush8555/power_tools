@@ -50,7 +50,7 @@ These are the choices made where the PRD left room, or where the obvious way had
   What is already on a challan is counted per product code, whatever rate it was printed at, and the rest is shared over the booking's lines
   (highest rate first), so changing the rate on a challan line does not free the same goods again (0022, D3).
 - **Limits that need the hosting side** (0020, B10). Per-IP limits, a CAPTCHA on sign-up / password reset / `/delete-account`, and GoTrue's
-  `email_sent` limit (30 an hour for the whole project) are set on the login service (`deploy/vps/docker-compose.yml`), not in SQL. Before launch: turn on Supabase Auth CAPTCHA (hCaptcha or Turnstile,
+  `email_sent` limit (120 an hour for the whole server; 30 blocked sign-ups in the load test) are set on the login service (`deploy/vps/docker-compose.yml`), not in SQL. Before launch: turn on Supabase Auth CAPTCHA (hCaptcha or Turnstile,
   see `supabase/config.toml`) and the custom SMTP (Brevo) so the shared email limit is not the bottleneck.
 
 ## Admin users
@@ -211,8 +211,18 @@ These are the choices made where the PRD left room, or where the obvious way had
   server code needs it to add admin logins and remove deleted customers.
 - Daily backup at 2:30 AM (database dump + uploaded files, 14 days on the server). Copies off the server are the owner's job
   (guide, step 13); a server that dies takes its own backups with it.
-- Login rate limits that Supabase sets in its dashboard (`email_sent` 30/hour, sign-in and code checks 30 per 5 minutes per IP)
+- Login rate limits that Supabase sets in its dashboard (`email_sent` 120/hour, sign-in and code checks 30 per 5 minutes per IP)
   are set in `deploy/vps/docker-compose.yml`.
+  The per-IP ones only work because Caddy hands the caller's address to the login service in `X-Real-IP` (overwriting
+  anything the client sent) and `GOTRUE_RATE_LIMIT_HEADER` names it; without that pair GoTrue silently skips them (found in
+  the load test: 40 wrong passwords in a row were all answered).
+- The panel's live updates reload at most once every 2 seconds (`useThrottled`). Reloading on every booking change, in
+  every open tab, was about a third of the database's work in the load test once orders came in fast.
+- "Best sellers" on Home comes from an hourly cache (0027), like "Trending". Adding up 90 days of booking lines on every
+  Home open grew with the shop's orders; a list that is up to an hour old is fine for this row.
+- Security rules call the "who is this" helpers as `(select public.is_admin())`, so Postgres works the answer out once per
+  query instead of once per row (0028 rewrote all of them). Counting 3 600 bookings for the panel went from 16.9 ms to
+  0.7 ms, and the gap grows with the shop. Write new rules the same way.
 
 ## Known dependency warnings (`npm audit`)
 
