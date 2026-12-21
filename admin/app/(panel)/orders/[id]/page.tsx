@@ -20,6 +20,9 @@ type Booking = { id: string; booking_no: number; status: string; cart_note: stri
   booking_items: Item[]; booking_status_log: { id: string; status: string; at: string; remark: string | null; admins: { name: string } | null }[];
   dispatch_details: { transport: string | null; vehicle_no: string | null; lr_no: string | null; sales_person: string | null; remarks: string | null; document_url: string | null; dispatched_at: string } | null };
 
+type Challan = { id: string; challan_no: string; is_cancelled: boolean; booking_ids: string[]; items: { code: string; qty: number }[] | null;
+  transport: string | null; vehicle_no: string | null; lr_no: string | null };
+
 export default function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations('orders');
@@ -30,15 +33,26 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
   const isMgr = can(me.role, 'manager');
   const { data: b, error, reload } = useData(() => must<Booking>(sb().from('bookings').select(`*, customers(id, customer_code, firm_name, owner_name, phone, city, address, type, price_categories(name)),
     customer_users(name), booking_items(*, products(stock_qty, product_images(thumb_url, sort))), booking_status_log(id, status, at, remark, admins(name)), dispatch_details(*)`).eq('id', id).single()), [id]);
-  const challans = useData(() => must<{ id: string; challan_no: string; is_cancelled: boolean }[]>(sb().from('challans').select('id, challan_no, is_cancelled').contains('booking_ids', [id]).order('created_at')), [id]);
+  const challans = useData(() => must<Challan[]>(sb().from('challans').select('id, challan_no, is_cancelled, booking_ids, items, transport, vehicle_no, lr_no')
+    .contains('booking_ids', [id]).order('created_at')), [id]);
   const [qty, setQty] = useState<Record<string, string>>({});
   const [dlg, setDlg] = useState<'dispatch' | 'discount' | 'item' | null>(null);
   const [editItem, setEditItem] = useState<Item | null>(null);
   const [busy, setBusy] = useState(false);
+  // challans already made for this booking alone say what is going: dispatch those quantities (summed by product code)
+  const made = (challans.data ?? []).filter((ch) => !ch.is_cancelled);
+  const ownChallans = made.filter((ch) => ch.booking_ids.length === 1);
   useEffect(() => {
     if (!b) return;
-    setQty(Object.fromEntries(b.booking_items.map((i) => [i.id, String(i.qty_dispatched || Math.min(i.qty_ordered, i.products.stock_qty))])));
-  }, [b]);
+    const fromChallan = new Map<string, number>();
+    for (const ch of ownChallans) for (const l of ch.items ?? []) fromChallan.set(l.code, (fromChallan.get(l.code) ?? 0) + Number(l.qty || 0));
+    setQty(Object.fromEntries(b.booking_items.map((i) => {
+      const max = Math.min(i.qty_ordered, i.products.stock_qty);
+      const q = i.qty_dispatched || (ownChallans.length ? Math.min(fromChallan.get(i.code) ?? 0, max) : max);
+      return [i.id, String(q)];
+    })));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [b, challans.data]);
   if (error) return <ErrorBox error={error} retry={reload} />;
   if (!b) return <Loading />;
   const c = b.customers;
@@ -82,7 +96,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
         <div className="flex flex-wrap gap-2 no-print">
           <Button variant="outline" icon={<Printer size={18} />} onClick={() => window.print()}>{t('printOrder')}</Button>
           {b.status !== 'cancelled' && <Link href={`/challans/new?booking=${id}`}><Button variant="outline" icon={<FileText size={18} />}>{t('generateChallan')}</Button></Link>}
-          {['pending', 'confirmed', 'packed'].includes(b.status) && <Button variant="ghost" className="text-danger" icon={<X size={18} />} onClick={cancel}>{t('cancelOrder')}</Button>}
+          {['pending', 'confirmed', 'packed'].includes(b.status) && isMgr && <Button variant="ghost" className="text-danger" icon={<X size={18} />} onClick={cancel}>{t('cancelOrder')}</Button>}
           {next && (
             <Button size="md" className="h-12 px-6 text-[16px]" busy={busy} icon={next.icon}
               onClick={() => (next.to === 'dispatch' ? setDlg('dispatch') : step(next.to))}>{t(`next.${b.status}`)}</Button>
@@ -182,7 +196,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
         </div>
       </div>
 
-      {dlg === 'dispatch' && <DispatchDialog b={b} qty={qty} onClose={() => setDlg(null)} onDone={reload} />}
+      {dlg === 'dispatch' && <DispatchDialog b={b} qty={qty} challan={made[made.length - 1] ?? null} qtyFromChallan={ownChallans.length > 0} onClose={() => setDlg(null)} onDone={reload} />}
       {dlg === 'discount' && <OneTimeDiscount b={b} onClose={() => setDlg(null)} onDone={reload} />}
       {dlg === 'item' && editItem && <ItemQty item={editItem} onClose={() => { setDlg(null); setEditItem(null); }} onDone={reload} />}
     </div>
@@ -193,10 +207,11 @@ function Row({ k, v, muted, green }: { k: string; v: string; muted?: boolean; gr
   return <div className={cx('flex justify-between gap-3', muted && 'text-muted text-[14px]', green && 'text-success')}><dt>{k}</dt><dd>{v}</dd></div>;
 }
 
-function DispatchDialog({ b, qty, onClose, onDone }: { b: Booking; qty: Record<string, string>; onClose: () => void; onDone: () => void }) {
+function DispatchDialog({ b, qty, challan, qtyFromChallan, onClose, onDone }: { b: Booking; qty: Record<string, string>; challan: Challan | null; qtyFromChallan: boolean; onClose: () => void; onDone: () => void }) {
   const t = useTranslations('orders');
   const toast = useToast();
-  const [f, setF] = useState({ transport: '', vehicle: '', lr: '', sales: '', remarks: '' });
+  // the latest challan for this booking already has the transport details: start from them
+  const [f, setF] = useState({ transport: challan?.transport ?? '', vehicle: challan?.vehicle_no ?? '', lr: challan?.lr_no ?? '', sales: '', remarks: '' });
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const bad = b.booking_items.find((i) => { const q = Number(qty[i.id] || 0); return q < 0 || q > Math.min(i.qty_ordered, i.products.stock_qty); });
@@ -220,6 +235,7 @@ function DispatchDialog({ b, qty, onClose, onDone }: { b: Booking; qty: Record<s
     <Dialog open onClose={onClose} title={t('dispatchTitle', { no: b.booking_no })} wide
       footer={<><Button variant="outline" onClick={onClose}>{t('cancel')}</Button><Button busy={busy} disabled={!!bad || !f.transport.trim()} icon={<Truck size={18} />} onClick={go}>{t('next.packed')}</Button></>}>
       {bad && <p className="text-danger font-medium mb-3">{t('qtyTooHigh', { code: bad.code })}</p>}
+      {challan && <p className="rounded-card border border-info bg-surface p-3 mb-3">{t(qtyFromChallan ? 'fromChallan' : 'fromChallanDetails', { no: challan.challan_no })}</p>}
       {short.length > 0 && !bad && <p className="rounded-card bg-surface2 p-3 mb-3">{t('pendingWarn', { n: short.length })}</p>}
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label={t('d.transport')} required><Input autoFocus value={f.transport} onChange={(e) => setF({ ...f, transport: e.target.value })} /></Field>

@@ -38,9 +38,10 @@ Har order in steps se guzarta hai:
 3. **Pack:** maal pack hone ke baad **Mark Packed**.
 4. **Dispatch:** **Dispatch** dabayein → transport ka naam, LR/bilty number, gaadi number, kitne carton bhare → zaroorat ho to bilty ki photo/PDF upload karein → **Dispatch**.
    - Jitna maal gaya utna hi **dispatched qty** mein daalein. Jo kam pada, woh apne aap **Pending Items** mein chala jaata hai (section 5).
+   - Agar is order ka challan pehle bana diya hai, to Dispatch form mein transport, gaadi number, LR aur quantity challan se apne aap bhar jaate hain. Bas ek baar check karke **Dispatch** dabayein.
 5. **Challan:** dispatch ke baad **Generate Challan** → challan number apne aap banta hai (CH-2026-0001…). **Print** se print karein ya PDF share karein. Customer app mein bhi challan dekh sakta hai.
 6. **Complete:** maal pahunch jaaye to **Mark Completed**.
-7. **Cancel:** order cancel karna ho to **Cancel** → reason likhein. Dispatch hone ke baad cancel nahi hota.
+7. **Cancel:** order cancel karna ho to **Cancel** → reason likhein. Dispatch hone ke baad cancel nahi hota. *Cancel sirf Owner aur Manager kar sakte hain, Dispatch staff nahi.*
 
 **Tip:** upar search box mein booking number (jaise 5008), customer ka phone ya naam daal kar seedha order kholein.
 
@@ -116,7 +117,7 @@ Har order in steps se guzarta hai:
 
 - **Admin Users:** naya staff jodein → naam, email, role (**Manager** ya **Dispatch**) → temporary password ek baar dikhega, staff ko de dein. Staff chhod de to **Switch off** karein.
   - *Manager:* sab kuch, sirf Admin Users aur Settings nahi.
-  - *Dispatch:* sirf Orders, Stock (rate nahi), Challans, Pending Items aur Help.
+  - *Dispatch:* sirf Orders (cancel nahi), Stock (rate nahi), Challans, Pending Items aur Help.
 - **Settings:** shop ka naam, address, GSTIN, support phone/WhatsApp, logo, minimum order, low stock limit, **Policy pages** (Privacy, Terms, About — 4 language mein), app maintenance message, minimum app version.
 - **Account Deletion:** customer account delete maange (app ya website se) to request yahan aati hai → **Complete deletion**.
   - **Not verified** likha ho (website se bina code ke aayi request) to pehle customer ko uske registered number par call karke poochein; haan kahe to **Mark as verified**, phir **Complete deletion**. Isse koi doosra kisi aur ka account delete nahi karwa sakta.

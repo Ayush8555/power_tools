@@ -646,6 +646,8 @@
   "placed": "Booking ki gayi",
   "challans": "Challans",
   "dispatchTitle": "Booking #{no} dispatch karein",
+  "fromChallan": "Challan {no} se bhara gaya: transport details aur quantity. Ek baar check karein, phir dispatch karein.",
+  "fromChallanDetails": "Transport details challan {no} se bhari gayi. Ek baar check karein, phir dispatch karein.",
   "qtyTooHigh": "#{code} ki dispatch qty order ya stock se zyada hai.",
   "pendingWarn": "{n} items kam ja rahe hain. Baaki pending items mein jayega aur customer ko bataya jayega.",
   "dispatched": "Dispatch ho gaya. Customer ko bata diya.",

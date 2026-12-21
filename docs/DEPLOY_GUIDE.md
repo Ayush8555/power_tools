@@ -170,7 +170,7 @@ base64 -i madina-upload.jks | pbcopy
 2. Left mein **Supabase deploy** → **Run workflow** → branch `main` → **Run workflow**.
 3. 3–5 minute. Hara ✅ aana chahiye. Ye kaam karta hai:
    - pg_cron + pg_net (scheduled jobs) on,
-   - saari database migrations (0001 se 0023: tables, security rules, **486 products ka catalogue**, policy pages),
+   - saari database migrations (0001 se 0024: tables, security rules, **486 products ka catalogue**, policy pages),
    - 5 server functions deploy,
    - function secrets set, aur database ko functions ka address dena.
 4. Last step "Summary" mein `products: 486` dikhna chahiye.

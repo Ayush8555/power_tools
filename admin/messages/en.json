@@ -646,6 +646,8 @@
   "placed": "Booking placed",
   "challans": "Challans",
   "dispatchTitle": "Dispatch booking #{no}",
+  "fromChallan": "Filled from challan {no}: transport details and quantities. Check them, then dispatch.",
+  "fromChallanDetails": "Transport details filled from challan {no}. Check them, then dispatch.",
   "qtyTooHigh": "Dispatch qty of #{code} is more than ordered or in stock.",
   "pendingWarn": "{n} items go out short. The rest becomes pending items and the customer is told.",
   "dispatched": "Dispatched. The customer has been told.",
