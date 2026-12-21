@@ -1,6 +1,7 @@
-# Builds the Play Store file (app-release.aab), signed with the shop's upload key.
-# Run it from GitHub: Actions → "Android release (AAB)" → Run workflow. Needs the secrets listed in docs/DEPLOY_GUIDE.md.
-name: Android release (AAB)
+# Builds the Play Store file (app-release.aab) and an APK to install directly on phones (madina-power-tools.apk),
+# both signed with the shop's upload key.
+# Run it from GitHub: Actions → "Android release (AAB + APK)" → Run workflow. Needs the secrets listed in docs/DEPLOY_GUIDE.md.
+name: Android release (AAB + APK)
 
 on:
   workflow_dispatch:
@@ -108,8 +109,17 @@ jobs:
         working-directory: app
         run: flutter build appbundle --release --build-name="$VERSION" --build-number="$BUILD_NUMBER" --dart-define-from-file=env.json
 
+      - name: Build the APK (to install directly, before or besides the Play Store)
+        working-directory: app
+        run: |
+          flutter build apk --release --build-name="$VERSION" --build-number="$BUILD_NUMBER" --dart-define-from-file=env.json
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/madina-power-tools.apk
+
       - name: Check the signature
         run: |
+          apk=app/build/app/outputs/flutter-apk/madina-power-tools.apk
+          jarsigner -verify "$apk" > /dev/null || { echo "::error::The APK is not signed"; exit 1; }
+          ls -lh "$apk"
           aab=app/build/app/outputs/bundle/release/app-release.aab
           jarsigner -verify "$aab" > /dev/null || { echo "::error::The AAB is not signed"; exit 1; }
           keytool -printcert -jarfile "$aab" | grep -E "Owner|SHA256:" | head -2
@@ -122,6 +132,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: madina-power-tools-${{ inputs.version }}-${{ inputs.build_number }}
-          path: app/build/app/outputs/bundle/release/app-release.aab
+          path: |
+            app/build/app/outputs/bundle/release/app-release.aab
+            app/build/app/outputs/flutter-apk/madina-power-tools.apk
           retention-days: 7
           if-no-files-found: error

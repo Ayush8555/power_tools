@@ -20,7 +20,7 @@ Kuch bhi install nahi karna padega: app ka build aur database ka setup GitHub kh
 | Email (code, alerts) | **Brevo** (brevo.com) | Signup code, password reset, owner alerts |
 | Push notifications | **Firebase** (Google) | Phone par notification |
 | App | **Google Play Store** | Customers download karenge |
-| Build + deploy | **GitHub Actions** | AAB banana, database update karna (button dabao, ho jayega) |
+| Build + deploy | **GitHub Actions** | AAB + APK banana, database update karna (button dabao, ho jayega) |
 
 ### Kharcha
 
@@ -237,19 +237,30 @@ Aage jab bhi code `main` par update hoga, Vercel panel khud dobara deploy kar de
 
 ---
 
-## 9. App banao (AAB) ☐
+## 9. App banao (AAB + APK) ☐
 
-1. GitHub → **Actions** → **Android release (AAB)** → **Run workflow**:
+1. GitHub → **Actions** → **Android release (AAB + APK)** → **Run workflow**:
    - Version: `1.0.0`
    - Build number: `1` (har naye upload par 1 badhao: 2, 3, 4…)
-2. 10–15 minute. Ye pehle app ke tests chalata hai, phir AAB banata hai aur check karta hai ki tumhari upload key se signed hai.
-3. Hara ✅ hone par run kholo → neeche **Artifacts** → `madina-power-tools-1.0.0-1` download → zip kholo → **`app-release.aab`**.
+2. 15–20 minute. Ye pehle app ke tests chalata hai, phir AAB aur APK banata hai aur check karta hai ki dono tumhari upload key se signed hain.
+3. Hara ✅ hone par run kholo → neeche **Artifacts** → `madina-power-tools-1.0.0-1` download → zip kholo. Isme 2 file hain:
+   - **`app-release.aab`**: Play Store par upload karne ke liye.
+   - **`madina-power-tools.apk`**: Play Store se pehle **seedha phone par install** karne ke liye.
+
+### APK seedha phone par (Play Store launch se pehle)
+
+1. `madina-power-tools.apk` phone par bhejo (WhatsApp "Document" se, Google Drive, ya USB cable).
+2. Phone par file kholo → "Install unknown apps" ki permission maange to us app (File Manager/WhatsApp/Drive) ko **Allow** karo → **Install**.
+3. Play Protect warning aaye ("unknown developer") to **More details → Install anyway**. Ye normal hai, kyunki app abhi Play Store par nahi hai.
+4. Staff ya customers ko bhi yahi file de sakte ho.
+
+> ⚠️ Jab app Play Store par aa jaaye: Google Play apni key se app sign karta hai, isliye APK wala app aur Play Store wala app alag maane jaate hain. Play Store se install karne se pehle **APK wala app uninstall** karo. Data server par hai, kuch nahi jayega, bas dobara login karna hoga.
 
 ---
 
 ## 10. Live system ka test (Play Store se pehle) ☐
 
-Ek Android phone par AAB seedha install nahi hota. Isliye pehle Step 11.3 (Internal testing) se apne phone par app lo, phir ye sab check karo:
+AAB phone par seedha install nahi hota, par APK hota hai (Step 9). APK se ya Step 11.3 (Internal testing) se apne phone par app lo, phir ye sab check karo:
 
 - ☐ Naya retail signup → **email par 6-digit code aaya** → login hua
 - ☐ Product search, price dikha, booking ki
@@ -310,7 +321,7 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-p
 |---|---|
 | Panel ka code | Kuch nahi: `main` par push hote hi Vercel khud deploy karega |
 | Database (nayi migration) | Actions → **Supabase deploy** → Run |
-| App | Actions → **Android release (AAB)** → naya Version (jaise `1.0.1`) aur **build number 1 badha ke** → AAB Play Console mein naye release mein upload |
+| App | Actions → **Android release (AAB + APK)** → naya Version (jaise `1.0.1`) aur **build number 1 badha ke** → AAB Play Console mein naye release mein upload |
 | Purani app band karni ho | Panel → Settings → App → **Minimum app version** |
 | Dukaan band / maintenance | Panel → Settings → App → **Maintenance message** |
 
