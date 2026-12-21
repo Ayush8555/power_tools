@@ -9,7 +9,7 @@ Languages: English, हिंदी, తెలుగు, Hinglish. Android 6.0+ 
 cp env.example.json env.json
 ```
 
-Fill in `SUPABASE_URL` and `SUPABASE_ANON_KEY` (Supabase → Project settings → API). `SENTRY_DSN` is optional.
+Fill in `SUPABASE_URL` and `SUPABASE_ANON_KEY` (on the server: `sudo cat /opt/madina-data/GITHUB_SECRETS.txt`, see `deploy/vps/`). `SENTRY_DSN` is optional.
 `env.json` is git-ignored. Never put the service role key here: the app has only the anon key, and Row Level Security decides what it may read.
 
 ```bash

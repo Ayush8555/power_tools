@@ -3,10 +3,13 @@
 Is guide mein shuru se lekar Play Store tak har step hai. Isi order mein chalo.
 Har step ke aage ☐ hai: kaam hone par tick lagate jao.
 
-**Kya chahiye:** ek laptop/computer (Windows ya Mac), Chrome, tumhara GitHub account (Ayush8555), aur ek Gmail.
-Kuch bhi install nahi karna padega: app ka build aur database ka setup GitHub khud karega (GitHub Actions se).
+**Sab kuch tumhare apne server (VPS) par chalega.** Supabase.com ya Vercel ka koi account **nahi** chahiye:
+database, login, photos, server functions aur admin panel, sab ek hi server par open-source software se chalte hain.
 
-**Kitna time:** accounts banane aur settings bharne mein 3–4 ghante. Play Store review mein 2–7 din.
+**Kya chahiye:** ek laptop/computer (Windows ya Mac), Chrome, tumhara GitHub account (Ayush8555), ek Gmail, ek VPS aur ek domain.
+Server par sirf **2 command** chalani hain; baaki setup script khud karegi. App ka build GitHub khud karega (GitHub Actions se).
+
+**Kitna time:** accounts + server setup mein 3–4 ghante. Play Store review mein 2–7 din.
 
 ---
 
@@ -14,24 +17,25 @@ Kuch bhi install nahi karna padega: app ka build aur database ka setup GitHub kh
 
 | Hissa | Kahan chalega | Kaam |
 |---|---|---|
-| Database, login, photos | **Supabase** (supabase.com) | Saara data, customer login, email code |
-| Server functions | **Supabase** | Notification bhejna, staff invite, owner ko email |
-| Admin panel (website) | **Vercel** (vercel.com) | Dukaan ka panel + Privacy / Terms / Delete-account pages |
+| Database, login, photos | **Tumhara VPS** | Saara data, customer login, email code |
+| Server functions | **Tumhara VPS** | Notification bhejna, staff invite, owner ko email |
+| Admin panel (website) | **Tumhara VPS** | Dukaan ka panel + Privacy / Terms / Delete-account pages |
+| HTTPS (🔒 lock) | **Tumhara VPS** (Let's Encrypt, free) | Certificate khud banta aur renew hota hai |
+| Backup | **Tumhara VPS** | Roz raat 2:30 baje database + photos ka backup |
 | Email (code, alerts) | **Brevo** (brevo.com) | Signup code, password reset, owner alerts |
 | Push notifications | **Firebase** (Google) | Phone par notification |
 | App | **Google Play Store** | Customers download karenge |
-| Build + deploy | **GitHub Actions** | AAB + APK banana, database update karna (button dabao, ho jayega) |
+| Build + update | **GitHub Actions** | AAB + APK banana, server update karna (button dabao, ho jayega) |
 
 ### Kharcha
 
 | Cheez | Kharcha | Note |
 |---|---|---|
+| VPS (4 GB RAM, 2 CPU, 50 GB) | ≈ ₹500–1,500/mahina | Hostinger KVM 2, DigitalOcean, Hetzner, AWS Lightsail jaise. **India (Mumbai) region** lo to app tez chalega |
+| Domain (jaise `madinapowertools.in`) | ≈ ₹800/saal | **Zaroori**: HTTPS aur app ke liye server ka naam chahiye |
 | Google Play Console | $25 (≈ ₹2,100) ek baar | Zaroori |
-| Supabase | Free, ya Pro $25/mahina | **Asli business ke liye Pro lo**: free plan mein daily backup nahi hota, aur 7 din koi use na kare to project ruk jata hai |
-| Vercel | Free (Hobby), ya Pro $20/mahina | Hobby plan ki shart hai "non-commercial use". Dukaan ke liye sahi tareeka Pro hai; shuru mein testing Hobby par kar sakte ho |
 | Brevo | Free (300 email/din) | Shuru ke liye kaafi |
 | Firebase | Free | Push notifications free hain |
-| Domain (jaise `madinapowertools.in`) | ≈ ₹800/saal | Optional, par email spam mein na jaye isliye **recommended** |
 
 ---
 
@@ -39,73 +43,63 @@ Kuch bhi install nahi karna padega: app ka build aur database ka setup GitHub kh
 
 Har jagah **dukaan ki ek hi Gmail** use karo (jaise `madinapowertools@gmail.com`), taaki sab ek jagah rahe. Password ek notebook/password manager mein likh lo.
 
-1. ☐ **Supabase:** supabase.com → Start your project → GitHub se sign in.
-2. ☐ **Vercel:** vercel.com → Sign up → Continue with GitHub.
+1. ☐ **VPS:** kisi bhi company se (Step 2.1 dekho).
+2. ☐ **Domain:** GoDaddy / Hostinger / Namecheap se `madinapowertools.in` jaisa domain.
 3. ☐ **Brevo:** brevo.com → Sign up free.
 4. ☐ **Firebase:** console.firebase.google.com (Gmail se login).
 5. ☐ **Google Play Console:** play.google.com/console → Developer account banao. Pehle Step 11.1 padho (Personal ya Organization).
-6. ☐ (Optional) **Domain:** GoDaddy / Hostinger / Namecheap se `madinapowertools.in` jaisa domain.
 
 ---
 
-## 2. Supabase project ☐
+## 2. Server (VPS) aur domain ☐
 
-### 2.1 Project banao
-1. supabase.com → **New project**.
-2. Name: `madina-power-tools`. Region: **South Asia (Mumbai)**.
-3. **Database password**: "Generate a password" dabao, aur ise **copy karke safe jagah rakho**. Ye baad mein GitHub secret `SUPABASE_DB_PASSWORD` banega.
-4. Plan: Pro (recommended) ya Free. **Create**. 2 minute rukna.
+### 2.1 VPS lo
+1. ☐ VPS company ki website par **Ubuntu 24.04** (ya 22.04) wala server lo:
+   - RAM **4 GB** ya zyada, CPU **2**, Disk **50 GB** ya zyada.
+   - Region: **India / Mumbai** (agar ho).
+2. ☐ Server banne ke baad 2 cheezein notepad mein likh lo:
+   - Server ka **IP address** (jaise `203.0.113.25`)
+   - **root password** (ya jo SSH key unhone di)
 
-### 2.2 Ye 5 cheezein copy karke ek notepad mein rakho
+### 2.2 Domain ko server se jodo (DNS)
+Domain company (GoDaddy / Hostinger / Namecheap) → apna domain → **DNS / Manage DNS** → **Add record**. Ye **2 record** banao:
 
-| Naam | Kahan milega |
-|---|---|
-| **Project ref** | Project Settings → General → **Project ID** (20 letters, jaise `abcdefghijklmnopqrst`) |
-| **Project URL** | Project Settings → API (Data API) → `https://<project-ref>.supabase.co` |
-| **anon key** | Project Settings → API Keys → **Legacy API keys** tab → `anon` `public` |
-| **service_role key** | Same jagah → `service_role` `secret` → Reveal. ⚠️ **Ye kisi ko mat dena, app mein kabhi mat daalna.** Sirf Vercel mein jayega |
-| **Access token** | Upar right mein apna photo → Account → **Access Tokens** → Generate new token (naam: `github-deploy`) |
+| Type | Name / Host | Value / Points to | TTL |
+|---|---|---|---|
+| `A` | `api` | Server ka IP | Default |
+| `A` | `admin` | Server ka IP | Default |
 
-### 2.3 Login (Auth) settings
-Supabase left menu → **Authentication**:
+Isse 2 address ban jayenge:
 
-1. ☐ **Sign In / Providers → Email**:
-   - Enable Email provider: **ON**
-   - Confirm email: **ON**
-   - Secure email change: **ON**
-   - Email OTP length: **6**
-   - Email OTP expiration: **600** seconds
-2. ☐ **Passwords** (Policies / Password security):
-   - Minimum length: **8**
-   - Password requirements: **Letters and digits**
-3. ☐ **Rate limits**: token verifications **30**, sign-ups/sign-ins **30**. (Email ka rate limit custom SMTP lagne ke baad badhta hai, use **30/hour** rakho.)
-4. ☐ **Emails → Templates**: GitHub par repo mein `supabase/templates/` folder kholo, har file ka poora text copy karke yahan paste karo:
+- `api.madinapowertools.in`: app aur panel isi se baat karte hain
+- `admin.madinapowertools.in`: admin panel
 
-   | Template | File | Subject |
-   |---|---|---|
-   | Confirm signup | `confirm_signup.html` | `Your code / आपका कोड / మీ కోడ్` |
-   | Reset password | `recovery.html` | `Reset password / पासवर्ड बदलें / పాస్‌వర్డ్ మార్చండి` |
-   | Invite user | `invite.html` | `You are invited / आपको जोड़ा गया है` |
+DNS lagne mein 5 minute se 1 ghanta lagta hai. Check karne ke liye computer par Command Prompt / Terminal mein `ping api.madinapowertools.in` chalao: server ka IP dikhna chahiye.
 
-5. ☐ **Emails → SMTP Settings**: ye Step 3 (Brevo) ke baad bharna.
-6. ☐ **URL Configuration**: ye Step 5 (Vercel) ke baad bharna.
-7. **CAPTCHA ko abhi OFF hi rakho.** App mein abhi CAPTCHA nahi bana hai; ON karoge to signup band ho jayega.
+### 2.3 Server par login karo
+- **Windows:** Start → "PowerShell" kholo. **Mac:** Terminal kholo.
+- Ye likho (IP apna) aur Enter:
+
+```bash
+ssh root@203.0.113.25
+```
+
+- Pehli baar "Are you sure you want to continue connecting" pooche to `yes` likho. Phir root password daalo (type karte waqt dikhega nahi, normal hai).
+- `root@...:~#` jaisa dikhe to tum server ke andar ho.
+
+> Server company ne `root` ki jagah `ubuntu` jaisa user diya ho to `ssh ubuntu@IP` se login karo, aur aage ki har command se pehle `sudo` lagana.
 
 ---
 
 ## 3. Brevo (email) ☐
 
 1. ☐ **Sender / domain verify karo** (Brevo → Senders, Domains & Dedicated IPs):
-   - **Domain hai to (best):** Domains → Add domain → jo DNS records (SPF, DKIM, DMARC) Brevo bataye, wo apne domain ke DNS mein daal do → Verify. Sender banao: `orders@madinapowertools.in`.
-   - **Domain nahi hai to:** Senders → Add sender → apni Gmail. ⚠️ Gmail sender se email kabhi-kabhi spam mein jati hai.
+   - Domains → Add domain → jo DNS records (SPF, DKIM, DMARC) Brevo bataye, wo apne domain ke DNS mein daal do (Step 2.2 wali jagah) → Verify.
+   - Sender banao: `orders@madinapowertools.in`.
 2. ☐ **SMTP key**: SMTP & API → **SMTP** tab → Generate a new SMTP key. Wahan **Login** (jaise `xxxx@smtp-brevo.com`) aur key dono copy karo.
-3. ☐ **API key**: SMTP & API → **API Keys** → Generate (naam `supabase`). `xkeysib-...` jaisa hoga. Ye GitHub secret `BREVO_API_KEY` banega.
-4. ☐ Ab Supabase → Authentication → Emails → **SMTP Settings** → Enable custom SMTP:
-   - Sender email: `orders@madinapowertools.in` (jo verify kiya)
-   - Sender name: `Madina Power Tools`
-   - Host: `smtp-relay.brevo.com`, Port: `587`
-   - Username: Brevo ka SMTP **Login**, Password: **SMTP key**
-   - Save.
+3. ☐ **API key**: SMTP & API → **API Keys** → Generate (naam `madina-server`). `xkeysib-...` jaisa hoga.
+
+Ye 4 cheezein (SMTP login, SMTP key, sender email, API key) Step 5 mein server setup poochega.
 
 ---
 
@@ -113,38 +107,95 @@ Supabase left menu → **Authentication**:
 
 1. ☐ console.firebase.google.com → **Create a project** → naam `Madina Power Tools` → Google Analytics: off kar sakte ho → Create.
 2. ☐ Project ke home par **Android** icon → Android package name: **`in.madinapowertools.app`** (bilkul yahi) → App nickname: Madina → **Register app**.
-3. ☐ **Download google-services.json** → save karo. Baaki steps (SDK add) **skip** karo: wo code mein pehle se hai.
-4. ☐ ⚙️ Project settings → **Service accounts** → **Generate new private key** → ek `.json` file download hogi. Ye GitHub secret `FIREBASE_SERVICE_ACCOUNT` banegi. ⚠️ Ye bhi secret hai, kisi ko mat dena.
+3. ☐ **Download google-services.json** → save karo. Baaki steps (SDK add) **skip** karo: wo code mein pehle se hai. Ye GitHub secret `GOOGLE_SERVICES_JSON` banegi (Step 6).
+4. ☐ ⚙️ Project settings → **Service accounts** → **Generate new private key** → ek `.json` file download hogi. Ise server setup (Step 5) mein paste karna hai. ⚠️ Ye secret hai, kisi ko mat dena.
 5. ☐ Project settings → **Cloud Messaging**: "Firebase Cloud Messaging API (V1)" **Enabled** hona chahiye (naye project mein hota hai).
 
 ---
 
-## 5. GitHub secrets daalo ☐
+## 5. Server setup (ek baar) ☐
+
+Step 2.3 ki tarah server par login karo, phir ye **2 command** ek-ek karke chalao:
+
+```bash
+git clone https://github.com/Ayush8555/power_tools.git /opt/madina
+```
+
+```bash
+sudo bash /opt/madina/deploy/vps/setup.sh
+```
+
+Script kuch sawal poochegi. Jawab type karo aur Enter:
+
+| Sawal | Kya daalna hai |
+|---|---|
+| API address | `api.madinapowertools.in` |
+| Admin panel address | `admin.madinapowertools.in` |
+| Your email | Apni Gmail (HTTPS certificate ke notice ke liye) |
+| Brevo SMTP login | Step 3.2 ka Login (`xxxx@smtp-brevo.com`) |
+| Brevo SMTP key | Step 3.2 ki key |
+| Sender email | Step 3.1 ka verified sender (`orders@madinapowertools.in`) |
+| Brevo API key | Step 3.3 (`xkeysib-...`) |
+| Firebase service account | Step 4.4 ki `.json` file Notepad mein kholo → **Ctrl+A, Ctrl+C** → terminal mein **right-click** (paste) → Enter |
+| Owner's name / email / password | **Admin panel ka pehla owner login**. Password 8+ characters, letter + number |
+
+Phir 10–15 minute rukna. Script khud ye sab karegi:
+
+- Docker, firewall (sirf 22, 80, 443 khule) aur 2 GB swap,
+- saare password aur keys khud banana (sirf server par: `/opt/madina-data/.env`),
+- database, login, photos, live updates, server functions aur admin panel chalu karna,
+- saari database migrations (0001 se 0026: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
+- HTTPS certificate (Let's Encrypt),
+- roz raat 2:30 baje backup,
+- owner login,
+- GitHub ke liye deploy key.
+
+Aakhir mein **"All set."** dikhna chahiye. ✅
+
+❌ Lal ✗ aaye to: poora message copy karke mujhe bhejo.
+
+**Check karo:** Chrome mein `https://admin.madinapowertools.in` kholo → owner email/password se login → Dashboard dikhna chahiye.
+
+> "does not answer yet" warning aaye to DNS (Step 2.2) abhi nahi laga. 15–30 minute baad `sudo bash /opt/madina/deploy/vps/update.sh` dobara chalao.
+
+### 5.1 GitHub ke liye values nikaalo ☐
+Server par ye chalao:
+
+```bash
+sudo cat /opt/madina-data/GITHUB_SECRETS.txt
+```
+
+Isme 4 cheezein hain: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `VPS_HOST`, `VPS_SSH_KEY`. Inko Step 6 mein GitHub mein daalna hai.
+Terminal mein mouse se select karte hi copy ho jata hai (Windows PowerShell mein select karke **right-click**).
+
+> `VPS_SSH_KEY` sirf server update kar sakti hai, server ka control nahi deti. Phir bhi kisi ko mat dena.
+
+---
+
+## 6. GitHub secrets daalo ☐
 
 GitHub → `Ayush8555/power_tools` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**.
 Har secret ka naam **bilkul same** likhna (capital letters). Repo public hai, par secrets kisi ko nahi dikhte.
 
-### Database deploy ke liye
+### Server update ke liye
 
 | Secret ka naam | Value |
 |---|---|
-| `SUPABASE_PROJECT_REF` | Step 2.2 ka Project ref (20 letters) |
-| `SUPABASE_ACCESS_TOKEN` | Step 2.2 ka Access token |
-| `SUPABASE_DB_PASSWORD` | Step 2.1 ka database password |
-| `BREVO_API_KEY` | Step 3.3 ki API key (`xkeysib-...`) |
-| `MAIL_FROM` | `Madina Power Tools <orders@madinapowertools.in>` (verified sender) |
-| `FIREBASE_SERVICE_ACCOUNT` | Step 4.4 ki `.json` file Notepad mein kholo → **poora text** copy → paste |
+| `VPS_HOST` | `GITHUB_SECRETS.txt` se (server ka IP) |
+| `VPS_SSH_KEY` | `GITHUB_SECRETS.txt` se: `-----BEGIN OPENSSH PRIVATE KEY-----` se `-----END OPENSSH PRIVATE KEY-----` tak **poora**, dono lines samet |
 
-### App (AAB) build ke liye
+### App (AAB + APK) build ke liye
 
 | Secret ka naam | Value |
 |---|---|
-| `SUPABASE_URL` | Step 2.2 ka Project URL (`https://....supabase.co`) |
-| `SUPABASE_ANON_KEY` | Step 2.2 ki **anon** key (service_role **nahi**: galat key daali to build khud ruk jayega) |
+| `SUPABASE_URL` | `GITHUB_SECRETS.txt` se (`https://api.madinapowertools.in`) |
+| `SUPABASE_ANON_KEY` | `GITHUB_SECRETS.txt` se (anon key; ye public key hai, app mein jaati hai) |
 | `GOOGLE_SERVICES_JSON` | Step 4.3 ki `google-services.json` Notepad mein kholo → poora text paste |
 | `ANDROID_KEY_PASSWORD` | Maine jo `key.properties` file bheji thi, usme `storePassword=` ke baad wala text (sirf password) |
 | `UPLOAD_KEYSTORE_BASE64` | `madina-upload.jks` file ka base64 text (neeche dekho kaise) |
 | `SENTRY_DSN` | Optional, khaali chhod sakte ho |
+
+> Naam `SUPABASE_...` isliye hai kyunki server par open-source Supabase hi chal raha hai. Ye supabase.com ka account **nahi** hai.
 
 **`madina-upload.jks` ka base64 kaise banaye:**
 
@@ -162,68 +213,24 @@ base64 -i madina-upload.jks | pbcopy
 
 > `key.properties` mein `storeFile=` ke aage jo path likha hai wo mere computer ka hai, use ignore karo. GitHub ko sirf password chahiye.
 
----
-
-## 6. Database live par daalo (button dabao) ☐
-
+### 6.1 "VPS deploy" button check karo ☐
 1. GitHub → repo → **Actions** tab. Pehli baar ho to "I understand my workflows, go ahead and enable them" dabao.
-2. Left mein **Supabase deploy** → **Run workflow** → branch `main` → **Run workflow**.
-3. 3–5 minute. Hara ✅ aana chahiye. Ye kaam karta hai:
-   - pg_cron + pg_net (scheduled jobs) on,
-   - saari database migrations (0001 se 0026: tables, security rules, **486 products ka catalogue**, policy pages),
-   - 5 server functions deploy,
-   - function secrets set, aur database ko functions ka address dena.
-4. Last step "Summary" mein `products: 486` dikhna chahiye.
-
-❌ Lal aaye to: us step ko kholo, error copy karke mujhe bhejo.
-
-> Demo data (nakli prices, demo logins) live par **kabhi nahi** jata. Ye sirf local testing ke liye hai.
-
-### 6.1 Pehla owner login banao ☐
-1. Supabase → Authentication → **Users** → **Add user** → **Create new user**:
-   - Email: owner ki asli email, Password: strong password, **Auto Confirm User: ✓** → Create.
-2. Supabase → **SQL Editor** → New query → ye paste karo (email aur naam apna daalo) → **Run**:
-
-```sql
-insert into public.admins(auth_user_id, name, email, role)
-select id, 'Owner ka naam', email, 'owner' from auth.users where email = 'owner@email.com';
-```
-
-"Success. 1 row" aana chahiye.
+2. Left mein **VPS deploy** → **Run workflow** → branch `main` → **Run workflow**.
+3. 5–10 minute. Hara ✅ aana chahiye. Log mein "database changes: 0 new, 26 already there" aur "Done" dikhega.
 
 ---
 
-## 7. Admin panel (Vercel) ☐
+## 7. Admin panel settings ☐
 
-1. ☐ vercel.com → **Add New… → Project** → GitHub repo `power_tools` → **Import**.
-2. ☐ **Root Directory**: Edit → `admin` select karo. Framework: Next.js (khud aa jayega).
-3. ☐ **Environment Variables** (3 daalo):
-
-   | Name | Value |
-   |---|---|
-   | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon key |
-   | `SUPABASE_SERVICE_ROLE_KEY` | service_role key (sirf yahan) |
-
-4. ☐ **Deploy**. 2–3 minute. Panel ka address milega, jaise `https://madina-power-tools.vercel.app`.
-5. ☐ (Optional) Apna domain: Vercel → Project → Settings → Domains → `admin.madinapowertools.in` add karo aur jo DNS record bataye wo daalo.
-
-**Ab panel ka address 3 jagah daalo:**
-
-6. ☐ Supabase → Authentication → **URL Configuration**:
-   - Site URL: `https://<panel address>`
-   - Redirect URLs → Add: `https://<panel address>/staff-invite`
-7. ☐ Panel kholo → owner email/password se login → **Settings**:
+1. ☐ `https://admin.madinapowertools.in` kholo → owner email/password se login → **Settings**:
    - **Shop**: Shop name, GSTIN, Address, **Support phone**, **Support WhatsApp**, Logo. (Privacy Policy aur Terms mein yahi contact dikhta hai, isliye sahi bharna.)
-   - **Email alerts**: Owner email, **Admin panel web address** = `https://<panel address>`, Send alert emails ON.
+   - **Email alerts**: Owner email, **Admin panel web address** = `https://admin.madinapowertools.in`, Send alert emails ON.
    - **Orders and prices**: Minimum order value, low-stock level, wagaira apne hisaab se.
    - Save.
-8. ☐ Ye 3 pages browser mein khol ke dekho (Play Store ko yahi chahiye):
-   - `https://<panel address>/privacy`
-   - `https://<panel address>/terms`
-   - `https://<panel address>/delete-account`
-
-Aage jab bhi code `main` par update hoga, Vercel panel khud dobara deploy kar dega.
+2. ☐ Ye 3 pages browser mein khol ke dekho (Play Store ko yahi chahiye):
+   - `https://admin.madinapowertools.in/privacy`
+   - `https://admin.madinapowertools.in/terms`
+   - `https://admin.madinapowertools.in/delete-account`
 
 ---
 
@@ -272,6 +279,7 @@ AAB phone par seedha install nahi hota, par APK hota hai (Step 9). APK se ya Ste
 - ☐ Profile photo upload → app aur panel dono mein dikhi
 - ☐ Profile → Delete my account → panel → Settings → Account deletion mein request aayi
 - ☐ Agle din subah 9 baje owner ko stock summary email aayi
+- ☐ Agle din server par backup bana: `sudo ls -lh /opt/madina-data/backups`
 
 Kuch bhi fail ho to screenshot ke saath mujhe batao.
 
@@ -286,6 +294,7 @@ Kuch bhi fail ho to screenshot ke saath mujhe batao.
 
 ### 11.2 App banao
 Play Console → **Create app**:
+
 - App name: `Madina Power Tools`, Language: English (India), App, **Free** → Create.
 
 Ab left menu ke saare form bharo. **Har jawab repo mein ready hai**, bas copy-paste:
@@ -298,7 +307,7 @@ Ab left menu ke saare form bharo. **Har jawab repo mein ready hai**, bas copy-pa
 | Data safety | `store/play/data-safety.md` |
 | Poori checklist | `store/play/README.md` |
 
-Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-power-tools.vercel.app`).
+Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `admin.madinapowertools.in`).
 
 **Review ke liye login (App access):** live app mein 2 account banao (`store/play/app-content.md`, section 2): ek retail, ek dealer (dealer ko panel se approve karo). Inka email/password Play Console mein daalo.
 
@@ -319,38 +328,79 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-p
 
 | Kya badla | Kya karna hai |
 |---|---|
-| Panel ka code | Kuch nahi: `main` par push hote hi Vercel khud deploy karega |
-| Database (nayi migration) | Actions → **Supabase deploy** → Run |
+| Panel / database / server functions ka code | Actions → **VPS deploy** → Run (5–10 minute) |
 | App | Actions → **Android release (AAB + APK)** → naya Version (jaise `1.0.1`) aur **build number 1 badha ke** → AAB Play Console mein naye release mein upload |
+| Brevo / Firebase key badli | Server par `sudo bash /opt/madina/deploy/vps/scripts/set-key.sh FIREBASE_SERVICE_ACCOUNT` (JSON paste karo, Enter). Brevo ke liye naam `BREVO_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SENDER_EMAIL` ya `MAIL_FROM` |
+| Naya owner login | `sudo bash /opt/madina/deploy/vps/scripts/make-owner.sh` (manager / dispatch staff panel ke **Admin Users** se) |
 | Purani app band karni ho | Panel → Settings → App → **Minimum app version** |
 | Dukaan band / maintenance | Panel → Settings → App → **Maintenance message** |
+| Server ka Ubuntu update (mahine mein ek baar) | `sudo apt update && sudo apt upgrade -y && sudo reboot`. Reboot ke baad sab khud chalu ho jata hai |
+
+**Firebase key setup ke time skip ki thi?** Upar wali `set-key.sh FIREBASE_SERVICE_ACCOUNT` command chalao. `.env` file kabhi delete mat karna: usme database ka password hai.
 
 ---
 
-## 13. Safe rakhne wali cheezein 🔒
+## 13. Safe rakhne wali cheezein aur backup 🔒
 
 | Cheez | Kahan rakho | Kho gayi to |
 |---|---|---|
 | `madina-upload.jks` + password | Google Drive + pendrive (2 jagah) | Play Console support se upload key reset karwani padegi (kuch din lagte hain) |
-| Supabase DB password, service_role key | Password manager | Supabase mein reset ho sakta hai |
-| Firebase service account JSON | Password manager | Naya generate karo, GitHub secret update, Supabase deploy dobara |
+| Server ki `.env` file (`/opt/madina-data/.env`) | Password manager / pendrive | Isme database password aur saari keys hain. Naye server par restore ke liye **zaroori** |
+| Server ka root password | Password manager | VPS company ke panel se reset |
+| Firebase service account JSON | Password manager | Naya generate karo, `.env` mein badlo, `update.sh` |
 
-**Kabhi mat karna:** service_role key / jks / passwords kisi ko WhatsApp par bhejna, GitHub code mein daalna, ya app mein daalna.
+### Backup apne computer par lo (hafte mein ek baar) ☐
+Server roz raat 2:30 baje backup banata hai aur 14 din rakhta hai. Par **server hi kharab ho gaya to backup bhi uske saath jayega**, isliye hafte mein ek baar apne computer par copy lo.
+Apne computer ke PowerShell / Terminal mein (server ke andar **nahi**):
+
+```bash
+scp -r root@203.0.113.25:/opt/madina-data/backups ./madina-backups
+```
+
+```bash
+scp root@203.0.113.25:/opt/madina-data/.env ./madina-backups/server.env
+```
+
+Ye folder Google Drive par bhi daal do.
+
+### Backup se wapas laana (restore)
+Server par (file ka naam `ls /opt/madina-data/backups` se dekho):
+
+```bash
+sudo bash /opt/madina/deploy/vps/scripts/restore.sh /opt/madina-data/backups/db_2027-01-05_0230.dump /opt/madina-data/backups/files_2027-01-05_0230.tar.gz
+```
+
+`YES` likhne par backup ke baad ka sab data hat jayega. **Naya server** ho to: Step 2 aur 5 ki tarah setup karo, par setup se pehle purani `.env` file `/opt/madina-data/.env` par rakh do (`sudo mkdir -p /opt/madina-data` phir `scp` se copy). Phir backup files copy karke restore chalao, aur DNS ko naye IP par badlo.
+
+**Kabhi mat karna:** `.env` / jks / passwords kisi ko WhatsApp par bhejna, GitHub code mein daalna, ya app mein daalna.
 
 ---
 
 ## 14. Kuch galat ho to
 
+Server par logs dekhne ke liye (aakhri 100 line):
+
+```bash
+sudo bash /opt/madina/deploy/vps/scripts/dc.sh logs --tail 100 auth
+```
+
+`auth` ki jagah: `admin` (panel), `functions` (notification / email), `db` (database), `caddy` (HTTPS), `storage` (photos).
+Sab services ka haal: `sudo bash /opt/madina/deploy/vps/scripts/dc.sh ps` (sab "Up" / "healthy" hone chahiye).
+
 | Problem | Kya dekho |
 |---|---|
-| Signup ka code nahi aaya | Spam folder; Supabase SMTP settings; Brevo mein sender verified hai; Brevo → Logs |
-| Notification nahi aaya | Phone par app ki notification permission; `GOOGLE_SERVICES_JSON` aur `FIREBASE_SERVICE_ACCOUNT` **same Firebase project** ke hon; Supabase deploy dobara chalao |
-| Owner ko email alert nahi aaya | Panel → Settings → Email alerts → Owner email + "Send alert emails" ON; `MAIL_FROM` verified sender hai |
-| Staff invite ka link nahi khula | Supabase Redirect URLs mein `/staff-invite`; Panel → Settings → Admin panel web address |
+| Panel / app khul hi nahi raha | `dc.sh ps`; DNS (Step 2.2) sahi IP par hai; `caddy` ke logs; `update.sh` dobara chalao |
+| "Not secure" / certificate error | DNS sahi hai na? Port 80 aur 443 VPS company ke firewall mein bhi khule hon. `caddy` logs |
+| Signup ka code nahi aaya | Spam folder; Brevo mein sender verified hai; Brevo → Logs; `auth` ke logs; `.env` mein SMTP login/key sahi hai |
+| Notification nahi aaya | Phone par app ki notification permission; `GOOGLE_SERVICES_JSON` aur server wali Firebase JSON **same Firebase project** ki hon; `functions` logs |
+| Owner ko email alert nahi aaya | Panel → Settings → Email alerts → Owner email + "Send alert emails" ON; `MAIL_FROM` verified sender hai; `functions` logs |
+| Staff invite ka link nahi khula | Panel → Settings → Admin panel web address = `https://admin.<domain>` |
+| Disk bhar gayi | `df -h`; purane backups `/opt/madina-data/backups` mein; zyada disk wala plan lo |
 | AAB build lal | Actions run kholo → lal step → error padho (secret missing / galat password saaf likha aata hai) |
 | Play: "Version code 1 has already been used" | Build number badha ke dobara build karo |
-| Supabase deploy lal | Lal step ka error copy karke mujhe bhejo |
+| VPS deploy lal | Lal step ka error copy karke mujhe bhejo. "Permission denied (publickey)": `VPS_SSH_KEY` poora paste nahi hua |
+| Database ka koi kaam (SQL) | `sudo bash /opt/madina/deploy/vps/scripts/sql.sh` (`\q` se bahar). Sirf mere bataye hue SQL chalana |
 
 ---
 
-*Technical details (developers ke liye): `README.md`, `app/README.md`, `DECISIONS.md`, `store/play/README.md`.*
+*Technical details (developers ke liye): `README.md`, `deploy/vps/`, `app/README.md`, `DECISIONS.md`, `store/play/README.md`.*

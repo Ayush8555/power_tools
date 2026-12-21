@@ -1,0 +1,112 @@
+# Caddy: free HTTPS certificates (Let's Encrypt, renewed by itself) and the routes Supabase's gateway (Kong) would do.
+#   https://API_DOMAIN    → login, data, files, live updates, server functions (what the app and the panel talk to)
+#   https://ADMIN_DOMAIN  → admin panel (also /privacy, /terms, /delete-account for the Play Store)
+
+{
+	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+(cors) {
+	header {
+		Access-Control-Allow-Origin "*"
+		Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD"
+		Access-Control-Allow-Headers "authorization, x-client-info, apikey, content-type, prefer, range, accept, accept-profile, content-profile, x-upsert, cache-control, x-supabase-api-version, x-region"
+		Access-Control-Expose-Headers "content-range, content-length, content-type, etag, location, x-total-count, sb-error-code"
+		Access-Control-Max-Age "86400"
+		defer
+	}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	import cors
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		X-Content-Type-Options "nosniff"
+		-Server
+		-Via
+	}
+
+	@preflight method OPTIONS
+	handle @preflight {
+		respond 204
+	}
+
+	# Data API: like Kong's key-auth, only the anon or service key may call it. Row-level security decides the rest.
+	@nokey {
+		path /rest/v1/* /graphql/v1/*
+		not header apikey {$ANON_KEY}
+		not header apikey {$SERVICE_ROLE_KEY}
+	}
+	handle @nokey {
+		respond `{"message":"No API key found in request"}` 401
+	}
+	# The database's table list (OpenAPI) only for the service key
+	@openapi {
+		path /rest/v1/
+		not header apikey {$SERVICE_ROLE_KEY}
+	}
+	handle @openapi {
+		respond `{"message":"Not found"}` 404
+	}
+
+	handle_path /auth/v1/* {
+		reverse_proxy auth:9999 {
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Allow-Credentials
+		}
+	}
+	handle_path /rest/v1/* {
+		reverse_proxy rest:3000 {
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Allow-Credentials
+		}
+	}
+	handle_path /storage/v1/* {
+		# A file opened straight from here can never run scripts on this site
+		header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy storage:5000 {
+			header_up X-Forwarded-Prefix /storage/v1
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Allow-Credentials
+		}
+	}
+	# Live updates: /realtime/v1/websocket → realtime /socket/websocket. The "realtime-dev" tenant comes from the Host name.
+	handle_path /realtime/v1/* {
+		rewrite * /socket{uri}
+		reverse_proxy realtime:4000 {
+			header_up Host realtime-dev.madina-realtime
+		}
+	}
+	handle_path /functions/v1/* {
+		reverse_proxy functions:9000 {
+			header_down -Access-Control-Allow-Origin
+			header_down -Access-Control-Allow-Headers
+			header_down -Access-Control-Allow-Methods
+			transport http {
+				read_timeout 160s
+			}
+		}
+	}
+	handle {
+		respond `{"message":"Madina Power Tools API"}` 404
+	}
+}
+
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	header -Server
+	reverse_proxy admin:3000
+}
+
+# Inside the Docker network only (port 8081 is not published): the login service reads the email templates from here.
+http://:8081 {
+	root * /srv/templates
+	file_server
+}

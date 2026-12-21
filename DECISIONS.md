@@ -50,7 +50,7 @@ These are the choices made where the PRD left room, or where the obvious way had
   What is already on a challan is counted per product code, whatever rate it was printed at, and the rest is shared over the booking's lines
   (highest rate first), so changing the rate on a challan line does not free the same goods again (0022, D3).
 - **Limits that need the hosting side** (0020, B10). Per-IP limits, a CAPTCHA on sign-up / password reset / `/delete-account`, and GoTrue's
-  `email_sent` limit (30 an hour for the whole project) are set on Supabase, not in SQL. Before launch: turn on Supabase Auth CAPTCHA (hCaptcha or Turnstile,
+  `email_sent` limit (30 an hour for the whole project) are set on the login service (`deploy/vps/docker-compose.yml`), not in SQL. Before launch: turn on Supabase Auth CAPTCHA (hCaptcha or Turnstile,
   see `supabase/config.toml`) and the custom SMTP (Brevo) so the shared email limit is not the bottleneck.
 
 ## Admin users
@@ -103,7 +103,7 @@ These are the choices made where the PRD left room, or where the obvious way had
   it only sends a new code for the old one, so whoever signed up first would keep their password and data. Therefore:
   - Unconfirmed sign-ups that are not linked to anything are removed 20 minutes after the last code was sent (the code is valid 10 minutes;
     a resent code keeps the sign-up alive, 0022 D5):
-    by pg_cron every 5 minutes on Supabase (job `purge-stale-signups`; enable the pg_cron extension), and also on every sign-up,
+    by pg_cron every 5 minutes (job `purge-stale-signups`), and also on every sign-up,
     every email confirmation and when the app calls `release_stale_signup(email)` just before `signUp`, so it works without cron too.
     Invited staff logins (`invited_at`) are removed only after 7 days if they never accepted (0022, D2).
   - Right after the email code the app sets the password the person typed (`updateUser`; "same password" is fine) and signs out every other session.
@@ -138,7 +138,7 @@ These are the choices made where the PRD left room, or where the obvious way had
     no dashboard or customer summaries, no dealer price lists or price categories, only the shop details from settings,
     and challans only for booked items at the booked rates (managers may add lines or change rates).
   - Dispatch can still read customer names, phones and addresses, because orders and challans need them for delivery.
-- **Security headers**: Content-Security-Policy (scripts only from the panel itself, data only from the Supabase project), HSTS, X-Frame-Options, nosniff.
+- **Security headers**: Content-Security-Policy (scripts only from the panel itself, data only from the API server), HSTS, X-Frame-Options, nosniff.
   - Next.js needs `'unsafe-inline'` for its own small inline scripts; no third-party script host is allowed.
   - The PDF renderer compiles a small WebAssembly module that is shipped as a `data:` URL, so the policy has `'wasm-unsafe-eval'`
     (WebAssembly only, not JavaScript `eval`) and `data: blob:` in `connect-src`. Without them challan and report PDFs fail.
@@ -186,6 +186,25 @@ These are the choices made where the PRD left room, or where the obvious way had
 - Banners and notifications open screens inside the app through `/product/:id` and `/category/...`.
 - The internal code name `ameen` (Dart package, database setting keys) is never shown to users and was kept to avoid a risky rename.
 - Release signing keys, `key.properties` and `google-services.json` are git-ignored and never committed.
+
+## Hosting
+
+- **Own server, no supabase.com or Vercel account.** The shop runs open-source Supabase (Postgres, GoTrue, PostgREST, Realtime,
+  Storage, Edge Runtime) and the panel in Docker on one VPS (`deploy/vps/`). The app and panel code did not change: they talk to
+  `https://<api domain>` exactly as they would to a Supabase project.
+- **Caddy instead of Kong** as the gateway: it also gets and renews the HTTPS certificates, and the routes we need are few.
+  Like Kong, `/rest/v1` refuses requests without the anon or service key, the table list (OpenAPI) is service-key only, and files
+  opened from `/storage/v1` get a sandboxing Content-Security-Policy.
+- **No Studio dashboard** on the server: one more open door. `deploy/vps/scripts/sql.sh` gives an SQL prompt over SSH and
+  `make-owner.sh` replaces "Add user".
+- Migrations run as `postgres` (like the Supabase CLI) and are tracked in the CLI's own table, so a move to a Supabase project
+  later stays possible.
+- **Secrets only on the server** (`/opt/madina-data/.env`, mode 600). GitHub holds just the anon key (public anyway) and a deploy
+  key that can run nothing but `update.sh` (forced command in `authorized_keys`).
+- Daily backup at 2:30 AM (database dump + uploaded files, 14 days on the server). Copies off the server are the owner's job
+  (guide, step 13); a server that dies takes its own backups with it.
+- Login rate limits that Supabase sets in its dashboard (`email_sent` 30/hour, sign-in and code checks 30 per 5 minutes per IP)
+  are set in `deploy/vps/docker-compose.yml`.
 
 ## Known dependency warnings (`npm audit`)
 

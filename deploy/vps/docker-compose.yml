@@ -1,0 +1,260 @@
+# Madina Power Tools on your own server (VPS), with open-source Supabase. No supabase.com or Vercel account is needed.
+#
+# Do not run `docker compose` by hand: use the scripts next to this file (they pass the right .env):
+#   sudo bash deploy/vps/setup.sh     first install on a new server
+#   sudo bash deploy/vps/update.sh    after every code update (GitHub: Actions → "VPS deploy" does the same)
+#   sudo bash deploy/vps/scripts/dc.sh ps / logs -f auth / restart functions
+#
+# Secrets (passwords, keys) live only in /opt/madina-data/.env on the server, never in this repository.
+# Everything listens inside the Docker network; only Caddy (ports 80 and 443) is open to the internet.
+
+name: madina
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  # ----------------------------------------------------------------- database (Postgres + pg_cron + pg_net)
+  db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    logging: *logging
+    shm_size: 256m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+      JWT_EXP: 3600
+      TZ: Asia/Kolkata
+    volumes:
+      - ./db/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./db/webhooks.sql:/docker-entrypoint-initdb.d/init-scripts/98-webhooks.sql:ro
+      - ./db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./db/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - ${DATA_DIR}/db:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom   # the image fills this with its own settings on first start
+      - ../../supabase/migrations:/migrations:ro
+      - ${DATA_DIR}/backups:/backups
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal",
+              "-c", "cron.timezone=UTC"]
+
+  # ----------------------------------------------------------------- login (email + password, 6-digit email codes)
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: https://${API_DOMAIN}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_SITE_URL: https://${ADMIN_DOMAIN}
+      GOTRUE_URI_ALLOW_LIST: https://${ADMIN_DOMAIN},https://${ADMIN_DOMAIN}/staff-invite
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_ISSUER: https://${API_DOMAIN}/auth/v1
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      # Same rules as supabase/config.toml: confirm email with a 6-digit code (10 minutes), 8+ characters with a letter and a number
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: "true"
+      GOTRUE_MAILER_OTP_LENGTH: 6
+      GOTRUE_MAILER_OTP_EXP: 600
+      GOTRUE_SMTP_MAX_FREQUENCY: 30s
+      GOTRUE_PASSWORD_MIN_LENGTH: 8
+      GOTRUE_PASSWORD_REQUIRED_CHARACTERS: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789"
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 30
+      GOTRUE_RATE_LIMIT_VERIFY: 30
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: 150
+      GOTRUE_RATE_LIMIT_SIGN_UP_SIGN_IN: 30
+      # Brevo SMTP sends the sign-up code, password reset and staff invite emails
+      GOTRUE_SMTP_HOST: ${SMTP_HOST}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT}
+      GOTRUE_SMTP_USER: ${SMTP_USER}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_SENDER_EMAIL}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME}
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      # Email templates from supabase/templates, served inside the Docker network by Caddy
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://caddy:8081/confirm_signup.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://caddy:8081/recovery.html
+      GOTRUE_MAILER_TEMPLATES_INVITE: http://caddy:8081/invite.html
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: "Your code / आपका कोड / మీ కోడ్"
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: "Reset password / पासवर्ड बदलें / పాస్‌వర్డ్ మార్చండి"
+      GOTRUE_MAILER_SUBJECTS_INVITE: "You are invited / आपको जोड़ा गया है"
+
+  # ----------------------------------------------------------------- data API (PostgREST)
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+      PGRST_ADMIN_SERVER_PORT: 3001
+
+  # ----------------------------------------------------------------- live updates (new orders appear in the panel at once)
+  realtime:
+    image: supabase/realtime:v2.177.1
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+      DB_ENC_KEY: ${REALTIME_ENC_KEY}
+      API_JWT_SECRET: ${JWT_SECRET}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      METRICS_JWT_SECRET: ${JWT_SECRET}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      GEN_RPC_SOCKET_IP: 127.0.0.1
+      CLUSTER_STRATEGIES: ""
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+    entrypoint: ["/bin/sh", "-c", "export RELEASE_COOKIE=$$(openssl rand -hex 28); exec /usr/bin/tini -s -g -- /app/run.sh /app/bin/server"]
+
+  # ----------------------------------------------------------------- files (product photos, profile photos, challan PDFs)
+  storage:
+    image: supabase/storage-api:v1.98.7
+    restart: unless-stopped
+    logging: *logging
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      STORAGE_PUBLIC_URL: https://${API_DOMAIN}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: 10485760
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: 7200
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: stub
+      TENANT_ID: stub
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - ${DATA_DIR}/storage:/var/lib/storage
+
+  # ----------------------------------------------------------------- server functions (push, emails, staff invite, documents)
+  functions:
+    image: supabase/edge-runtime:v1.79.2
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 1g
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      # The public address: links the functions hand out (signed document links) must open on a phone.
+      # Inside the server this name points at Caddy directly (see the network alias below).
+      SUPABASE_URL: https://${API_DOMAIN}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      PUSH_SECRET: ${PUSH_SECRET}
+      BREVO_API_KEY: ${BREVO_API_KEY}
+      MAIL_FROM: ${MAIL_FROM}
+      FIREBASE_SERVICE_ACCOUNT: ${FIREBASE_SERVICE_ACCOUNT}
+    volumes:
+      - ../../supabase/functions:/home/deno/functions:ro
+      - ./functions-main:/home/deno/main:ro
+      - ${DATA_DIR}/deno-cache:/root/.cache/deno
+    command: ["start", "--main-service", "/home/deno/main", "--user-worker-request-idle-timeout", "150000"]
+
+  # ----------------------------------------------------------------- admin panel (Next.js), replaces Vercel
+  admin:
+    build:
+      context: ../../admin
+      dockerfile: ../deploy/vps/admin.Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${ANON_KEY}
+    image: madina-admin:latest
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/privacy"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    environment:
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+
+  # ----------------------------------------------------------------- web server: HTTPS certificates (Let's Encrypt) and routing
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../supabase/templates:/srv/templates:ro
+      - ${DATA_DIR}/caddy/data:/data
+      - ${DATA_DIR}/caddy/config:/config
+    networks:
+      default:
+        # The functions and the panel reach the API by its public name without leaving the server.
+        aliases:
+          - ${API_DOMAIN}
+
+volumes:
+  db-config:

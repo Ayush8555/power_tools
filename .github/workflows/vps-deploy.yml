@@ -1,0 +1,38 @@
+# Updates your own server (VPS) to the latest code on main: database changes, server functions, admin panel.
+# Run it from GitHub: Actions → "VPS deploy" → Run workflow. Needs VPS_HOST and VPS_SSH_KEY (docs/DEPLOY_GUIDE.md, step 5).
+# The key setup.sh made can only run deploy/vps/update.sh on the server; it cannot open a shell.
+name: VPS deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vps-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VPS_HOST: ${{ secrets.VPS_HOST }}
+      VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+    steps:
+      - name: Check the secrets
+        run: |
+          missing=""
+          for s in VPS_HOST VPS_SSH_KEY; do [ -n "${!s}" ] || missing="$missing $s"; done
+          if [ -n "$missing" ]; then echo "::error::Missing GitHub secrets:$missing (Settings → Secrets and variables → Actions)"; exit 1; fi
+          case "$VPS_SSH_KEY" in *"BEGIN OPENSSH PRIVATE KEY"*) ;; *) echo "::error::VPS_SSH_KEY must be the whole key from GITHUB_SECRETS.txt, BEGIN and END lines included"; exit 1;; esac
+
+      - name: Update the server
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          # The server runs deploy/vps/update.sh whatever is asked (forced command in authorized_keys)
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 -o ConnectTimeout=30 \
+            "root@$VPS_HOST" update
+          rm -f ~/.ssh/deploy

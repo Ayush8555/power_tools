@@ -11,93 +11,69 @@ Ordering app for dealers and shops plus the shop's admin panel.
 
 Four languages everywhere: English, हिंदी, తెలుగు and Hinglish. Light and dark mode in the panel.
 
-**Going live:** follow `docs/DEPLOY_GUIDE.md` (step by step, Hinglish). Two GitHub Actions do the technical part, run from the Actions tab:
+**Going live:** follow `docs/DEPLOY_GUIDE.md` (step by step, Hinglish). Everything runs on **your own server (VPS)** with
+open-source Supabase in Docker: no supabase.com or Vercel account. Two GitHub Actions do the routine work, run from the Actions tab:
 
 | Workflow | Does |
 |---|---|
-| `Supabase deploy` | Turns on pg_cron/pg_net, applies the migrations, deploys the Edge Functions, sets their secrets and `private.app_config`. Safe to re-run; never loads demo data. |
-| `Android release (AAB)` | Runs the app tests and builds the Play Store `app-release.aab`, signed with the upload key from the repository secrets. |
+| `VPS deploy` | Logs in to the server with a key that can only run `deploy/vps/update.sh`: pulls `main`, rebuilds the panel, applies new migrations, restarts the functions. Safe to re-run; never loads demo data. |
+| `Android release (AAB + APK)` | Runs the app tests and builds the Play Store `app-release.aab` and a sideload APK, signed with the upload key from the repository secrets. |
 
 ---
 
-## 1. Supabase project
+## 1. Server (`deploy/vps/`)
 
-1. Create a project at supabase.com (region: Mumbai).
-2. Install the Supabase CLI, then from the repo root:
+One Ubuntu 22.04/24.04 server (4 GB RAM, 2 CPU, 50 GB disk) and two DNS names pointing at it, for example
+`api.your-domain` (what the app and the panel call) and `admin.your-domain` (the panel). Then, on the server:
 
 ```bash
-supabase link --project-ref YOUR_PROJECT_REF
+git clone https://github.com/Ayush8555/power_tools.git /opt/madina
 ```
 
 ```bash
-supabase db push
+sudo bash /opt/madina/deploy/vps/setup.sh
 ```
 
-   Run `supabase db reset --linked` instead if you also want the demo catalogue from `supabase/seed.sql`. It wipes the database, so do it only before going live.
+`setup.sh` installs Docker and a firewall (only 22, 80 and 443 open), asks for the two domains and the Brevo and Firebase keys,
+generates every secret (database password, JWT secret, anon and service keys, push secret) into `/opt/madina-data/.env`
+(mode 600, never in git), starts the stack, applies all migrations, uploads the catalogue pictures, makes the first owner login,
+installs the daily backup and writes the values GitHub needs to `/opt/madina-data/GITHUB_SECRETS.txt`.
 
-3. In Database → Extensions, turn on **pg_cron** and **pg_net**, then run `supabase db push` again. The jobs below register themselves once both are on.
+| Service | Image | Role |
+|---|---|---|
+| `db` | `supabase/postgres` 17 | Postgres with pg_cron and pg_net; the cron jobs below register themselves |
+| `auth` | `supabase/gotrue` | Email + password login, 6-digit codes, Brevo SMTP, templates from `supabase/templates/` |
+| `rest` | `postgrest/postgrest` | Data API; row-level security does the access control |
+| `realtime` | `supabase/realtime` | New orders appear in the panel at once |
+| `storage` | `supabase/storage-api` | Buckets `media`, `customer`, `documents` (files on the server's disk) |
+| `functions` | `supabase/edge-runtime` | `supabase/functions/*`; `deploy/vps/functions-main` checks the login for `invite-staff` and `doc-url` |
+| `admin` | built from `admin/` | The panel (`deploy/vps/admin.Dockerfile`) |
+| `caddy` | `caddy` | HTTPS (Let's Encrypt) and the gateway routes `/auth/v1`, `/rest/v1`, `/storage/v1`, `/realtime/v1`, `/functions/v1` |
 
 | Job | When | Does |
 |---|---|---|
 | `refresh-trending` | every hour | Updates the "Trending" home section |
 | `reminder-pushes` | every 2 min | Queues the push for reminders that just went live |
 | `push-queue` | every 2 min | Sends scheduled notifications |
+| `purge-stale-signups` | every 5 min | Removes sign-ups whose email code was never entered |
 | `daily-summary` | 9:00 AM India | Emails the owner yesterday's sale and the running-out list |
 
-### Edge Functions and secrets
+The database reaches the functions at `http://functions:9000` with the shared `PUSH_SECRET` (`private.app_config`, set by the scripts).
 
-```bash
-supabase functions deploy send-push low-stock-alert notify-order invite-staff doc-url
-```
-
-`supabase/config.toml` already marks which functions check the user's login (`invite-staff`, `doc-url`). The others are called only by the database and check `x-push-secret` instead.
-
-Set the secrets. They live only on Supabase, never in the app or the panel:
-
-```bash
-supabase secrets set PUSH_SECRET=$(openssl rand -hex 24) BREVO_API_KEY=xkeysib-xxx MAIL_FROM="Madina Power Tools <orders@your-domain>"
-```
-
-```bash
-supabase secrets set FIREBASE_SERVICE_ACCOUNT="$(cat firebase-service-account.json)"
-```
-
-| Secret | Used for |
+| Script (`sudo bash deploy/vps/…`) | Does |
 |---|---|
-| `PUSH_SECRET` | Lets the database call the functions. Any long random text. |
-| `FIREBASE_SERVICE_ACCOUNT` | Push notifications (Firebase → Project settings → Service accounts → Generate key). |
-| `BREVO_API_KEY`, `MAIL_FROM` | Emails to the owner and to customers (Brevo → SMTP & API → API key; the `MAIL_FROM` address must be a verified Brevo sender). |
+| `update.sh` | Pull `main`, rebuild, migrate, restart. What the `VPS deploy` workflow runs. |
+| `scripts/migrate.sh` | Applies new files from `supabase/migrations/` as `postgres`, tracked in `supabase_migrations.schema_migrations` |
+| `scripts/make-owner.sh` | Another owner login for the panel |
+| `scripts/backup.sh` | Database dump + uploaded files to `/opt/madina-data/backups` (cron 2:30 AM, kept 14 days) |
+| `scripts/restore.sh` | Puts a backup back |
+| `scripts/sql.sh` | SQL prompt |
+| `scripts/dc.sh` | `docker compose` with the right files: `ps`, `logs -f auth`, `restart functions` |
 
-Then tell the database where the functions are. Use the same `PUSH_SECRET`. Run this in the SQL editor:
+Function secrets (`BREVO_API_KEY`, `MAIL_FROM`, `FIREBASE_SERVICE_ACCOUNT`) live in `/opt/madina-data/.env`; change them there and run `update.sh`.
 
-```sql
-insert into private.app_config(key, value) values
-  ('functions_url', 'https://YOUR_PROJECT_REF.supabase.co/functions/v1'),
-  ('push_secret',   'THE_SAME_PUSH_SECRET')
-on conflict (key) do update set value = excluded.value;
-```
-
-### Auth settings
-
-- Authentication → URL configuration → **Site URL**: the panel address.
-  - The app needs no redirect URL: sign-up and password reset use the 6-digit code from the email.
-- Authentication → Emails: paste the templates from `supabase/templates/`.
-  - Set up custom SMTP with Brevo (`smtp-relay.brevo.com`, port 587, your Brevo login and SMTP key). Without it no sign-up code reaches customers.
-- Keep "Confirm email" on.
-
-### First owner login
-
-The panel never lets anyone sign up. Make the first owner once:
-
-1. Authentication → Users → **Add user**. Enter the owner's email and a password, and tick "Auto confirm".
-2. SQL editor:
-
-```sql
-insert into public.admins(auth_user_id, name, email, role)
-select id, 'Owner name', email, 'owner' from auth.users where email = 'owner@your-domain';
-```
-
-Add every other admin from the panel (Admin Users). That page creates the login and shows a temporary password once.
+The panel never lets anyone sign up: `setup.sh` (or `scripts/make-owner.sh`) makes the first owner. Add every other admin from the
+panel (Admin Users). That page creates the login and shows a temporary password once.
 
 ---
 
@@ -111,9 +87,9 @@ Fill in `.env.local`:
 
 | Variable | Where from | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Project settings → API | |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project settings → API | Safe in the browser; Row Level Security limits it. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Project settings → API | **Server only.** Used to add admin users and to remove a deleted customer's login. Never put `NEXT_PUBLIC_` in front of it. |
+| `NEXT_PUBLIC_SUPABASE_URL` | `https://<api domain>` (or `http://localhost:8000` locally) | |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `ANON_KEY` in `/opt/madina-data/.env` | Safe in the browser; Row Level Security limits it. |
+| `SUPABASE_SERVICE_ROLE_KEY` | `SERVICE_ROLE_KEY` in the same file | **Server only.** Used to add admin users and to remove a deleted customer's login. Never put `NEXT_PUBLIC_` in front of it. |
 | `NEXT_PUBLIC_SENTRY_DSN` | sentry.io | Optional. |
 
 ```bash
@@ -132,7 +108,7 @@ Before each release, run these checks:
 npx tsc --noEmit && node scripts/check-i18n.mjs && npm run build
 ```
 
-**Deploy:** Vercel, with root directory `admin` and the same four variables. Any Node 20+ host also works:
+**Deploy:** on the server by `deploy/vps/update.sh` (Docker, `deploy/vps/admin.Dockerfile`). Any Node 20+ host also works:
 
 ```bash
 npm run build && npm start
@@ -141,8 +117,7 @@ npm run build && npm start
 After deploying, set these in the panel:
 
 - Settings → Email alerts → **Admin panel address**, so links in emails open the panel. Staff invite emails also open the panel page
-  `/staff-invite` at this address (add `https://<panel address>/staff-invite` to Authentication → URL configuration → Redirect URLs).
-- Supabase **Site URL**, to the same address.
+  `/staff-invite` at this address (the server's login service already allows `https://<admin domain>/staff-invite`).
 
 Public pages served by the panel, needed for the Play Store listing:
 
