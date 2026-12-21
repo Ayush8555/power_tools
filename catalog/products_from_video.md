@@ -1,6 +1,6 @@
 # MADINA POWER TOOLS — product list from the video
 
-Total **486** products. Har code unique hai (koi duplicate code nahi). Naam aur code bilkul app jaise likhe hain (app ki spelling bhi same rakhi hai, jaise VACCUUM, PRUNNER, ELCTRIC).
+Total **486** products. Har code unique hai (koi duplicate code nahi). Naam aur code bilkul app jaise likhe hain (app ki spelling bhi same rakhi hai, jaise VACCUUM, PRUNER, ELECTRIC).
 
 Same naam, alag code (dono alag product hain app me):
 
@@ -18,10 +18,10 @@ Same naam, alag code (dono alag product hain app me):
 
 | Code | Product name | Pcs/CTN | Price ₹ |
 |---|---|---|---|
-| 6468 | ELCTRIC DRILL 6.5RE 850W D | 10 | 1487 |
-| 5163 | ELCTRIC DRILL 6.5RE 900W | 10 | 1442 |
-| 5165 | ELCTRIC DRILL 10RE 950W MTL CHCK | 10 | 1387 |
-| 5092 | ELCTRIC DRILL 13RE 1050W IMPACT | 10 | 1905 |
+| 6468 | ELECTRIC DRILL 6.5RE 850W D | 10 | 1487 |
+| 5163 | ELECTRIC DRILL 6.5RE 900W | 10 | 1442 |
+| 5165 | ELECTRIC DRILL 10RE 950W MTL CHCK | 10 | 1387 |
+| 5092 | ELECTRIC DRILL 13RE 1050W IMPACT | 10 | 1905 |
 | 6464 | ELECTRIC SCREW DRIVER LED 800HQ | 10 | 865 |
 | 5088 | ELECTRIC SCREW DRIVER LED | 10 | 1256 |
 | 5138 | ELECTRIC DRILL 10RF 850W | 10 | 779 |
@@ -85,10 +85,10 @@ Same naam, alag code (dono alag product hain app me):
 | Code | Product name | Pcs/CTN | Price ₹ |
 |---|---|---|---|
 | P001 | ELECTRIC BLOWER 1100W | - | 1591 |
-| P005 | VACCUM BLOWER 1050W PRIME SERIES | - | 2005 |
+| P005 | VACUUM BLOWER 1050W PRIME SERIES | - | 2005 |
 | 6430 | ELECTRIC BLOWER 1000W NEO | 8 | 1218 |
 | 6423 | ELECTRIC BLOWER 1000W HQ | 6 | 1303 |
-| 6422 | VACCUM BLOWER 1100W | 4 | 2452 |
+| 6422 | VACUUM BLOWER 1100W | 4 | 2452 |
 | 6518 | ELECTRIC BLOWER 650W VARIABLE SPEED | 12 | 838 |
 | 5139 | ELECTRIC BLOWER 800W | 8 | 810 |
 
@@ -206,9 +206,9 @@ Same naam, alag code (dono alag product hain app me):
 | P016 | CORNER CUTTING SLAB CUTTER 4800HQ | - | 18915 |
 | 6465 | BRUSHLESS RING SAW 9000W | 1 | 27867 |
 | 6580 | 410S RING SAW 9500W | - | 24229 |
-| 5171 | 12" BRIC CUTTING CHAINSAW | - | 6811 |
+| 5171 | 12" BRICK CUTTING CHAINSAW | - | 6811 |
 
-### Vaccuum Cleaners (3)
+### Vacuum Cleaners (3)
 
 | Code | Product name | Pcs/CTN | Price ₹ |
 |---|---|---|---|
@@ -222,8 +222,8 @@ Same naam, alag code (dono alag product hain app me):
 |---|---|---|---|
 | 5099 | ELECTRIC TRIMMER 800W | 9 | 2044 |
 | 6450 | JIGSAW 1200W | 5 | 3063 |
-| 6594 | PLANNER 1100W PRIME SERIES | - | 2168 |
-| 5170 | PLANNER 82MM | 4 | 2668 |
+| 6594 | PLANER 1100W PRIME SERIES | - | 2168 |
+| 5170 | PLANER 82MM | 4 | 2668 |
 | 6562 | SS ELECTRIC 12MM ROUTER ENDICO 2500W | 4 | 3644 |
 | 6563 | SS ELECTRIC 12MM ROUTER MAKITA 2300W | 2 | 3758 |
 
@@ -245,7 +245,7 @@ Same naam, alag code (dono alag product hain app me):
 | 6417 | CAR POLISHER 1700W | 4 | 2944 |
 | 6457 | DIE GRINDER 900W | 10 | 2036 |
 | 6480 | ELECTRIC CHAIN GRINDER | 4 | 3119 |
-| 6460 | ELECTRIC SHEEP PRUNNER 1500W | 5 | 3577 |
+| 6460 | ELECTRIC SHEEP PRUNER 1500W | 5 | 3577 |
 | 5197 | ELECTRIC SPRAY GUN | 8 | 1939 |
 | 6504 | HOT AIR GUN SUPER STEEL | 10 | 1615 |
 | 5021 | METAL CHAIN GRINDER | 1 | 8024 |
@@ -293,7 +293,7 @@ Same naam, alag code (dono alag product hain app me):
 | 7621 | OPS 03/04-1290W O RING F6*4*1 | - | 3.82 |
 | 7619 | OPS 03/04-1290W SELFLOCK CAP | - | 5.18 |
 | 7622 | OPS 03/04-1290W SELFLOCK PIN | - | 7.66 |
-| 7620 | OPS 03/04-1290W SELFLOCK SPRIN | - | 5.18 |
+| 7620 | OPS 03/04-1290W SELFLOCK SPRING | - | 5.18 |
 | 7604 | OPS ARM 003/004-1290W | - | 737.27 |
 | 7631 | OPS STATOR 003/004-1290W | - | 630.95 |
 
@@ -385,7 +385,7 @@ Same naam, alag code (dono alag product hain app me):
 | Code | Product name | Pcs/CTN | Price ₹ |
 |---|---|---|---|
 | 7752 | OPS CM4SA HD LABEL | - | 11 |
-| 7751 | OPS CM4SA HD WAVE SPRING WASHE | - | 27 |
+| 7751 | OPS CM4SA HD WAVE SPRING WASHER | - | 27 |
 
 **Marble Cutter CM4SA NEO**
 
@@ -394,7 +394,7 @@ Same naam, alag code (dono alag product hain app me):
 | 9563 | OPS CM4SA NEO BASE PLATE SET | - | 111 |
 | 9564 | OPS CM4SA NEO BEARING HOUSING | - | 80 |
 | 9565 | OPS CM4SA NEO CARBON BRUSH | - | 56 |
-| 9567 | OPS CM4SA NEO CARBON BRUSH HOL | - | 92 |
+| 9567 | OPS CM4SA NEO CARBON BRUSH HOLDER | - | 92 |
 | 9566 | OPS CM4SA NEO G & BRG H SET | - | 429 |
 | 9562 | OPS CM4SA NEO GEAR BOX | - | 476 |
 | 9568 | OPS CM4SA NEO MOTOR & BRUSH CA | - | 107 |
@@ -428,11 +428,11 @@ Same naam, alag code (dono alag product hain app me):
 | 7444 | OPS CM5 2310G FLANGE WASHER | - | 7 |
 | 7451 | OPS CM5 2310G FRONT DUST COVER | - | 20 |
 | 7446 | OPS CM5 2310G GEAR & BEARING H | - | 384 |
-| 7452 | OPS CM5 2310G GUAGE ATTACHMENT | - | 325 |
+| 7452 | OPS CM5 2310G GAUGE ATTACHMENT | - | 325 |
 | 7438 | OPS CM5 2310G LEFT ASSIST HAND | - | 20 |
 | 7440 | OPS CM5 2310G LEFT DUST EXIT | - | 20 |
 | 7434 | OPS CM5 2310G MOTOR HOUSING | - | 172 |
-| 7437 | OPS CM5 2310G RIGHT ASSIST HAN | - | 20 |
+| 7437 | OPS CM5 2310G RIGHT ASSIST HANDLE | - | 20 |
 | 7439 | OPS CM5 2310G RIGHT DUST EXIT | - | 23 |
 | 7441 | OPS CM5 2310G SCREW M8X16 | - | 5 |
 | 7432 | OPS CM5 2310G STATOR | - | 465 |
@@ -455,7 +455,7 @@ Same naam, alag code (dono alag product hain app me):
 | C180 | OPS CM5 2400G GEAR SET | - | 350 |
 | C181 | OPS CM5 2400G HANDLE COVER | - | 52 |
 | C182 | OPS CM5 2400G HOUSING | - | 135 |
-| C183 | OPS CM5 2400G OUTER&INNER FLAN | - | 60 |
+| C183 | OPS CM5 2400G OUTER&INNER FLANGE | - | 60 |
 | C184 | OPS CM5 2400G SCREW M8X22 | - | 18 |
 | C185 | OPS CM5 2400G SPINDLE | - | 92 |
 | C186 | OPS CM5 2400G STATOR | - | 1039 |
@@ -497,7 +497,7 @@ Same naam, alag code (dono alag product hain app me):
 | 4892 | OPS EBL 1000W HQ STATOR | - | 238 |
 | 4894 | OPS EBL 1000W HQ SWITCH | - | 122 |
 
-**Vaccum Blower VBL**
+**Vacuum Blower VBL**
 
 | Code | Product name | Pcs/CTN | Price ₹ |
 |---|---|---|---|
@@ -542,7 +542,7 @@ Same naam, alag code (dono alag product hain app me):
 | P007 | BATTERY CHAINSAW 8" 21V PRIME | 8 | 3117 |
 | P059 | BATTERY CHAINSAW 16" 42V WITH 6AH BATTERY | 4 | 8960 |
 | 6413 | BATTERY CHAINSAW 16" 42V WITH 8AH BATTERY | 4 | 9742 |
-| 6459 | BATTERY PRUNNER NEO | 10 | 4666 |
+| 6459 | BATTERY PRUNER NEO | 10 | 4666 |
 | 6532 | BATTERY TEA HARVESTER / GRASS CUTTER | 12 | 6197 |
 | 6407 | BATTERY BRUSH CUTTER 21V | 4 | 6415 |
 | 6511 | BATTERY SCREW DRIVER 12VHQ | 10 | 1691 |
@@ -572,10 +572,10 @@ Same naam, alag code (dono alag product hain app me):
 | 5100 | BATTERY TILE MACHINE 12V | 8 | 2499 |
 | 6573 | BATTERY TILE MACHINE 21V DIGITAL | - | 4546 |
 | 6456 | BATTERY TILE SUCTION 21V HQ | 8 | 4139 |
-| 6414 | BATTERY CON VIBRATOR 21V NO SHAFT | 5 | 5165 |
+| 6414 | BATTERY CONCRETE VIBRATOR 21V NO SHAFT | 5 | 5165 |
 | 6429 | BATTERY PIPE SEALING MACHINE | 4 | 4969 |
-| 5200 | BATTERY GLAUKING GUN 21V | 5 | 6927 |
-| 5651 | CHAINSAW/PRUNNER ROD | 10 | 3234 |
+| 5200 | BATTERY CAULKING GUN 21V | 5 | 6927 |
+| 5651 | CHAINSAW/PRUNER ROD | 10 | 3234 |
 
 ### Iron Power Cordless Tools (4)
 
@@ -584,7 +584,7 @@ Same naam, alag code (dono alag product hain app me):
 | P024 | IRON POWER BATTERY TEA HARVESTER | - | 5265 |
 | P022 | IRON POWER BATTERY IMPACT WRENCH 550NM | 5 | 3618 |
 | P023 | IRON POWER BATTERY IMPACT WRENCH 650NM | 5 | 3943 |
-| P026 | IRON POWER BATTERY SCCREW DRIVER 12V | 10 | 1276 |
+| P026 | IRON POWER BATTERY SCREW DRIVER 12V | 10 | 1276 |
 
 ### SS Batteries (10)
 
@@ -649,17 +649,17 @@ Same naam, alag code (dono alag product hain app me):
 | 1010 | BRUSH CUTTER 4ST SIDE PACK GX35 WALBRO SUPER STEEL | 2 | 10333 |
 | 1018 | BRUSH CUTTER 4ST BACK PACK GX35 WALBRO SUPER STEEL | 2 | 10626 |
 
-### Earth Augur (7)
+### Earth Auger (7)
 
 | Code | Product name | Pcs/CTN | Price ₹ |
 |---|---|---|---|
-| 1061 | EARTH AUGUR WOOD CUTTER 61CC NO BITS | 1 | 6595 |
-| 1062 | EARTH AUGUR WOOD CUTTER 71CC NO BITS | 1 | 7154 |
-| 1063 | EARTH AUGUR SUPER STEEL 4 STROKE 90CC NO BITS | 1 | 9887 |
-| 1064 | EARTH AUGUR SUPER STEEL 93CC NO BITS | 1 | 8911 |
-| 1059 | EARTH AUGUR SUPER STEEL 81CC NO BITS | 1 | 10392 |
-| 1051 | EARTH AUGUR SUPER STEEL 95CC TROLLEY TYPE NO BITS | 1 | 16394 |
-| 1058 | EARTH AUGUR SUPER STEEL 95CC 2 IN 1 NO BITS | 1 | 14086 |
+| 1061 | EARTH AUGER WOOD CUTTER 61CC NO BITS | 1 | 6595 |
+| 1062 | EARTH AUGER WOOD CUTTER 71CC NO BITS | 1 | 7154 |
+| 1063 | EARTH AUGER SUPER STEEL 4 STROKE 90CC NO BITS | 1 | 9887 |
+| 1064 | EARTH AUGER SUPER STEEL 93CC NO BITS | 1 | 8911 |
+| 1059 | EARTH AUGER SUPER STEEL 81CC NO BITS | 1 | 10392 |
+| 1051 | EARTH AUGER SUPER STEEL 95CC TROLLEY TYPE NO BITS | 1 | 16394 |
+| 1058 | EARTH AUGER SUPER STEEL 95CC 2 IN 1 NO BITS | 1 | 14086 |
 
 ### Chainsaws (18)
 

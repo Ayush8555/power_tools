@@ -28,7 +28,7 @@ SUBS = {
     'Car Washers': ('कार वॉशर', 'కార్ వాషర్లు', 'carwasher'),
     'Air Compressor': ('एयर कंप्रेसर', 'ఎయిర్ కంప్రెసర్', 'compressor'),
     'Construction Tools': ('कंस्ट्रक्शन टूल्स', 'నిర్మాణ పరికరాలు', 'drill'),
-    'Vaccuum Cleaners': ('वैक्यूम क्लीनर', 'వాక్యూమ్ క్లీనర్లు', 'vacuum'),
+    'Vacuum Cleaners': ('वैक्यूम क्लीनर', 'వాక్యూమ్ క్లీనర్లు', 'vacuum'),
     'Wood Working Tools': ('वुड वर्किंग टूल्स', 'వుడ్ వర్కింగ్ టూల్స్', 'saw'),
     'Sanders': ('सैंडर', 'సాండర్లు', 'sander'),
     'Other Tools': ('अन्य टूल्स', 'ఇతర టూల్స్', 'heatgun'),
@@ -43,7 +43,7 @@ SUBS = {
     'SS Chargers': ('एसएस चार्जर', 'ఎస్ఎస్ ఛార్జర్లు', 'charger'),
     'Generators': ('जनरेटर', 'జనరేటర్లు', 'generator'),
     'Brush Cutters': ('ब्रश कटर', 'బ్రష్ కట్టర్లు', 'brushcutter'),
-    'Earth Augur': ('अर्थ ऑगर', 'ఎర్త్ ఆగర్', 'auger'),
+    'Earth Auger': ('अर्थ ऑगर', 'ఎర్త్ ఆగర్', 'auger'),
     'Chainsaws': ('चेनसॉ', 'చైన్‌సాలు', 'chainsaw'),
     'Super Steel': ('सुपर स्टील', 'సూపర్ స్టీల్', 'welder'),
     'Super Steel HQ': ('सुपर स्टील HQ', 'సూపర్ స్టీల్ HQ', 'welder'),
@@ -68,7 +68,7 @@ SPARES_FOR = {
     'Marble Cutter CM5 NEO': ['5054', '5055'],
     'Marble Cutter CM5 PRO': ['6534', '6535', '6533'],
     'Electric Blower EBL 1000W HQ': ['6423'],
-    'Vaccum Blower VBL': ['6422'],
+    'Vacuum Blower VBL': ['6422'],
 }
 
 
