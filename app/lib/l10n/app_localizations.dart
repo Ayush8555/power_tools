@@ -1507,6 +1507,12 @@ abstract class S {
   /// **'Booking and challan records needed for GST, with your name removed.'**
   String get delete_kept_list;
 
+  /// No description provided for @delete_when_title.
+  ///
+  /// In en, this message translates to:
+  /// **'How long it takes'**
+  String get delete_when_title;
+
   /// No description provided for @delete_when.
   ///
   /// In en, this message translates to:

@@ -679,7 +679,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
       body: ListView(padding: const EdgeInsets.all(Gap.side), children: [
         block(LucideIcons.trash2, c.danger, s.delete_what_deleted, s.delete_deleted_list),
         block(LucideIcons.archive, c.info, s.delete_what_kept, s.delete_kept_list),
-        block(LucideIcons.calendarClock, c.warning, '7', s.delete_when),
+        block(LucideIcons.calendarClock, c.warning, s.delete_when_title, s.delete_when),
         const SizedBox(height: 8),
         PasswordField(controller: pw, label: s.delete_confirm_pw, action: TextInputAction.done),
         const SizedBox(height: 20),

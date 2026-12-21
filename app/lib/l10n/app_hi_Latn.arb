@@ -235,6 +235,7 @@
   "delete_deleted_list": "Aapki profile, login aur saved data: naam, phone, email, address, photos, cart aur alerts.",
   "delete_what_kept": "Hum kya rakhenge",
   "delete_kept_list": "GST ke liye zaroori booking aur challan records, aapka naam hata kar.",
+  "delete_when_title": "Kitna time lagega",
   "delete_when": "Hum 7 din mein account delete karke aapko email karenge.",
   "delete_confirm_pw": "Confirm karne ke liye password daalein",
   "delete_done": "Request bhej di gayi. 7 din mein aapka account delete ho jayega.",

@@ -764,6 +764,9 @@ class STe extends S {
       'GST కోసం అవసరమైన బుకింగ్, చలాన్ రికార్డులు, మీ పేరు లేకుండా.';
 
   @override
+  String get delete_when_title => 'ఎంత సమయం పడుతుంది';
+
+  @override
   String get delete_when => '7 రోజుల్లో తొలగించి మీకు ఈమెయిల్ చేస్తాము.';
 
   @override

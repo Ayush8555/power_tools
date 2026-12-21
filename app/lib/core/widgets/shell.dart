@@ -211,8 +211,12 @@ class AppDrawer extends ConsumerWidget {
             item(LucideIcons.fileText, s.terms, () => go('/page/terms')),
             Divider(color: c.line, indent: 16, endIndent: 16),
             item(LucideIcons.logOut, s.logout, () async {
+              // the drawer closes first, so its context and ref are gone by the time the dialog answers:
+              // ask on the root navigator and sign out through the provider container
+              final container = ProviderScope.containerOf(context, listen: false);
+              final rootCtx = Navigator.of(context, rootNavigator: true).context;
               Navigator.pop(context);
-              if (await confirm(context, '${s.logout}?')) await signOut(ref);
+              if (rootCtx.mounted && await confirm(rootCtx, '${s.logout}?')) await signOutWith(container);
             }),
             if (p?.isOwner == true) item(LucideIcons.userX, s.delete_acc, () => go('/profile/delete'), color: c.danger),
           ]),
@@ -228,12 +232,24 @@ class AppDrawer extends ConsumerWidget {
 
 Future<void> signOut(WidgetRef ref) async {
   await Push.unregister(ref.read(apiProvider));
+  await _signOutSession();
+  ref.invalidate(cartProvider);
+  ref.invalidate(homeProvider);
+}
+
+/// Same as [signOut], for callers whose widget may already be gone (the side menu).
+Future<void> signOutWith(ProviderContainer container) async {
+  await Push.unregister(container.read(apiProvider));
+  await _signOutSession();
+  container.invalidate(cartProvider);
+  container.invalidate(homeProvider);
+}
+
+Future<void> _signOutSession() async {
   await Supabase.instance.client.auth.signOut();
   for (final k in prefs.keys.where((k) => '$k'.startsWith('home_') || k == 'profile').toList()) {
     await prefs.delete(k);
   }
-  ref.invalidate(cartProvider);
-  ref.invalidate(homeProvider);
 }
 
 /// Initials in a circle (PRD 6.3 header avatar).

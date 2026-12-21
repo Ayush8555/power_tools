@@ -761,6 +761,9 @@ class SEn extends S {
       'Booking and challan records needed for GST, with your name removed.';
 
   @override
+  String get delete_when_title => 'How long it takes';
+
+  @override
   String get delete_when =>
       'We finish the deletion within 7 days and email you.';
 

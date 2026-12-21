@@ -761,6 +761,9 @@ class SHi extends S {
       'GST के लिए ज़रूरी बुकिंग और चालान रिकॉर्ड, आपका नाम हटाकर।';
 
   @override
+  String get delete_when_title => 'कितना समय लगेगा';
+
+  @override
   String get delete_when => 'हम 7 दिन में खाता हटाकर आपको ईमेल करेंगे।';
 
   @override
@@ -1630,6 +1633,9 @@ class SHiLatn extends SHi {
   @override
   String get delete_kept_list =>
       'GST ke liye zaroori booking aur challan records, aapka naam hata kar.';
+
+  @override
+  String get delete_when_title => 'Kitna time lagega';
 
   @override
   String get delete_when =>

@@ -384,6 +384,7 @@
   "delete_deleted_list": "Your profile, login and saved data: name, phone, email, address, photos, cart and alerts.",
   "delete_what_kept": "What we keep",
   "delete_kept_list": "Booking and challan records needed for GST, with your name removed.",
+  "delete_when_title": "How long it takes",
   "delete_when": "We finish the deletion within 7 days and email you.",
   "delete_confirm_pw": "Enter your password to confirm",
   "delete_done": "Request sent. Your account will be deleted within 7 days.",
