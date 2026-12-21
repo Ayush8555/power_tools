@@ -118,7 +118,9 @@ jobs:
       - name: Check the signature
         run: |
           apk=app/build/app/outputs/flutter-apk/madina-power-tools.apk
-          jarsigner -verify "$apk" > /dev/null || { echo "::error::The APK is not signed"; exit 1; }
+          # APKs carry the v2/v3 signature, which jarsigner can't read: check with Android's apksigner
+          apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+          "$apksigner" verify "$apk" || { echo "::error::The APK is not signed"; exit 1; }
           ls -lh "$apk"
           aab=app/build/app/outputs/bundle/release/app-release.aab
           jarsigner -verify "$aab" > /dev/null || { echo "::error::The AAB is not signed"; exit 1; }
