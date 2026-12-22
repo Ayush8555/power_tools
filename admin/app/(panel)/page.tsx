@@ -8,6 +8,8 @@ import { must, useData } from '@/lib/use-data';
 import { dateTime, inr, isoDay, num, rangeFor, type Period } from '@/lib/format';
 import { Button, Card, Code, ErrorBox, Loading, PageHeader, Stat, Status, cx } from '@/components/ui';
 import { PeriodPicker } from '@/components/period';
+import { HandWrite } from '@/components/motion/hand';
+import { useMe } from '@/components/admin-context';
 import { BackInStockBanner, StockDialog, type StockResult } from '@/components/add-stock';
 
 type Row = { id: string; code: string; name: string };
@@ -32,6 +34,7 @@ export default function Dashboard() {
   const [to, setTo] = useState(isoDay());
   const [stockFor, setStockFor] = useState<{ id: string; code: string; name_en: string; stock_qty: number } | null>(null);
   const [back, setBack] = useState<{ id: string; name: string; n: number } | null>(null);
+  const me = useMe();
   const { data: d, error, reload, loading } = useData(async () => {
     const [f, tt] = rangeFor(period, from, to);
     return must<Dash>(sb().rpc('admin_dashboard', { p_from: f.toISOString(), p_to: tt.toISOString() }));
@@ -46,12 +49,16 @@ export default function Dashboard() {
 
   return (
     <div>
+      <div className="mb-3 -mt-1">
+        <HandWrite once="dash" text={t('welcome', { name: me.name.trim().split(/\s+/)[0] })} className="text-[30px] md:text-[34px] text-accent" />
+        <p className="text-text2 text-[15px] page-in" style={{ animationDelay: '700ms' }}>{t('welcomeSub')}</p>
+      </div>
       <PageHeader title={t('title')} action={<PeriodPicker value={period} onChange={setPeriod} from={from} to={to} setFrom={setFrom} setTo={setTo} />} />
       <ErrorBox error={error} retry={reload} />
       {back && <BackInStockBanner productId={back.id} name={back.name} waiting={back.n} onDone={() => setBack(null)} />}
       {!d ? <Loading /> : (
         <div className={cx('grid gap-5', loading && 'opacity-60')}>
-          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+          <div className="stagger grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
             <Stat label={t('totalSale')} value={inr(d.total_sale, false)} tone="accent" href="/reports?kind=sales_by_day" />
             <Stat label={t('orders')} value={num(d.orders)} href="/orders?tab=all" />
             <Stat label={t('pendingOrders')} value={num(d.pending_orders)} tone={d.pending_orders ? 'warning' : undefined} href="/orders" />

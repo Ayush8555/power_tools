@@ -63,7 +63,7 @@ export default function ReminderEdit({ params }: { params: Promise<{ id: string 
     const res = isNew ? await sb().from('reminders').insert(v).select('id').single() : await sb().from('reminders').update(v).eq('id', id).select('id').single();
     setBusy(null);
     if (res.error) return toast.error(res.error);
-    toast.saved(status === 'published' ? t('published') : status === 'draft' ? t('draftSaved') : t('stopped'));
+    (status === 'published' ? toast.party : toast.saved)(status === 'published' ? t('published') : status === 'draft' ? t('draftSaved') : t('stopped'));
     if (isNew) router.replace(`/reminders/${res.data.id}`); else setR({ ...r, ...v } as Reminder);
   };
   const stop = async () => {

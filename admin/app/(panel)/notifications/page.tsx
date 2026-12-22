@@ -63,7 +63,7 @@ function Compose({ onSent }: { onSent: () => void }) {
     });
     setBusy(false);
     if (error) return toast.error(error);
-    toast.saved(d.when === 'now' ? t('sent') : t('scheduled')); setD(blank); onSent();
+    (d.when === 'now' ? toast.party : toast.saved)(d.when === 'now' ? t('sent') : t('scheduled')); setD(blank); onSent();
   };
   const title = textIn(d, 'title', lang); const body = textIn(d, 'body', lang);
   return (

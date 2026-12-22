@@ -885,6 +885,9 @@ class SHi extends S {
   @override
   String get invite_failed =>
       'इस ईमेल को आमंत्रित नहीं किया जा सका। हो सकता है इसका पहले से खाता हो या साइन-अप चल रहा हो।';
+
+  @override
+  String get welcome_line => 'स्वागत है! हर काम का सही औज़ार';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -1770,4 +1773,7 @@ class SHiLatn extends SHi {
   @override
   String get invite_failed =>
       'Is email ko invite nahi kar sake. Ho sakta hai iska pehle se account ho ya sign-up chal raha ho.';
+
+  @override
+  String get welcome_line => 'Swagat hai! Har kaam ka sahi tool';
 }

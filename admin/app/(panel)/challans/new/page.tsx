@@ -109,7 +109,7 @@ function NewChallan() {
     const id = (data as { id: string }).id;
     try { await storeChallanPdf(id); } catch (e) { toast.error(e); }
     setBusy(false);
-    toast.saved(t('created', { no: (data as { challan_no: string }).challan_no }));
+    toast.party(t('created', { no: (data as { challan_no: string }).challan_no }));
     router.replace(`/challans/${id}`);
   };
 

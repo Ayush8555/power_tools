@@ -19,7 +19,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
   { variant = 'primary', size = 'md', busy, icon, className, children, disabled, ...p }, ref) {
   return (
     <button ref={ref} {...p} disabled={disabled || busy}
-      className={cx('inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors disabled:opacity-50 disabled:cursor-not-allowed select-none',
+      className={cx('press inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed select-none',
         size === 'md' ? 'h-11 px-4 rounded-input text-[15px]' : 'h-9 px-3 rounded-sm text-sm min-w-9',
         variant === 'primary' && 'bg-primary text-on-primary hover:bg-primary2',
         variant === 'accent' && 'bg-accent-strong text-white hover:opacity-90',
@@ -174,7 +174,7 @@ export function Loading() {
 export function Empty({ text, action }: { text: ReactNode; action?: ReactNode }) {
   return (
     <div className="py-14 flex flex-col items-center gap-3 text-center text-text2">
-      <svg width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden className="text-muted">
+      <svg width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden className="text-muted float">
         <rect x="6" y="14" width="60" height="36" rx="6" stroke="currentColor" strokeWidth="2" />
         <path d="M6 24h60M24 14l4-8h16l4 8" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         <circle cx="36" cy="37" r="5" stroke="currentColor" strokeWidth="2" />
@@ -221,9 +221,9 @@ export function CopyText({ text }: { text: string }) {
 
 export function Stat({ label, value, tone, href, sub }: { label: ReactNode; value: ReactNode; tone?: 'danger' | 'warning' | 'success' | 'accent'; href?: string; sub?: ReactNode }) {
   const body = (
-    <div className="bg-surface border border-line rounded-card p-4 h-full hover:border-primary2 transition-colors">
+    <div className={cx('bg-surface border border-line rounded-card p-4 h-full hover:border-primary2', href && 'lift')}>
       <div className="text-sm text-muted font-medium">{label}</div>
-      <div className={cx('mt-1 text-[26px] font-bold num leading-tight', tone === 'danger' && 'text-danger', tone === 'warning' && 'text-warning', tone === 'success' && 'text-success', tone === 'accent' && 'text-accent')}>{value}</div>
+      <div className={cx('mt-1 text-[22px] 2xl:text-[26px] font-bold num leading-tight', tone === 'danger' && 'text-danger', tone === 'warning' && 'text-warning', tone === 'success' && 'text-success', tone === 'accent' && 'text-accent')}>{value}</div>
       {sub && <div className="text-[13px] text-text2 mt-1">{sub}</div>}
     </div>
   );

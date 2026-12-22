@@ -1734,6 +1734,12 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Could not invite this email. It may already have an account or a sign-up in progress.'**
   String get invite_failed;
+
+  /// No description provided for @welcome_line.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! The right tool for every job'**
+  String get welcome_line;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

@@ -166,7 +166,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
       if (mids.length) await sb().from('home_section_items').delete().eq('product_id', pid).in('section_id', mids.filter((m) => !sections.includes(m)));
       for (const s of sections) await sb().from('home_section_items').upsert({ section_id: s, product_id: pid }, { onConflict: 'section_id,product_id', ignoreDuplicates: true });
       setDirty(false);
-      toast.saved();
+      (isNew ? toast.party : toast.saved)();
       if (isNew) router.replace(`/products/${pid}`); else { setRemovedImgs([]); const im = await must<Img[]>(sb().from('product_images').select('id, url, thumb_url, sort').eq('product_id', pid).order('sort')); setImgs(im); }
     } catch (e) { toast.error(e); }
     setBusy(false);

@@ -186,7 +186,8 @@
   "enterEmailFirst": "Type your email first.",
   "resetSent": "We sent a link to your email to set a new password.",
   "notAdmin": "This account is not an admin account.",
-  "linkExpired": "This link has expired. Ask for a new one."
+  "linkExpired": "This link has expired. Ask for a new one.",
+  "welcome": "Welcome back!"
  },
  "profile": {
   "changePassword": "Change password",
@@ -253,7 +254,9 @@
   "waiting": "{n} waiting",
   "addStock": "Add Stock",
   "noneYet": "Nothing yet",
-  "missingPrice": "Some products have no price for a price category:"
+  "missingPrice": "Some products have no price for a price category:",
+  "welcome": "Welcome back, {name}!",
+  "welcomeSub": "Let's make today a great day at the shop."
  },
  "stock": {
   "title": "Stock & Prices",

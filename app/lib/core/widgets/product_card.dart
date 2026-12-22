@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import '../util/format.dart';
 import 'basics.dart';
+import 'motion.dart';
 
 /// Product list card (PRD 6.11): image left, name, code badge, Pcs/CTN, price, Buy Spares + Add.
 class ProductCard extends ConsumerWidget {
@@ -291,6 +292,7 @@ class _NotifyButtonState extends ConsumerState<NotifyButton> {
         try {
           await ref.read(apiProvider).notifyMe(widget.p.id);
           ref.read(stockAlertsProvider.notifier).added(widget.p.id);
+          if (context.mounted) popAt(context);
           setState(() => done = true);
           if (context.mounted) toast(context, context.s.notify_set);
         } catch (_) {
@@ -308,6 +310,7 @@ Future<void> quickAdd(BuildContext context, WidgetRef ref, Product p) async {
   try {
     await ref.read(cartProvider.notifier).setQty(p.id, p.firstQty);
     if (!context.mounted) return;
+    popAt(context);
     final m = ScaffoldMessenger.of(context);
     m.hideCurrentSnackBar();
     m.showSnackBar(
@@ -480,6 +483,7 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     try {
       await ref.read(cartProvider.notifier).setQty(widget.p.id, q, note: note.text.trim().isEmpty ? null : note.text.trim());
       if (!mounted) return;
+      if (q > 0) popAt(context);
       Navigator.pop(context);
       toast(context, q == 0 ? context.s.remove : context.s.added_to_cart);
     } catch (e) {
@@ -747,7 +751,7 @@ class PagedProductsState extends State<PagedProducts> {
         itemBuilder: (context, i) {
           if (widget.header != null && i == 0) return widget.header!;
           final k = i - extra;
-          if (k < items.length) return ProductCard(items[k]);
+          if (k < items.length) return k < 10 ? Appear(index: k, child: ProductCard(items[k])) : ProductCard(items[k]);
           if (done) return const SizedBox(height: 8);
           if (failed) {
             return Center(child: TextButton(onPressed: _more, child: Text(context.s.retry)));

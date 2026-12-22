@@ -11,6 +11,7 @@ import { errKey } from '@/lib/errors';
 import { useShopName, wordmark } from '@/lib/shop';
 import { safeNext } from '@/lib/safe-next';
 import { InstallButton } from '@/components/pwa/install';
+import { HandWrite } from '@/components/motion/hand';
 
 export default function LoginPage() {
   return <Suspense><Login /></Suspense>;
@@ -58,7 +59,10 @@ function Login() {
             <span className="tracking-[.25em] font-semibold opacity-85">{mark[1]}</span>
           </div>
         </div>
-        <p className="text-[18px] max-w-sm opacity-85">{t('login.tagline')}</p>
+        <div>
+          <HandWrite text={t('login.welcome')} delay={250} className="text-[54px] text-[#F5C27A]" />
+          <p className="text-[18px] max-w-sm opacity-85 mt-3">{t('login.tagline')}</p>
+        </div>
       </div>
       <div className="flex flex-col p-6 md:p-12">
         <div className="flex justify-end gap-1">
@@ -71,6 +75,7 @@ function Login() {
             <div className="md:hidden mb-2">
               <div className="h-display text-[40px] leading-none">{mark[0]}</div>
               <div className="text-[12px] tracking-[.25em] font-semibold text-muted mt-1">{mark[1]}</div>
+              <HandWrite text={t('login.welcome')} delay={200} className="text-[34px] text-accent mt-3" />
             </div>
             <h1 className="h-display text-[30px]">{t('login.title')}</h1>
             <Field label={t('login.email')} required>

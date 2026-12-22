@@ -67,7 +67,7 @@ export default function OrderPage({ params }: { params: Promise<{ id: string }> 
     const { error } = await sb().rpc('admin_set_booking_status', { p_id: id, p_status: to, p_remark: null });
     setBusy(false);
     if (error) return toast.error(error);
-    toast.saved(t('movedTo', { s: t(`tabs.${to}`) })); reload();
+    (to === 'confirmed' || to === 'completed' || to === 'dispatched' ? toast.party : toast.saved)(t('movedTo', { s: t(`tabs.${to}`) })); reload();
   };
   const cancel = async () => {
     const r = await confirm({ title: t('cancelTitle', { no: b.booking_no }), text: t('cancelText'), reason: t('cancelReason'), reasonRequired: true, danger: true, yes: t('cancelOrder') });
@@ -232,7 +232,7 @@ function DispatchDialog({ b, qty, challan, qtyFromChallan, challanQty, onClose, 
       p_transport: f.transport, p_vehicle: f.vehicle, p_lr: f.lr, p_sales_person: f.sales || null, p_remarks: f.remarks || null, p_document_url: doc });
     setBusy(false);
     if (error) return toast.error(error);
-    toast.saved(t('dispatched')); onDone(); onClose();
+    toast.party(t('dispatched')); onDone(); onClose();
   };
   return (
     <Dialog open onClose={onClose} title={t('dispatchTitle', { no: b.booking_no })} wide

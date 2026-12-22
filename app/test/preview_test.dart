@@ -21,7 +21,9 @@ import 'package:ameen_app/core/state/providers.dart';
 import 'package:ameen_app/core/theme/theme.dart';
 import 'package:ameen_app/core/theme/tokens.dart';
 import 'package:ameen_app/core/widgets/shell.dart';
+import 'package:ameen_app/core/widgets/motion.dart';
 import 'package:ameen_app/features/auth/auth_screens.dart';
+import 'package:ameen_app/features/auth/splash.dart';
 import 'package:ameen_app/features/bookings/bookings.dart';
 import 'package:ameen_app/features/cart/cart.dart';
 import 'package:ameen_app/features/home/home.dart';
@@ -181,6 +183,7 @@ Future<void> _loadFonts() async {
   await fam('Plex', ['$d/IBMPlexSans-Regular.ttf', '$d/IBMPlexSans-Medium.ttf', '$d/IBMPlexSans-SemiBold.ttf', '$d/IBMPlexSans-Bold.ttf']);
   await fam('JetMono', ['$d/JetBrainsMono-Medium.ttf', '$d/JetBrainsMono-Bold.ttf']);
   await fam('Mukta', ['$d/Mukta-Regular.ttf', '$d/Mukta-Medium.ttf', '$d/Mukta-Bold.ttf', '$d/Mukta-ExtraBold.ttf']);
+  await fam('Hand', ['$d/DancingScript-Bold.ttf']);
   await fam('HindGuntur', ['$d/HindGuntur-Regular.ttf', '$d/HindGuntur-Medium.ttf', '$d/HindGuntur-Bold.ttf']);
   // Lucide icon font from the package
   final cfg = jsonDecode(File('.dart_tool/package_config.json').readAsStringSync()) as Map;
@@ -194,6 +197,7 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    confettiSeed = 7;
     PackageInfo.setMockInitialValues(appName: 'x', packageName: 'x', version: '1.0.0', buildNumber: '1', buildSignature: '');
     Hive.init(Directory.systemTemp.createTempSync().path);
     prefs = await Hive.openBox('prefs');
@@ -205,12 +209,14 @@ void main() {
     };
   });
 
-  Future<void> shoot(WidgetTester tester, String name, String location, {Brightness b = Brightness.light, Locale locale = const Locale('en')}) async {
+  Future<void> shoot(WidgetTester tester, String name, String location,
+      {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Future<void> Function(WidgetTester t)? then}) async {
     tester.view.physicalSize = const Size(412 * 2, 892 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final router = GoRouter(initialLocation: location, routes: [
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
@@ -255,9 +261,10 @@ void main() {
       final ctx = tester.element(find.byType(Navigator).first);
       await Future.wait(_media.listSync().whereType<File>().where((f) => f.path.endsWith('.png')).map((f) => precacheImage(FileImage(f), ctx)));
     });
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < frames; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
+    if (then != null) await then(tester);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -265,6 +272,7 @@ void main() {
 
   testWidgets('sign in', (t) => shoot(t, 'signin', '/signin'));
   testWidgets('sign up', (t) => shoot(t, 'signup', '/signup'));
+  testWidgets('home writing', (t) => shoot(t, 'home_writing', '/home', frames: 3));
   testWidgets('home light', (t) => shoot(t, 'home_light', '/home'));
   testWidgets('home dark', (t) => shoot(t, 'home_dark', '/home', b: Brightness.dark));
   testWidgets('home hindi', (t) => shoot(t, 'home_hi', '/home', locale: const Locale('hi')));
@@ -275,4 +283,22 @@ void main() {
   testWidgets('cart', (t) => shoot(t, 'cart', '/cart'));
   testWidgets('bookings', (t) => shoot(t, 'bookings', '/bookings'));
   testWidgets('booking detail', (t) => shoot(t, 'booking_detail', '/booking/b3'));
+
+  // motion: the welcome being written, and the party poppers mid-flight
+  testWidgets('splash writing', (t) => shoot(t, 'splash_writing', '/splash', frames: 4));
+  testWidgets('splash written', (t) => shoot(t, 'splash_written', '/splash', frames: 7));
+  Future<void> party(WidgetTester t, {bool big = true}) async {
+    celebrate(t.element(find.byType(Scaffold).first), big: big);
+    for (var i = 0; i < 7; i++) {
+      await t.pump(const Duration(milliseconds: 110));
+    }
+  }
+
+  testWidgets('confetti cart', (t) => shoot(t, 'confetti_cart', '/cart', then: party));
+  testWidgets('confetti home dark', (t) => shoot(t, 'confetti_home_dark', '/home', b: Brightness.dark, then: party));
+  testWidgets('add to cart pop', (t) => shoot(t, 'add_pop', '/category/c1', then: (t) async {
+        popAt(t.element(find.byType(Scaffold).first), at: const Offset(330, 300));
+        await t.pump(const Duration(milliseconds: 90));
+        await t.pump(const Duration(milliseconds: 90));
+      }));
 }

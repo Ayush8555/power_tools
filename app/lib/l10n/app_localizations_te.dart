@@ -888,4 +888,7 @@ class STe extends S {
   @override
   String get invite_failed =>
       'ఈ ఇమెయిల్‌ను ఆహ్వానించలేకపోయాము. దీనికి ఇప్పటికే ఖాతా ఉండవచ్చు లేదా సైన్-అప్ జరుగుతూ ఉండవచ్చు.';
+
+  @override
+  String get welcome_line => 'స్వాగతం! ప్రతి పనికి సరైన టూల్';
 }

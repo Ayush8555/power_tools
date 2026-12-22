@@ -42,7 +42,7 @@ export default function PendingPage() {
   const notify = async (p: Item['products'], n: number) => {
     const { data, error } = await sb().rpc('notify_pending_back', { p_product: p.id });
     if (error) return toast.error(error);
-    toast.saved(t('notified', { n: data ?? n }));
+    toast.party(t('notified', { n: data ?? n }));
   };
   const clear = async (i: Item) => {
     const r = await confirm({ title: t('clearTitle'), text: t('clearText', { qty: i.pending_qty, code: i.products.code, shop: i.customers.firm_name || i.customers.owner_name }), danger: true, yes: t('clear') });

@@ -14,6 +14,7 @@ import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/shell.dart';
 import '../auth/auth_screens.dart';
 
@@ -563,6 +564,7 @@ class _ApplyWholesaleScreenState extends ConsumerState<ApplyWholesaleScreen> {
       await api.applyWholesale(firm.text.trim(), gstin.text.trim(), address.text.trim(), path);
       await ref.read(profileProvider.notifier).refresh();
       if (!mounted) return;
+      celebrate(context, big: false);
       toast(context, context.s.applied_wholesale(shopName(ref)));
       context.pop();
     } catch (_) {
@@ -718,7 +720,10 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
       subject.clear();
       message.clear();
       ref.invalidate(_ticketsProvider);
-      if (mounted) toast(context, s.ticket_sent);
+      if (mounted) {
+        celebrate(context, big: false);
+        toast(context, s.ticket_sent);
+      }
     } catch (_) {
       if (mounted) toast(context, s.error_generic, error: true);
     } finally {

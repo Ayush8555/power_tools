@@ -14,6 +14,7 @@ import '../data/net.dart';
 import '../state/providers.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
+import 'motion.dart';
 
 extension L10nX on BuildContext {
   S get s => S.of(this);
@@ -79,7 +80,7 @@ class BarIcon extends StatelessWidget {
                 decoration: BoxDecoration(color: c.onPrimary, shape: BoxShape.circle),
                 child: Icon(icon, size: 18, color: c.primary),
               ),
-              if (badge > 0) Positioned(right: -4, top: -4, child: CountBadge(badge)),
+              if (badge > 0) Positioned(right: -4, top: -4, child: Bump(value: badge, child: CountBadge(badge))),
               if (dot && badge == 0)
                 Positioned(
                     right: 1,
@@ -267,7 +268,7 @@ class EmptyState extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox(width: 168, height: 140, child: art),
+          Appear(offset: 22, child: SizedBox(width: 168, height: 140, child: art)),
           const SizedBox(height: 16),
           Text(title, textAlign: TextAlign.center, style: context.t.body(size: 17, weight: FontWeight.w700)),
           if (subtitle != null) ...[
@@ -421,15 +422,13 @@ class KCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return Padding(
-      padding: margin ?? EdgeInsets.zero,
-      child: Material(
-        color: c.surface,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: c.line)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
-      ),
+    final card = Material(
+      color: c.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: c.line)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
     );
+    return Padding(padding: margin ?? EdgeInsets.zero, child: onTap == null ? card : Pressable(child: card));
   }
 }
 

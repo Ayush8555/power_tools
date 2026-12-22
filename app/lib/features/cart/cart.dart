@@ -10,6 +10,7 @@ import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/product_card.dart';
 
 final cartSummaryProvider = FutureProvider.autoDispose.family<CartSummary, String?>((ref, coupon) {
@@ -236,6 +237,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   Future<void> _success(String id, dynamic no, num total) {
     final s = context.s;
     final c = context.c;
+    celebrate(context);
     return showModalBottomSheet(
       context: context,
       useRootNavigator: true, // above the floating bottom bar
@@ -245,11 +247,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              width: 76,
-              height: 76,
-              decoration: BoxDecoration(color: c.success.withValues(alpha: .14), shape: BoxShape.circle),
-              child: Icon(LucideIcons.check, size: 40, color: c.success),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.elasticOut,
+              builder: (_, v, child) => Transform.scale(scale: v, child: child),
+              child: Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(color: c.success.withValues(alpha: .14), shape: BoxShape.circle),
+                child: Icon(LucideIcons.check, size: 40, color: c.success),
+              ),
             ),
             const SizedBox(height: 16),
             Text(s.booking_done, textAlign: TextAlign.center, style: context.t.body(size: 18, weight: FontWeight.w700)),

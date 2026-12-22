@@ -16,6 +16,7 @@ import '../../core/state/providers.dart';
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/shell.dart';
 
 SupabaseClient get _sb => Supabase.instance.client;
@@ -614,7 +615,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
         pendingShopPhoto = null;
       }
       ref.invalidate(profileProvider);
-      if (mounted) context.go('/splash');
+      if (mounted) {
+        celebrate(context); // account made: a welcome party on the way in
+        context.go('/splash');
+      }
     } catch (x) {
       if (mounted) setState(() => error = authError(context, x));
     } finally {

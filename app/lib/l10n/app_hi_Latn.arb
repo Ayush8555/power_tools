@@ -272,5 +272,6 @@
   "contact": "Contact",
   "reset_password_needed": "Kuch gadbad ho gayi. Kripya \"Forgot password\" se apna password dobara banayein.",
   "invite_pending": "Invited – judne ka intezaar",
-  "invite_failed": "Is email ko invite nahi kar sake. Ho sakta hai iska pehle se account ho ya sign-up chal raha ho."
+  "invite_failed": "Is email ko invite nahi kar sake. Ho sakta hai iska pehle se account ho ya sign-up chal raha ho.",
+  "welcome_line": "Swagat hai! Har kaam ka sahi tool"
 }

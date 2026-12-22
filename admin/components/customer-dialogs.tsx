@@ -36,7 +36,7 @@ export function ApproveDialog({ c, pcs, onClose, onDone }: { c: C; pcs: PriceCat
       p_discount: Number(disc || 0), p_credit_limit: Number(credit || 0), p_note: note || null });
     setBusy(false);
     if (error) return toast.error(error);
-    toast.saved(t('approved')); onDone(); onClose();
+    toast.party(t('approved')); onDone(); onClose();
   };
   return (
     <Dialog open onClose={onClose} title={t('approveTitle', { name: c.firm_name ?? c.owner_name })}

@@ -186,7 +186,8 @@
   "enterEmailFirst": "Pehle apna email likhein.",
   "resetSent": "Naya password banane ka link aapke email par bheja hai.",
   "notAdmin": "Ye admin account nahi hai.",
-  "linkExpired": "Ye link purana ho gaya. Naya mangayein."
+  "linkExpired": "Ye link purana ho gaya. Naya mangayein.",
+  "welcome": "Welcome back!"
  },
  "profile": {
   "changePassword": "Password badlein",
@@ -253,7 +254,9 @@
   "waiting": "{n} intezaar mein",
   "addStock": "Stock add karein",
   "noneYet": "Abhi kuch nahi",
-  "missingPrice": "Kuch products ka kisi price category mein daam nahi hai:"
+  "missingPrice": "Kuch products ka kisi price category mein daam nahi hai:",
+  "welcome": "Welcome back, {name}!",
+  "welcomeSub": "Chaliye aaj dukaan ka din shaandaar banate hain."
  },
  "stock": {
   "title": "Stock aur daam",

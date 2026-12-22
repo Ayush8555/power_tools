@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/env.dart';
 import '../../core/router.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/motion.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Dark splash (PRD 6.1): the shop name slides in word by word, then the router takes over.
 class SplashScreen extends ConsumerStatefulWidget {
@@ -19,7 +21,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 1250), () {
+    Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) ref.read(splashDoneProvider.notifier).done();
     });
   }
@@ -65,6 +67,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
                 width: 120 * Curves.easeOut.transform(((a.value - .4) / .6).clamp(0, 1)),
                 height: 3,
                 color: const Color(0xFFC2410C),
+              ),
+            ),
+            const SizedBox(height: 26),
+            // the welcome writes itself, like a pen, while the app gets ready (no extra wait)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28),
+              child: HandWrite(
+                S.of(context).welcome_line,
+                textAlign: TextAlign.center,
+                delay: const Duration(milliseconds: 380),
+                duration: const Duration(milliseconds: 1050),
+                style: HandWrite.hand(const TextStyle(fontSize: 30, fontWeight: FontWeight.w700, color: AppColors.splashCream, height: 1.15)),
               ),
             ),
           ]),

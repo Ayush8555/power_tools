@@ -445,5 +445,6 @@
   "contact": "Contact",
   "reset_password_needed": "Something went wrong. Please reset your password with \"Forgot password\".",
   "invite_pending": "Invited – waiting to join",
-  "invite_failed": "Could not invite this email. It may already have an account or a sign-up in progress."
+  "invite_failed": "Could not invite this email. It may already have an account or a sign-up in progress.",
+  "welcome_line": "Welcome! The right tool for every job"
 }

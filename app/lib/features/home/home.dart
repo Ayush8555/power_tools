@@ -14,6 +14,7 @@ import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/product_card.dart';
 import '../../core/widgets/shell.dart';
 import '../products/catalogue.dart';
@@ -110,7 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: Gap.side),
                     itemCount: s.products.length,
                     separatorBuilder: (_, _) => const SizedBox(width: 10),
-                    itemBuilder: (_, i) => HomeProductCard(s.products[i]),
+                    itemBuilder: (_, i) => Appear(index: i, child: HomeProductCard(s.products[i])),
                   ),
                 ),
               ),
@@ -149,7 +150,11 @@ class _Header extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(greet, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.body(size: 13, color: c.onPrimary.withValues(alpha: .75))),
+              HandWrite(greet,
+                  id: 'home-greet',
+                  delay: const Duration(milliseconds: 150),
+                  duration: const Duration(milliseconds: 1100),
+                  style: HandWrite.hand(TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.1, color: c.onPrimary.withValues(alpha: .85)))),
               Text(p.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: context.t.section.copyWith(color: c.onPrimary, fontSize: 20)),
             ]),

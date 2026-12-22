@@ -99,3 +99,47 @@ html[lang=te] .h-display { font-weight: 700; }
 
 @keyframes toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 .toast-in { animation: toast-in .18s ease-out; }
+
+/* ---------------------------------------------------------------- motion
+   Short, GPU-only animations (opacity / transform / clip-path). None of them delays data, and all of them are
+   switched off when the computer asks for reduced motion. */
+@font-face { font-family: "Hand"; src: url("/fonts/DancingScript-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+.hand { font-family: "Hand", "Mukta", "HindGuntur", cursive; font-weight: 700; line-height: 1.15; }
+
+@keyframes hand-write { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -2% -20% 0); } }
+.hand-write { animation: hand-write var(--hw-ms, 1400ms) cubic-bezier(.45, .05, .4, 1) var(--hw-delay, 0ms) both; }
+
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-in { animation: page-in .26s cubic-bezier(.2, .7, .2, 1) both; }
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+/* stat cards and table rows arrive one after another (only the first ones wait) */
+.stagger > * { animation: rise-in .34s cubic-bezier(.2, .7, .2, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; } .stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; } .stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; } .stagger > *:nth-child(n+7) { animation-delay: 230ms; }
+table.rtable tbody tr { animation: rise-in .3s cubic-bezier(.2, .7, .2, 1) both; }
+table.rtable tbody tr:nth-child(2) { animation-delay: 25ms; } table.rtable tbody tr:nth-child(3) { animation-delay: 50ms; }
+table.rtable tbody tr:nth-child(4) { animation-delay: 75ms; } table.rtable tbody tr:nth-child(5) { animation-delay: 100ms; }
+table.rtable tbody tr:nth-child(6) { animation-delay: 125ms; } table.rtable tbody tr:nth-child(n+7) { animation-delay: 150ms; }
+
+/* cards lift a little under the pointer, buttons press in */
+.lift { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+@media (hover: hover) { .lift:hover { transform: translateY(-2px); box-shadow: 0 8px 22px -12px rgb(27 23 18 / .35); } }
+.press { transition-property: color, background-color, border-color, opacity, transform; transition-duration: .15s; }
+.press:active:not(:disabled) { transform: scale(.96); }
+
+@keyframes dialog-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+dialog[open] { animation: dialog-in .22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+dialog[open]::backdrop { animation: fade-in .2s ease; }
+
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.bump { animation: bump .45s cubic-bezier(.3, 1.6, .5, 1); }
+
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.float { animation: float 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

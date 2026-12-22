@@ -885,4 +885,7 @@ class SEn extends S {
   @override
   String get invite_failed =>
       'Could not invite this email. It may already have an account or a sign-up in progress.';
+
+  @override
+  String get welcome_line => 'Welcome! The right tool for every job';
 }

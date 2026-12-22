@@ -82,7 +82,7 @@ function CouponDialog({ row, onClose, onSaved }: { row: Partial<Coupon>; onClose
     const { error } = r.id ? await sb().from('coupons').update(rec).eq('id', r.id) : await sb().from('coupons').insert(rec);
     setBusy(false);
     if (error) return error.code === '23505' ? setErrs({ code: t('v.taken') }) : toast.error(error);
-    toast.saved(); onSaved();
+    (r.id ? toast.saved : toast.party)(); onSaved();
   };
   return (
     <Dialog open onClose={onClose} title={r.id ? t('edit') : t('add')} footer={<><Button variant="outline" onClick={onClose}>{t('cancel')}</Button><Button busy={busy} onClick={save}>{t('save')}</Button></>}>

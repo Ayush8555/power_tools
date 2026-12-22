@@ -3,10 +3,13 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { useTranslations } from 'next-intl';
 import { CheckCircle2, AlertCircle, X } from 'lucide-react';
 import { errKey } from '@/lib/errors';
+import { celebrate, pop } from '@/lib/party';
 
 type Toast = { id: number; text: string; kind: 'ok' | 'err' | 'info'; action?: { label: string; href: string } };
 type Api = {
   saved: (text?: string) => void;
+  /** a save worth a party: confetti poppers with the message */
+  party: (text?: string) => void;
   error: (e: unknown) => void;
   info: (text: string, action?: Toast['action']) => void;
 };
@@ -22,7 +25,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setTimeout(() => setList((l) => l.filter((y) => y.id !== id)), ms);
   }, []);
   const api: Api = {
-    saved: (text) => push({ text: text ?? t('common.saved'), kind: 'ok' }),
+    saved: (text) => {
+      push({ text: text ?? t('common.saved'), kind: 'ok' });
+      // a little pop where the message shows (bottom right on a laptop, bottom middle on a phone)
+      const phone = window.innerWidth < 768;
+      pop(phone ? .5 : 1 - 180 / window.innerWidth, phone ? 1 - 110 / window.innerHeight : 1 - 60 / window.innerHeight);
+    },
+    party: (text) => { push({ text: text ?? t('common.saved'), kind: 'ok' }, 4500); celebrate(); },
     error: (e) => { const k = errKey(e); push({ text: t(`err.${k.key}`, k.values ?? {}), kind: 'err' }, 6000); },
     info: (text, action) => push({ text, kind: 'info', action }, 8000),
   };
@@ -31,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="fixed z-[100] bottom-20 md:bottom-6 right-4 left-4 md:left-auto flex flex-col gap-2 items-end pointer-events-none" aria-live="polite">
         {list.map((x) => (
-          <div key={x.id} className={`toast-in pointer-events-auto flex items-center gap-3 rounded-card px-4 py-3 min-w-[260px] max-w-[420px] text-[15px] font-medium border ${
+          <div key={x.id} className={`toast-in pointer-events-auto shadow-lg flex items-center gap-3 rounded-card px-4 py-3 min-w-[260px] max-w-[420px] text-[15px] font-medium border ${
             x.kind === 'ok' ? 'bg-success text-on-primary border-success' : x.kind === 'err' ? 'bg-danger text-on-primary border-danger' : 'bg-primary text-on-primary border-primary'}`}>
             {x.kind === 'ok' ? <CheckCircle2 size={20} /> : x.kind === 'err' ? <AlertCircle size={20} /> : null}
             <span className="flex-1">{x.text}</span>

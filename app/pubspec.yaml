@@ -67,6 +67,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/IBMPlexSans-Bold.ttf
           weight: 700
+    - family: Hand
+      fonts:
+        - asset: assets/fonts/DancingScript-Bold.ttf
+          weight: 700
     - family: JetMono
       fonts:
         - asset: assets/fonts/JetBrainsMono-Medium.ttf

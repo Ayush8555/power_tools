@@ -113,7 +113,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
               <n.icon size={20} strokeWidth={1.8} />
               <span className="flex-1 truncate">{t(n.key)}</span>
               {badge(n) > 0 && (
-                <span className={cx('text-xs font-bold rounded-chip px-2 py-0.5 num', n.badge === 'requests' ? 'bg-danger text-white' : 'bg-accent-strong text-white')}>{badge(n)}</span>
+                <span key={badge(n)} className={cx('bump text-xs font-bold rounded-chip px-2 py-0.5 num', n.badge === 'requests' ? 'bg-danger text-white' : 'bg-accent-strong text-white')}>{badge(n)}</span>
               )}
             </Link>
           ))}
@@ -124,7 +124,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar me={me} title={current ? t(current.key) : ''} bellTick={bellTick} onMenu={() => setMore(true)} />
         <main className="flex-1 px-4 md:px-8 py-5 md:py-7 pb-28 md:pb-10 max-w-[1400px] w-full mx-auto">
-          {pathAllowed(me.role, path) ? children : (
+          {pathAllowed(me.role, path) ? <div key={path} className="page-in">{children}</div> : (
             <div role="alert" className="mt-16 mx-auto max-w-md text-center grid gap-3 justify-items-center">
               <ShieldCheck size={40} className="text-muted" />
               <p className="text-[17px] font-semibold">{tAll('err.not_allowed')}</p>
@@ -142,7 +142,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
             active(n.href) ? 'bg-primary text-on-primary' : 'text-muted')}>
             <n.icon size={22} strokeWidth={1.8} />
             <span className="truncate max-w-full px-1">{t(n.key)}</span>
-            {badge(n) > 0 && <span className="absolute top-1 right-3 bg-danger text-white text-[10px] rounded-chip px-1.5 num">{badge(n)}</span>}
+            {badge(n) > 0 && <span key={badge(n)} className="bump absolute top-1 right-3 bg-danger text-white text-[10px] rounded-chip px-1.5 num">{badge(n)}</span>}
           </Link>
         ))}
         <button onClick={() => setMore(true)} className="flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-muted m-1 relative">
