@@ -128,6 +128,10 @@ services:
       PGRST_DB_SCHEMAS: public
       PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
       PGRST_DB_MAX_ROWS: 1000
+      # When many people open the app at the same moment (say, right after an offer push), requests wait up to 30 s
+      # for a free database connection instead of failing after 10 s. Load test: the first minute of 1000-1200 users
+      # gave "busy" errors with 10 s, none once the wait was longer.
+      PGRST_DB_POOL_ACQUISITION_TIMEOUT: 30
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: ${JWT_SECRET}
       PGRST_APP_SETTINGS_JWT_EXP: 3600

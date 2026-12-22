@@ -241,6 +241,12 @@ These are the choices made where the PRD left room, or where the obvious way had
     `send-push` sends pages of 500, 20 at a time, at most 10 000 per run, and saves its place (`push_after`); the next
     run (cron, every 2 minutes) carries on. A broadcast to 50 000 phones takes about 10 minutes. A row stays "queued"
     while it is being sent; "Don't send" in the panel stops it after the current page.
+  - Finding who gets a push used one query with "this customer OR the audience", which Postgres cannot answer by
+    index: every order update read all 50 000 customers (10% of database time in the load test). 0032 splits
+    personal rows from broadcasts; a personal row now takes 0.5 ms instead of 114 ms. Same devices (618 rows compared).
+  - The data API waits up to 30 s for a free database connection (`PGRST_DB_POOL_ACQUISITION_TIMEOUT`, default 10 s).
+    All "busy" (504) errors in the load test came in the first 1-2 minutes, when 1000-1200 people opened the app at
+    once (as after an offer push); with the longer wait they are served a little later instead of failing.
 
 ## Known dependency warnings (`npm audit`)
 
