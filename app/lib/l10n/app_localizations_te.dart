@@ -200,6 +200,13 @@ class STe extends S {
   String get retry => 'మళ్లీ ప్రయత్నించండి';
 
   @override
+  String get slow_net => 'ఇంటర్నెట్ నెమ్మదిగా ఉంది, మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get booking_unsure =>
+      'బుకింగ్ సమయంలో కనెక్షన్ తెగిపోయింది. మళ్లీ బుక్ చేసే ముందు “నా బుకింగ్‌లు” చూడండి.';
+
+  @override
   String get close => 'మూసివేయండి';
 
   @override

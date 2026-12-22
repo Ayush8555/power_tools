@@ -61,12 +61,15 @@ svc_url() { # http://<container ip>:<port> of a service, reachable from this ser
   printf 'http://%s:%s' "$ip" "$2"
 }
 
-# Product and category pictures the catalogue (0015) points at: media/seed/*.png
+# Category pictures the catalogue points at: media/seed/*.webp (0033; small for slow phone lines) and the
+# original *.png (0015)
 upload_seed_media() {
-  local url key f n=0; url="$(svc_url storage 5000)"; key="$(envget SERVICE_ROLE_KEY)"
-  for f in "$REPO"/supabase/seed-media/*.png; do
+  local url key f n=0 type; url="$(svc_url storage 5000)"; key="$(envget SERVICE_ROLE_KEY)"
+  for f in "$REPO"/supabase/seed-media/*.png "$REPO"/supabase/seed-media/*.webp; do
+    [ -f "$f" ] || continue
+    case "$f" in *.webp) type=image/webp ;; *) type=image/png ;; esac
     curl -fsS --noproxy "*" -o /dev/null -X POST "$url/object/media/seed/$(basename "$f")" \
-      -H "Authorization: Bearer $key" -H "apikey: $key" -H "x-upsert: true" -H "Content-Type: image/png" \
+      -H "Authorization: Bearer $key" -H "apikey: $key" -H "x-upsert: true" -H "Content-Type: $type" \
       --data-binary "@$f" || die "Could not upload $(basename "$f")"
     n=$((n + 1))
   done

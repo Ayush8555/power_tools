@@ -475,6 +475,18 @@ abstract class S {
   /// **'Retry'**
   String get retry;
 
+  /// No description provided for @slow_net.
+  ///
+  /// In en, this message translates to:
+  /// **'Internet is slow. Please try again.'**
+  String get slow_net;
+
+  /// No description provided for @booking_unsure.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection dropped while booking. Please check My Bookings before booking again.'**
+  String get booking_unsure;
+
   /// No description provided for @close.
   ///
   /// In en, this message translates to:

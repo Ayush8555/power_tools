@@ -123,6 +123,7 @@ String authError(BuildContext context, Object e) {
   if (m.contains('already registered') || m.contains('already been registered') || m.contains('exists')) return s.email_in_use;
   if (m.contains('expired') || m.contains('invalid') && m.contains('otp') || m.contains('token')) return s.wrong_otp;
   if (m.contains('rate') || m.contains('too many') || m.contains('seconds')) return s.too_many_tries;
+  if (m.contains('timeoutexception')) return s.slow_net;
   if (m.contains('socket') || m.contains('network') || m.contains('host lookup')) return s.offline;
   return s.error_generic;
 }
@@ -877,6 +878,9 @@ class WaitingScreen extends ConsumerWidget {
 
 final _settingsProvider = FutureProvider<Map<String, dynamic>>((ref) => ref.read(apiProvider).publicSettings());
 final publicSettingsProvider = _settingsProvider;
+
+/// Settings with the policy texts, fetched only when a policy page opens.
+final policyTextsProvider = FutureProvider<Map<String, dynamic>>((ref) => ref.read(apiProvider).publicSettings(full: true));
 
 /// Shop name as the owner set it in the admin panel (Settings), or the build-time brand until it loads.
 String shopName(WidgetRef ref) {

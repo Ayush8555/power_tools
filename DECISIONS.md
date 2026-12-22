@@ -253,6 +253,27 @@ These are the choices made where the PRD left room, or where the obvious way had
     19 ms to 2 ms, and the last 3 "busy" errors disappeared (0 errors at 1500). Private buckets never pass through it.
     The cache lives in its own Docker volume, is not backed up, and can be deleted any time.
 
+## Slow mobile internet
+
+Tested with the customer app in a browser behind a line simulator (only the server traffic is slowed, as on a phone
+where the app is installed): fast, 3G (300 ms, 1.6/0.75 Mbit/s), slow 3G (400 ms, 0.4/0.4 Mbit/s) and 2G
+(800 ms, 0.24/0.12 Mbit/s), on the 50 000-customer test database.
+
+- Less data on every open (0033): Home and the start-up check carried the privacy policy, terms and "about us" in
+  every language (~25 KB compressed of the ~27 KB Home answer). `public_settings(false)` leaves them out; only the
+  policy pages ask for them. `public_settings()` with no argument is unchanged for the panel, website and older apps.
+- The catalogue's category pictures (seed/) are 300 px WebP instead of 600 px PNG: 838 KB -> 176 KB for all 33,
+  ~110 KB -> ~22 KB for the four on Home. The PNGs stay uploaded for anything still pointing at them.
+- The app opens from what it saw last: Home (already), the profile, and the maintenance / force-update check now show
+  the saved answer at once and refresh behind it. A first open waits at most 6 s for that check.
+- No endless spinner: every database call fails after 15 s without an answer, or a 15 s pause in the middle of one,
+  and the screen says "Internet is slow" with Retry (`core/data/net.dart`). A slow line that keeps sending is never
+  cut. Photo uploads and documents are left without this limit. Reads are retried once, not three times, so a stalled
+  line shows its message in ~30 s instead of over a minute.
+- A booking whose answer is lost (the line drops after the server saved it): the app looks for a booking made in the
+  last 3 minutes with the same total before saying anything. If it is there the customer sees the usual success
+  screen; if not, they are asked to check My Bookings before booking again. Tested: exactly one booking every time.
+
 ## Known dependency warnings (`npm audit`)
 
 Checked on 20 Dec 2026. `package.json` `overrides` move exceljs's `unzipper` (0.12) and `uuid` (11) to fixed versions, which removed the high-severity warnings.

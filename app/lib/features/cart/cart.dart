@@ -184,6 +184,25 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     } catch (e) {
       if (!mounted) return;
       final msg = e.toString();
+      if (_isNetwork(msg)) {
+        // The answer may have been lost after the booking was saved: look before saying it failed, so the customer
+        // never books the same cart twice.
+        final b = await _bookingJustPlaced(m.total);
+        if (!mounted) return;
+        await ref.read(cartProvider.notifier).reload().catchError((_) {});
+        if (b != null) {
+          note.clear();
+          couponCtl.clear();
+          coupon = null;
+          ref.read(homeProvider.notifier).refresh();
+          if (!mounted) return;
+          HapticFeedback.mediumImpact();
+          await _success(b.id, b.no, b.total);
+        } else if (mounted) {
+          toast(context, s.booking_unsure, error: true);
+        }
+        return;
+      }
       if (msg.contains('price')) {
         toast(context, s.prices_updated);
         ref.invalidate(cartProvider);
@@ -196,6 +215,22 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     } finally {
       if (mounted) setState(() => placing = false);
     }
+  }
+
+  static bool _isNetwork(String m) =>
+      m.contains('TimeoutException') || m.contains('SocketException') || m.contains('ClientException') || m.contains('Failed host lookup');
+
+  /// The booking this cart just became, if the server saved it (a few tries while the line recovers).
+  Future<Booking?> _bookingJustPlaced(num total) async {
+    for (var i = 0; i < 4; i++) {
+      try {
+        final b = await ref.read(apiProvider).latestBooking(within: const Duration(minutes: 3));
+        return b != null && (b.total - total).abs() < 1 ? b : null;
+      } catch (_) {
+        await Future.delayed(Duration(seconds: 2 + i * 2));
+      }
+    }
+    return null;
   }
 
   Future<void> _success(String id, dynamic no, num total) {

@@ -63,6 +63,8 @@
   "cart_empty": "Aapka cart khaali hai",
   "offline": "Aap offline hain",
   "retry": "Dobara try karein",
+  "slow_net": "Internet dheema hai, dobara try karein.",
+  "booking_unsure": "Booking ke waqt connection toot gaya. Dobara book karne se pehle “Meri Bookings” mein dekh lein.",
   "close": "Band karein",
   "greet_namaste": "Namaste, {name}",
   "greet_salam": "Assalamu Alaikum, {name}",

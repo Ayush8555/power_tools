@@ -157,7 +157,7 @@ Phir 10–15 minute rukna. Script khud ye sab karegi:
 - Docker, firewall (sirf 22, 80, 443 khule) aur 2 GB swap,
 - saare password aur keys khud banana (sirf server par: `/opt/madina-data/.env`),
 - database, login, photos, live updates aur server functions chalu karna,
-- saari database migrations (0001 se 0032: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
+- saari database migrations (0001 se 0033: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
 - HTTPS certificate (Let's Encrypt),
 - roz raat 2:30 baje backup,
 - owner login,
@@ -232,7 +232,7 @@ base64 -i madina-upload.jks | pbcopy
 ### 6.1 "VPS deploy" button check karo ☐
 1. GitHub → repo → **Actions** tab. Pehli baar ho to "I understand my workflows, go ahead and enable them" dabao.
 2. Left mein **VPS deploy** → **Run workflow** → branch `main` → **Run workflow**.
-3. 5–10 minute. Hara ✅ aana chahiye. Log mein "database changes: 0 new, 32 already there" aur "Done" dikhega.
+3. 5–10 minute. Hara ✅ aana chahiye. Log mein "database changes: 0 new, 33 already there" aur "Done" dikhega.
 
 ---
 
@@ -405,6 +405,17 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-p
 RAM kabhi 2.2 GB se upar nahi gayi; CPU pehle bharta hai. Catalogue ki photos ek photo-cache se jaati hain (pehli baar ke baad seedhe disk se), isliye unka bojh na ke barabar hai. Shared CPU wale VPS par ~600 log ek saath maan ke chalo (ye roz ke hazaaron customers hote hain; 50,000 registered customers mein se ek waqt par itne kam hi hote hain). Bada karne ka time: server par `docker stats --no-stream` mein CPU lagataar 70%+ rahe to agla plan (4 CPU / 8 GB) lo; data wahi rehta hai.
 
 Sabko ek saath offer bhejna (50,000 phone) ~10 minute mein poora hota hai: panel mein us message ka status tab tak "queued" dikhega, phir "sent".
+
+### Dheema internet (2G / 3G)
+
+App ko 4 tarah ki line pe check kiya gaya (tez, 3G, slow 3G, 2G):
+- App dobara kholne par Home har line pe ~2 second mein dikhta hai (pichhla dekha hua turant, naya peeche se aata hai).
+- 2G par bhi login, search, product, cart aur booking — har kaam 2–5 second mein.
+- Line atak jaaye to app hamesha ghoomta nahi rehta: ~30 second mein "Internet dheema hai" aur Retry dikhta hai.
+- Booking ke waqt net toot jaaye to app khud dekh leta hai ki booking ban gayi ya nahi — **ek hi booking banti hai**, kabhi do nahi.
+- Net bilkul na ho to bhi app khulta hai (pichhla data dikhta hai); booking ke liye net chahiye, ye saaf likha aata hai.
+
+Server wale sudhaar `update.sh` se aa jaate hain; app wale naye app build (AAB/APK, step 9) ke saath phone tak pahunchte hain.
 
 ---
 

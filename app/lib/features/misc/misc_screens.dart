@@ -21,12 +21,12 @@ class PolicyPage extends ConsumerWidget {
     final s = context.s;
     final lang = ref.watch(langProvider);
     final title = switch (keyName) { 'privacy_policy' => s.privacy_policy, 'terms' => s.terms, _ => s.about_us };
-    final async = ref.watch(publicSettingsProvider);
+    final async = ref.watch(policyTextsProvider);
     return Scaffold(
       appBar: KAppBar(title: title),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => ErrorRetry(onRetry: () => ref.invalidate(publicSettingsProvider)),
+        error: (_, _) => ErrorRetry(onRetry: () => ref.invalidate(policyTextsProvider)),
         data: (st) {
           final m = st[keyName];
           final k = lang == 'hi_Latn' ? 'hil' : lang;

@@ -12,6 +12,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'core/data/net.dart';
 import 'core/env.dart';
 import 'core/router.dart';
 import 'core/services/push.dart';
@@ -28,7 +29,13 @@ Future<void> main() async {
   await Hive.initFlutter();
   prefs = await Hive.openBox('prefs');
   await initializeDateFormatting();
-  await Supabase.initialize(url: Env.supabaseUrl, anonKey: Env.supabaseAnonKey);
+  await Supabase.initialize(
+    url: Env.supabaseUrl,
+    anonKey: Env.supabaseAnonKey,
+    httpClient: TimeLimitClient(),
+    // a failed read is tried once more (a short drop); more tries would keep a stalled line spinning for a minute
+    postgrestOptions: const PostgrestClientOptions(retryCount: 1),
+  );
   if (!kIsWeb) {
     try {
       await Firebase.initializeApp();

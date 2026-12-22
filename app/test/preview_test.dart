@@ -132,7 +132,7 @@ class FakeApi extends Api {
   @override
   Future<Product?> detail(String id) async => Product(_products.firstWhere((p) => p['id'] == id));
   @override
-  Future<Map<String, dynamic>> publicSettings() async => {'support_phone': '+910000000000'};
+  Future<Map<String, dynamic>> publicSettings({bool full = false}) async => {'support_phone': '+910000000000'};
 }
 
 class _Profile extends ProfileNotifier {

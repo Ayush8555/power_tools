@@ -200,6 +200,13 @@ class SEn extends S {
   String get retry => 'Retry';
 
   @override
+  String get slow_net => 'Internet is slow. Please try again.';
+
+  @override
+  String get booking_unsure =>
+      'The connection dropped while booking. Please check My Bookings before booking again.';
+
+  @override
   String get close => 'Close';
 
   @override

@@ -25,8 +25,10 @@ class Api {
     return r == null ? null : Profile(Map<String, dynamic>.from(r as Map));
   }
 
-  Future<Map<String, dynamic>> publicSettings() async =>
-      Map<String, dynamic>.from((await db.rpc('public_settings')) as Map? ?? {});
+  /// Shop settings. [full] adds the long policy texts (privacy, terms, about us), which only the policy pages need:
+  /// leaving them out keeps every app open small on a slow line.
+  Future<Map<String, dynamic>> publicSettings({bool full = false}) async =>
+      Map<String, dynamic>.from((await db.rpc('public_settings', params: {'p_full': full})) as Map? ?? {});
 
   Future<void> updateSettings({String? language, String? photoUrl, bool? offersPush}) =>
       db.rpc('update_my_settings', params: {'p_language': language, 'p_photo_url': photoUrl, 'p_offers_push': offersPush});
@@ -118,6 +120,14 @@ class Api {
     q = open ? q.not('status', 'in', '("completed","cancelled")') : q.inFilter('status', ['completed', 'cancelled']);
     final r = await q.order('placed_at', ascending: false).range(page * pageSize, page * pageSize + pageSize - 1);
     return (r as List).map((e) => Booking(Map<String, dynamic>.from(e))).toList();
+  }
+
+  /// The caller's newest booking placed in the last few minutes, if any.
+  Future<Booking?> latestBooking({Duration within = const Duration(minutes: 5)}) async {
+    final since = DateTime.now().toUtc().subtract(within).toIso8601String();
+    final r = await db.from('v_my_bookings').select().gte('placed_at', since).order('placed_at', ascending: false).limit(1);
+    final l = r as List;
+    return l.isEmpty ? null : Booking(Map<String, dynamic>.from(l.first as Map));
   }
 
   Future<Booking?> booking(String id) async {

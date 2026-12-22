@@ -3,12 +3,15 @@ import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../data/media.dart';
+import '../data/net.dart';
+import '../state/providers.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 
@@ -282,15 +285,17 @@ class EmptyState extends StatelessWidget {
 }
 
 /// Error with a Retry button.
-class ErrorRetry extends StatelessWidget {
+class ErrorRetry extends ConsumerWidget {
   const ErrorRetry({super.key, required this.onRetry, this.offline = false});
   final VoidCallback onRetry;
   final bool offline;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // say why: no internet, a line too slow to answer, or something else
+    final noNet = offline || !(ref.watch(onlineProvider).value ?? true);
     return EmptyState(
       art: Art.offline(context),
-      title: offline ? context.s.offline : context.s.error_generic,
+      title: noNet ? context.s.offline : lineWasSlow ? context.s.slow_net : context.s.error_generic,
       action: context.s.retry,
       onAction: onRetry,
     );

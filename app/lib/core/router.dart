@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,17 +30,28 @@ class SplashDone extends Notifier<bool> {
 
 final splashDoneProvider = NotifierProvider<SplashDone, bool>(SplashDone.new);
 
-/// Force update / maintenance, read once at start from public settings (PRD 6.20).
-final gateProvider = FutureProvider<String?>((ref) async {
-  try {
-    final s = await ref.read(apiProvider).publicSettings();
+/// Force update / maintenance, from public settings (PRD 6.20). The last known answer opens the app at once; the
+/// server's fresh answer follows and moves the app to the update or maintenance screen if that changed. With no
+/// saved answer (first open) the splash waits up to 6 s, so a slow line never keeps the app closed.
+final gateProvider = StreamProvider<String?>((ref) async* {
+  final info = await PackageInfo.fromPlatform();
+  String? decide(Map s) {
     final msg = (s['maintenance_message'] as String?)?.trim() ?? '';
     if (msg.isNotEmpty) return 'maintenance';
     final min = (s['min_app_version'] as String?) ?? '0.0.0';
-    final info = await PackageInfo.fromPlatform();
-    if (_older(info.version, min)) return 'update';
-  } catch (_) {/* offline: let the cached app open */}
-  return null;
+    return _older(info.version, min) ? 'update' : null;
+  }
+
+  final saved = prefs.get('gate') as String?;
+  if (saved != null) yield decide(jsonDecode(saved) as Map);
+  try {
+    final s = await ref.read(apiProvider).publicSettings().timeout(Duration(seconds: saved != null ? 15 : 6));
+    final keep = {'maintenance_message': s['maintenance_message'], 'min_app_version': s['min_app_version']};
+    await prefs.put('gate', jsonEncode(keep));
+    yield decide(keep);
+  } catch (_) {
+    if (saved == null) yield null; // offline or slow on the first open: let the app open
+  }
 });
 
 bool _older(String have, String need) {

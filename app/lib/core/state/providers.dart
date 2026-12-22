@@ -75,19 +75,39 @@ class ProfileNotifier extends AsyncNotifier<Profile?> {
   Future<Profile?> build() async {
     ref.watch(authProvider);
     if (Supabase.instance.client.auth.currentSession == null) return null;
-    final cached = prefs.get('profile') as String?;
+    final uid = Supabase.instance.client.auth.currentUser?.id;
+    final raw = prefs.get('profile') as String?;
+    // Only this login's own saved profile (another account may have used the phone before).
+    final cached = raw != null && uid != null && prefs.get('profile_uid') == uid
+        ? Profile(Map<String, dynamic>.from(jsonDecode(raw) as Map))
+        : null;
+    if (cached != null && !state.hasValue) {
+      // Open at once with the last known profile; the fresh one replaces it when it arrives (slow line or offline).
+      Future.microtask(_refreshQuietly);
+      return cached;
+    }
     try {
-      final p = await ref.read(apiProvider).profile();
-      if (p != null) {
-        await prefs.put('profile', jsonEncode(p.j));
-        _syncLanguage(p);
-      }
-      return p;
+      return await _fetch(uid);
     } catch (_) {
-      // offline: open with the last known profile
-      if (cached != null) return Profile(Map<String, dynamic>.from(jsonDecode(cached) as Map));
+      if (cached != null) return cached;
       rethrow;
     }
+  }
+
+  Future<Profile?> _fetch(String? uid) async {
+    final p = await ref.read(apiProvider).profile();
+    if (p != null) {
+      await prefs.put('profile', jsonEncode(p.j));
+      await prefs.put('profile_uid', uid);
+      _syncLanguage(p);
+    }
+    return p;
+  }
+
+  Future<void> _refreshQuietly() async {
+    try {
+      state = AsyncData(await _fetch(Supabase.instance.client.auth.currentUser?.id));
+    } catch (_) {/* stay on the saved profile */}
   }
 
   Future<void> refresh() async {

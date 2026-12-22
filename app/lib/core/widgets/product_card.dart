@@ -327,6 +327,7 @@ Future<void> quickAdd(BuildContext context, WidgetRef ref, Product p) async {
 String apiError(BuildContext context, Object e, {String code = '', int n = 0}) {
   final s = context.s;
   final m = e.toString();
+  if (m.contains('TimeoutException')) return s.slow_net;
   if (m.contains('SocketException') || m.contains('Failed host lookup') || m.contains('ClientException')) return s.offline;
   // server errors look like "min_qty:00001:5", "not_enough_stock:00001"
   final x = RegExp(r'(item_unavailable|min_qty|not_enough_stock|min_order_value):([^:\s",}]+)(?::(\d+))?').firstMatch(m);

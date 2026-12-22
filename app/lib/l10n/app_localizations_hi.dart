@@ -200,6 +200,13 @@ class SHi extends S {
   String get retry => 'फिर से कोशिश करें';
 
   @override
+  String get slow_net => 'इंटरनेट धीमा है, फिर से कोशिश करें।';
+
+  @override
+  String get booking_unsure =>
+      'बुकिंग के समय कनेक्शन टूट गया। दोबारा बुक करने से पहले “मेरी बुकिंग” में देख लें।';
+
+  @override
   String get close => 'बंद करें';
 
   @override
@@ -1073,6 +1080,13 @@ class SHiLatn extends SHi {
 
   @override
   String get retry => 'Dobara try karein';
+
+  @override
+  String get slow_net => 'Internet dheema hai, dobara try karein.';
+
+  @override
+  String get booking_unsure =>
+      'Booking ke waqt connection toot gaya. Dobara book karne se pehle “Meri Bookings” mein dekh lein.';
 
   @override
   String get close => 'Band karein';

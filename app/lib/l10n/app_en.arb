@@ -63,6 +63,8 @@
   "cart_empty": "Your cart is empty",
   "offline": "You are offline",
   "retry": "Retry",
+  "slow_net": "Internet is slow. Please try again.",
+  "booking_unsure": "The connection dropped while booking. Please check My Bookings before booking again.",
   "close": "Close",
   "greet_namaste": "Namaste, {name}",
   "@greet_namaste": {
