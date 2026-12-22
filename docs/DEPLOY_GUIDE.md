@@ -400,7 +400,7 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-p
 | 500 tak | Bahut tez, koi error nahi (95% jawab 1/10 second se kam) |
 | ~800–1000 | Sab theek, koi error nahi (95% jawab ~⅓ second mein) |
 | ~1200 | Koi error nahi; par jab sab ek saath app kholte hain (jaise offer push ke baad) to pehle 1–2 minute jawab kuch second tak le sakta hai |
-| 1500+ | Test nahi kiya: is had tak pahuncho to bada plan lo |
+| ~1500 | Server full (CPU 100%): chal jata hai, par sabke ek saath kholne par shuru ke minute mein ~68,000 mein se 3 request "dobara try karo" aur jawab 3–8 second tak. Is had tak pahuncho to 4 CPU / 8 GB plan lo |
 
 RAM kabhi 2.2 GB se upar nahi gayi; CPU pehle bharta hai. Shared CPU wale VPS par ~600 log ek saath maan ke chalo (ye roz ke hazaaron customers hote hain; 50,000 registered customers mein se ek waqt par itne kam hi hote hain). Bada karne ka time: server par `docker stats --no-stream` mein CPU lagataar 70%+ rahe to agla plan (4 CPU / 8 GB) lo; data wahi rehta hai.
 
