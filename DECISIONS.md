@@ -247,6 +247,11 @@ These are the choices made where the PRD left room, or where the obvious way had
   - The data API waits up to 30 s for a free database connection (`PGRST_DB_POOL_ACQUISITION_TIMEOUT`, default 10 s).
     All "busy" (504) errors in the load test came in the first 1-2 minutes, when 1000-1200 people opened the app at
     once (as after an offer push); with the longer wait they are served a little later instead of failing.
+  - Public catalogue photos (bucket `media`) go through an nginx photo cache (`photocache`, `photo-cache.conf`)
+    instead of the storage service every time. The panel names every upload anew, so a photo never changes under one
+    address and caching is safe. At 1500 users the storage service went from ~30% of the CPU to ~2%, photos from
+    19 ms to 2 ms, and the last 3 "busy" errors disappeared (0 errors at 1500). Private buckets never pass through it.
+    The cache lives in its own Docker volume, is not backed up, and can be deleted any time.
 
 ## Known dependency warnings (`npm audit`)
 

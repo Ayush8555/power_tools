@@ -75,10 +75,23 @@
 		request_body {
 			max_size 12MB
 		}
-		reverse_proxy storage:5000 {
-			header_up X-Forwarded-Prefix /storage/v1
-			header_down -Access-Control-Allow-Origin
-			header_down -Access-Control-Allow-Credentials
+		# Public catalogue photos come from the photo cache (photo-cache.conf); everything else from storage.
+		@photos {
+			method GET HEAD
+			path /object/public/media/*
+		}
+		handle @photos {
+			reverse_proxy photocache:8080 {
+				header_down -Access-Control-Allow-Origin
+				header_down -Access-Control-Allow-Credentials
+			}
+		}
+		handle {
+			reverse_proxy storage:5000 {
+				header_up X-Forwarded-Prefix /storage/v1
+				header_down -Access-Control-Allow-Origin
+				header_down -Access-Control-Allow-Credentials
+			}
 		}
 	}
 	# Live updates: /realtime/v1/websocket → realtime /socket/websocket. The "realtime-dev" tenant comes from the Host name.

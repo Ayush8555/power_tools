@@ -196,6 +196,16 @@ services:
     volumes:
       - ${DATA_DIR}/storage:/var/lib/storage
 
+  # ----------------------------------------------------------------- photo cache (public catalogue photos, see photo-cache.conf)
+  photocache:
+    image: nginx:1.29-alpine
+    restart: unless-stopped
+    logging: *logging
+    depends_on: [storage]
+    volumes:
+      - ./photo-cache.conf:/etc/nginx/conf.d/default.conf:ro
+      - photo-cache:/var/cache/nginx/photos
+
   # ----------------------------------------------------------------- server functions (push, emails, staff invite, documents)
   functions:
     image: supabase/edge-runtime:v1.79.2
@@ -269,3 +279,4 @@ services:
 
 volumes:
   db-config:
+  photo-cache:   # can be deleted any time: photos are fetched again

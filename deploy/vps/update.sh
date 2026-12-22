@@ -26,7 +26,7 @@ fi
 
 say "Starting everything"
 dc up -d --remove-orphans
-services=(db auth storage rest realtime functions caddy); panel_here && services+=(admin)
+services=(db auth storage photocache rest realtime functions caddy); panel_here && services+=(admin)
 wait_healthy "${services[@]}"
 reload_caddy
 wait_tables
@@ -38,7 +38,7 @@ link_functions
 say "Catalogue pictures"
 upload_seed_media
 
-dc restart functions >/dev/null    # pick up new function code
+dc restart functions photocache >/dev/null    # pick up new function code and photo cache settings
 docker image prune -f >/dev/null 2>&1 || true
 
 api="$(envget API_DOMAIN)"; panel="$(envget PANEL_URL)"
