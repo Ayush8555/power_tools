@@ -29,6 +29,8 @@ if [ -z "${SKIP_SYSTEM:-}" ]; then
   say "Server basics: time zone, packages, Docker, firewall"
   timedatectl set-timezone Asia/Kolkata 2>/dev/null || true
   export DEBIAN_FRONTEND=noninteractive
+  # A new server installs its own security updates for the first minutes: wait for them instead of failing
+  echo 'DPkg::Lock::Timeout "900";' > /etc/apt/apt.conf.d/90madina-wait-for-lock
   apt-get update -qq
   apt-get install -y -qq git curl openssl python3 ufw ca-certificates cron openssh-client >/dev/null
   command -v docker >/dev/null || curl -fsSL https://get.docker.com | sh
