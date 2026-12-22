@@ -13,7 +13,7 @@ import '../../core/widgets/basics.dart';
 import '../../core/widgets/product_card.dart';
 
 final cartSummaryProvider = FutureProvider.autoDispose.family<CartSummary, String?>((ref, coupon) {
-  ref.watch(cartProvider);
+  ref.watch(cartSavedProvider);
   return ref.read(apiProvider).cartSummary(coupon: coupon);
 });
 

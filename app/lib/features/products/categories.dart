@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +14,26 @@ import '../../core/widgets/basics.dart';
 import '../../core/widgets/product_card.dart';
 import 'catalogue.dart';
 
-final categoryTreeProvider = FutureProvider<List<CategoryNode>>((ref) => ref.read(apiProvider).categoryTree(ref.watch(langProvider)));
+/// Category tree: the copy saved on the phone shows at once (no waiting on every app open), the fresh one replaces it.
+final categoryTreeProvider = StreamProvider<List<CategoryNode>>((ref) async* {
+  final lang = ref.watch(langProvider);
+  final key = 'cats_$lang';
+  final raw = prefs.get(key) as String?;
+  List<CategoryNode>? saved;
+  if (raw != null) {
+    try {
+      saved = (jsonDecode(raw) as List).map((e) => CategoryNode(Map<String, dynamic>.from(e as Map))).toList();
+    } catch (_) {}
+  }
+  if (saved != null && saved.isNotEmpty) yield saved;
+  try {
+    final fresh = await ref.read(apiProvider).categoryTree(lang);
+    unawaited(prefs.put(key, jsonEncode([for (final k in fresh) k.j])));
+    yield fresh;
+  } catch (e) {
+    if (saved == null || saved.isEmpty) rethrow;
+  }
+});
 
 /// Products tab: the four main categories as big tiles.
 class CategoriesScreen extends ConsumerWidget {
@@ -221,6 +241,7 @@ class _CategoryProductsScreenState extends ConsumerState<CategoryProductsScreen>
                           ? _ChildGrid(selected!, onPick: (id) => setState(() => child = id))
                           : PagedProducts(
                               key: ValueKey('$productSub|$q'),
+                              cacheKey: 'sub|$productSub|$q',
                               padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
                               load: (page) => ref.read(apiProvider).subcategoryProducts(productSub, q: q.isEmpty ? null : q, page: page),
                             ),
@@ -274,7 +295,7 @@ class SectionScreen extends ConsumerWidget {
       appBar: KAppBar(title: title, actions: [
         BarIcon(icon: LucideIcons.shoppingCart, label: context.s.nav_cart, badge: ref.watch(cartCountProvider), onTap: () => context.go('/cart')),
       ]),
-      body: PagedProducts(load: (page) => ref.read(apiProvider).section(sectionKey, page: page)),
+      body: PagedProducts(cacheKey: 'sec|$sectionKey', load: (page) => ref.read(apiProvider).section(sectionKey, page: page)),
     );
   }
 }
@@ -297,6 +318,7 @@ class SparesScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(title!.toUpperCase(), style: context.t.productName.copyWith(fontSize: 14, color: context.c.text2)),
               ),
+        cacheKey: 'spares|$machineId',
         load: (page) async => page == 0 ? ref.read(apiProvider).spares(machineId) : <Product>[],
       ),
     );

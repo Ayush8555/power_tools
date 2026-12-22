@@ -174,6 +174,10 @@ class CountNotifier extends Notifier<int> {
 }
 
 final cartCountProvider = NotifierProvider<CountNotifier, int>(CountNotifier.new);
+
+/// Goes up each time the cart came back from the server, so totals are asked for only once the server has the
+/// change (not for the instant on-screen change before it is saved).
+final cartSavedProvider = NotifierProvider<CountNotifier, int>(CountNotifier.new);
 final unreadProvider = NotifierProvider<CountNotifier, int>(CountNotifier.new);
 
 // ---------------------------------------------------------------- cart
@@ -183,19 +187,50 @@ class CartNotifier extends AsyncNotifier<List<CartLine>> {
     ref.watch(authProvider);
     final lines = await ref.read(apiProvider).cart();
     ref.read(cartCountProvider.notifier).set(lines.length);
+    ref.read(cartSavedProvider.notifier).set(ref.read(cartSavedProvider) + 1);
     return lines;
   }
 
   int qtyOf(String productId) =>
       state.value?.firstWhere((l) => l.productId == productId, orElse: () => CartLine({'product_id': '', 'qty': 0})).qty ?? 0;
 
+  /// Changes the screen at once (quantity, removal, badge), then saves; on failure the old cart comes back.
+  /// The full cart (prices, totals) reloads behind it, so a tap costs one trip to the server, not two.
   Future<void> setQty(String productId, int qty, {String? note}) async {
-    final n = await ref.read(apiProvider).cartSet(productId, qty, note: note);
+    final before = state;
+    final countBefore = ref.read(cartCountProvider);
+    final lines = state.value;
+    if (lines != null) {
+      final has = lines.any((l) => l.productId == productId);
+      if (has) {
+        state = AsyncData([
+          for (final l in lines)
+            if (l.productId != productId)
+              l
+            else if (qty > 0)
+              CartLine({...l.j, 'qty': qty, 'line_total': l.price * qty, 'item_note': ?note}),
+        ]);
+        if (qty <= 0) ref.read(cartCountProvider.notifier).set(lines.length - 1);
+      } else if (qty > 0) {
+        ref.read(cartCountProvider.notifier).set(lines.length + 1);
+      }
+    }
+    final int n;
+    try {
+      n = await ref.read(apiProvider).cartSet(productId, qty, note: note);
+    } catch (_) {
+      state = before;
+      ref.read(cartCountProvider.notifier).set(countBefore);
+      rethrow;
+    }
     ref.read(cartCountProvider.notifier).set(n);
-    state = AsyncData(await ref.read(apiProvider).cart());
+    unawaited(reload().catchError((_) {}));
   }
 
-  Future<void> reload() async => state = AsyncData(await ref.read(apiProvider).cart());
+  Future<void> reload() async {
+    state = AsyncData(await ref.read(apiProvider).cart());
+    ref.read(cartSavedProvider.notifier).set(ref.read(cartSavedProvider) + 1);
+  }
 }
 
 final cartProvider = AsyncNotifierProvider<CartNotifier, List<CartLine>>(CartNotifier.new);

@@ -17,6 +17,7 @@ import '../../core/widgets/basics.dart';
 import '../../core/widgets/product_card.dart';
 import '../../core/widgets/shell.dart';
 import '../products/catalogue.dart';
+import '../products/categories.dart';
 
 bool _sessionStarted = false;
 
@@ -42,6 +43,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _sessionStarted = true;
       final api = ref.read(apiProvider);
       unawaited(Push.register(api));
+      // the Products tab and cart are ready before the customer taps them
+      ref.read(categoryTreeProvider);
+      ref.read(cartProvider);
       try {
         final info = await PackageInfo.fromPlatform();
         await api.touchLogin(info.version, null);

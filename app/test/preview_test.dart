@@ -234,7 +234,7 @@ void main() {
         cartProvider.overrideWith(_Cart.new),
         onlineProvider.overrideWith((ref) => Stream.value(true)),
         authProvider.overrideWith((ref) => const Stream.empty()),
-        categoryTreeProvider.overrideWith((ref) async => _cats.map(CategoryNode.new).toList()),
+        categoryTreeProvider.overrideWith((ref) => Stream.value(_cats.map(CategoryNode.new).toList())),
         localeProvider.overrideWith(() => _Locale(locale)),
         cartCountProvider.overrideWith(() => _Count(2)),
         unreadProvider.overrideWith(() => _Count(3)),

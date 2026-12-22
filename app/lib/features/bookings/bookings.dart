@@ -312,7 +312,23 @@ class StepDots extends StatelessWidget {
   }
 }
 
-final bookingProvider = FutureProvider.autoDispose.family<Booking?, String>((ref, id) => ref.read(apiProvider).booking(id));
+/// Bookings opened before: shown at once when opened again, while the fresh status loads behind them.
+final _bookingSeen = <String, Booking>{};
+final bookingProvider = StreamProvider.autoDispose.family<Booking?, String>((ref, id) async* {
+  final known = _bookingSeen[id];
+  if (known != null) yield known;
+  try {
+    final b = await ref.read(apiProvider).booking(id);
+    if (b != null) {
+      _bookingSeen.remove(id);
+      _bookingSeen[id] = b;
+      if (_bookingSeen.length > 50) _bookingSeen.remove(_bookingSeen.keys.first);
+    }
+    yield b;
+  } catch (e) {
+    if (known == null) rethrow;
+  }
+});
 
 /// Booking details (PRD 6.14).
 class BookingDetailScreen extends ConsumerWidget {
@@ -510,6 +526,7 @@ class BookingDetailScreen extends ConsumerWidget {
     if (ok != true) return;
     try {
       await ref.read(apiProvider).cancelBooking(b.id, reason.text.trim().isEmpty ? null : reason.text.trim());
+      _bookingSeen.remove(b.id); // show the new status, not the remembered one
       ref.invalidate(bookingProvider(b.id));
       if (context.mounted) toast(context, s.st_cancelled);
     } catch (_) {

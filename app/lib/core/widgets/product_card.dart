@@ -614,8 +614,13 @@ class PagedProducts extends StatefulWidget {
     this.header,
     this.padding = const EdgeInsets.fromLTRB(Gap.side, Gap.m, Gap.side, 96),
     this.empty,
+    this.cacheKey,
   });
   final Future<List<Product>> Function(int page) load;
+
+  /// Names this list so its first page shows at once when opened again (then refreshes behind it).
+  final String? cacheKey;
+  static final _firstPages = <String, List<Product>>{};
   final Widget? header;
   final Widget? empty;
   final EdgeInsets padding;
@@ -635,7 +640,39 @@ class PagedProductsState extends State<PagedProducts> {
     scroll.addListener(() {
       if (scroll.position.extentAfter < 600) _more();
     });
-    _more();
+    final known = widget.cacheKey == null ? null : PagedProducts._firstPages[widget.cacheKey];
+    if (known != null) {
+      items.addAll(known);
+      page = 1;
+      done = known.length < 20;
+      first = false;
+      _refreshFirst();
+    } else {
+      _more();
+    }
+  }
+
+  /// Fetches page one again behind the remembered copy; swaps it in if the list was not scrolled further yet.
+  Future<void> _refreshFirst() async {
+    try {
+      final r = await widget.load(0);
+      _remember(r);
+      if (!mounted || page != 1) return;
+      setState(() {
+        items
+          ..clear()
+          ..addAll(r);
+        done = r.length < 20;
+      });
+    } catch (_) {/* keep the remembered page */}
+  }
+
+  void _remember(List<Product> r) {
+    final k = widget.cacheKey;
+    if (k == null) return;
+    PagedProducts._firstPages.remove(k);
+    PagedProducts._firstPages[k] = r;
+    if (PagedProducts._firstPages.length > 40) PagedProducts._firstPages.remove(PagedProducts._firstPages.keys.first);
   }
 
   @override
@@ -663,6 +700,7 @@ class PagedProductsState extends State<PagedProducts> {
     });
     try {
       final r = await widget.load(page);
+      if (page == 0) _remember(r);
       if (!mounted) return;
       setState(() {
         items.addAll(r);

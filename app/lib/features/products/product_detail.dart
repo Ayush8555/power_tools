@@ -13,7 +13,15 @@ import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
 import '../../core/widgets/product_card.dart';
 
-final productProvider = FutureProvider.autoDispose.family<Product?, String>((ref, id) => ref.read(apiProvider).detail(id));
+final productProvider = StreamProvider.autoDispose.family<Product?, String>((ref, id) async* {
+  final known = Product.seen[id];
+  if (known != null) yield known;
+  try {
+    yield await ref.read(apiProvider).detail(id);
+  } catch (e) {
+    if (known == null) rethrow; // with the list details on screen a failed refresh stays quiet
+  }
+});
 
 /// Product detail (PRD 6.7).
 class ProductDetailScreen extends ConsumerStatefulWidget {

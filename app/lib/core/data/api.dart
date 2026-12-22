@@ -65,7 +65,11 @@ class Api {
   Future<List<CategoryNode>> categoryTree(String lang) async =>
       ((await db.rpc('category_tree', params: {'p_lang': serverLang(lang)})) as List).map((e) => CategoryNode(e as Map<String, dynamic>)).toList();
 
-  List<Product> _products(dynamic r) => (r as List).map((e) => Product(Map<String, dynamic>.from(e as Map))).toList();
+  List<Product> _products(dynamic r) {
+    final l = (r as List).map((e) => Product(Map<String, dynamic>.from(e as Map))).toList();
+    Product.remember(l);
+    return l;
+  }
 
   Future<List<Product>> subcategoryProducts(String sub, {String? q, int page = 0}) async => _products(await db.rpc(
       'subcategory_products', params: {'p_sub': sub, 'q': q, 'lim': pageSize, 'off': page * pageSize}));
@@ -82,7 +86,10 @@ class Api {
 
   Future<Product?> detail(String id) async {
     final r = await db.rpc('product_detail', params: {'p_id': id});
-    return r == null ? null : Product(Map<String, dynamic>.from(r as Map));
+    if (r == null) return null;
+    final p = Product(Map<String, dynamic>.from(r as Map));
+    Product.remember([p]);
+    return p;
   }
 
   Future<Product?> byCode(String code) async {

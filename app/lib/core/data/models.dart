@@ -12,6 +12,22 @@ class Product {
   Product(this.j);
   final Map<String, dynamic> j;
 
+  /// Products already shown in a list or opened (newest last, at most 400): a product page opens at once with
+  /// these details while the full ones load behind it.
+  static final seen = <String, Product>{};
+  static void remember(Iterable<Product> ps) {
+    for (final p in ps) {
+      final id = p.j['id'];
+      if (id is! String) continue;
+      final old = seen.remove(id);
+      // a short list entry never replaces the full page details already known
+      seen[id] = old != null && old.j.containsKey('images') && !p.j.containsKey('images') ? old : p;
+    }
+    while (seen.length > 400) {
+      seen.remove(seen.keys.first);
+    }
+  }
+
   String get id => j['id'] as String;
   String get code => j['code'] as String? ?? '';
   String name(String lang) => pickLang(j, 'name', lang);
