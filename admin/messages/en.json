@@ -1567,5 +1567,12 @@
    "declined": "Nothing was changed. The invite expires by itself after 7 days.",
    "failed": "Something went wrong. Please open the link from the email again."
   }
+ },
+ "install": {
+  "button": "Install app",
+  "title": "Install the panel as an app",
+  "ios": "In Safari, tap the Share button (square with an arrow), then \"Add to Home Screen\", then \"Add\".",
+  "safari": "In Safari, open the File menu (or the Share button) and choose \"Add to Dock\".",
+  "other": "Open this page in Chrome or Edge. Then use the browser menu (⋮) → \"Install app\" (or \"Add to Home screen\" on a phone)."
  }
 }

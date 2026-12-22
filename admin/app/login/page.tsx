@@ -10,6 +10,7 @@ import { locales, localeChips, type Locale } from '@/i18n/config';
 import { errKey } from '@/lib/errors';
 import { useShopName, wordmark } from '@/lib/shop';
 import { safeNext } from '@/lib/safe-next';
+import { InstallButton } from '@/components/pwa/install';
 
 export default function LoginPage() {
   return <Suspense><Login /></Suspense>;
@@ -87,6 +88,7 @@ function Login() {
             {sent && <p className="text-success font-medium">{t('login.resetSent')}</p>}
             <Button type="submit" busy={busy} className="w-full">{t('login.signIn')}</Button>
             <button type="button" onClick={forgot} className="text-accent font-semibold h-11">{t('login.forgot')}</button>
+            <InstallButton className="mt-2" />
           </form>
         </div>
       </div>

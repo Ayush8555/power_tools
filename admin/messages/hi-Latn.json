@@ -1567,5 +1567,12 @@
    "declined": "Kuch nahin badla. Invite 7 din baad apne aap khatam ho jayega.",
    "failed": "Kuch gadbad ho gayi. Kripya email ka link dobara kholein."
   }
+ },
+ "install": {
+  "button": "App install karein",
+  "title": "Panel ko app ki tarah install karein",
+  "ios": "Safari mein Share button (teer wala chaukor) dabayein, phir \"Add to Home Screen\", phir \"Add\".",
+  "safari": "Safari mein File menu (ya Share button) kholein aur \"Add to Dock\" chunein.",
+  "other": "Ye page Chrome ya Edge mein kholein. Phir browser menu (⋮) → \"Install app\" (phone par \"Add to Home screen\") chunein."
  }
 }

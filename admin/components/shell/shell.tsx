@@ -11,6 +11,7 @@ import { ConfirmProvider } from '../confirm';
 import { cx, Button, Dialog, Field, Input } from '../ui';
 import { NAV, BOTTOM, pathAllowed, type NavItem } from './nav';
 import { GlobalSearch } from './global-search';
+import { InstallButton } from '../pwa/install';
 import { locales, localeChips, type Locale } from '@/i18n/config';
 import { dateTime } from '@/lib/format';
 import { useShopName, wordmark } from '@/lib/shop';
@@ -114,6 +115,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
             </Link>
           ))}
         </nav>
+        <div className="px-3 pb-4"><InstallButton variant="side" /></div>
       </aside>
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -163,6 +165,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
                 </Link>
               ))}
             </div>
+            <InstallButton className="mt-3" />
           </div>
         </div>
       )}
