@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Plus, QrCode, Upload, Pencil } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
@@ -18,7 +17,6 @@ type Row = { id: string; code: string; name_en: string; stock_qty: number; low_s
 export default function Products() {
   const t = useTranslations('prod');
   const locale = useLocale();
-  const router = useRouter();
   const toast = useToast();
   const cat = useCatalog();
   const [q, setQ] = useState(''); const dq = useDebounced(q.trim());
@@ -28,13 +26,12 @@ export default function Products() {
   const [imp, setImp] = useState(false);
   useEffect(() => setPage(0), [dq, catId, hidden]);
   const { data, error, loading, reload, setData } = useData(async () => {
-    if (!cat.data) return undefined;
     let qb = sb().from('admin_products').select('id, code, name_en, stock_qty, low_stock_at, retail_price, is_active, thumb, subcategory_id, category_id', { count: 'exact' })
       .eq('is_active', !hidden).order('code').range(page * PAGE, page * PAGE + PAGE - 1);
     if (catId) qb = qb.eq('category_id', catId);
     if (dq) { const s = dq.replace(/^#/, '').replace(/[%,()]/g, ' '); qb = qb.or(`code.ilike.${s}%,name_en.ilike.%${s}%,brand.ilike.%${s}%`); }
     return mustCount<Row[]>(qb);
-  }, [cat.data, dq, catId, hidden, page]);
+  }, [dq, catId, hidden, page]); // the list does not wait for the category names: they fill in when ready
   const subName = (id: string) => { const s = cat.data?.subs.find((x) => x.id === id); return s ? pick(s, 'name', locale) : ''; };
   const catName = (id: string) => { const c = cat.data?.cats.find((x) => x.id === id); return c ? pick(c, 'name', locale) : ''; };
   const toggle = async (r: Row) => {
@@ -73,7 +70,7 @@ export default function Products() {
         </Select>
         <Switch checked={hidden} onChange={setHidden} label={t('showHidden')} />
       </div>
-      <DataTable rows={data?.rows} cols={cols} loading={loading} rowKey={(r) => r.id} onRowClick={(r) => router.push(`/products/${r.id}`)} empty={t('none')} />
+      <DataTable rows={data?.rows} cols={cols} loading={loading} rowKey={(r) => r.id} rowHref={(r) => `/products/${r.id}`} empty={t('none')} />
       {data && <Pager page={page} setPage={setPage} count={data.count} />}
       {imp && cat.data && <ProductImport cat={cat.data} onClose={() => setImp(false)} onDone={reload} />}
     </div>

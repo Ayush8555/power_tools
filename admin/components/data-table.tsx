@@ -2,6 +2,7 @@
 import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button, cx, Empty, Loading } from './ui';
 
@@ -19,11 +20,16 @@ export type Col<T> = {
 };
 
 /** Table on laptops, cards on phones (CSS in globals.css). */
-export function DataTable<T>({ rows, cols, loading, empty, onRowClick, rowClass, rowKey }: {
+export function DataTable<T>({ rows, cols, loading, empty, onRowClick, rowHref, rowClass, rowKey }: {
   rows: T[] | undefined; cols: Col<T>[]; loading?: boolean; empty?: ReactNode;
   onRowClick?: (row: T) => void; rowClass?: (row: T) => string | undefined; rowKey?: (row: T) => string;
+  /** page a row opens: loaded ahead when the pointer or finger reaches the row, so the click opens it at once */
+  rowHref?: (row: T) => string;
 }) {
   const t = useTranslations('common');
+  const router = useRouter();
+  if (rowHref && !onRowClick) onRowClick = (r) => router.push(rowHref(r));
+  const warm = rowHref ? (r: T) => router.prefetch(rowHref(r)) : undefined;
   const [sorting, setSorting] = useState<SortingState>([]);
   const columns: ColumnDef<T>[] = cols.map((c) => ({
     id: c.id,
@@ -67,6 +73,7 @@ export function DataTable<T>({ rows, cols, loading, empty, onRowClick, rowClass,
               if ((e.target as HTMLElement).closest('a,button,input,select,textarea,label')) return;
               onRowClick(r.original);
             } : undefined}
+              onPointerEnter={warm ? () => warm(r.original) : undefined} onTouchStart={warm ? () => warm(r.original) : undefined}
               className={cx('md:border-b md:border-line last:border-0', onRowClick && 'cursor-pointer md:hover:bg-surface2', rowClass?.(r.original))}>
               {r.getVisibleCells().map((cell, i) => {
                 const c = cols[i];

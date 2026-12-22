@@ -79,7 +79,7 @@ function Customers() {
         </Select>
       </div>
       <div className="mb-3"><Switch checked={idle} onChange={setIdle} label={t('noOrder30')} /></div>
-      <DataTable rows={data?.rows} cols={cols} loading={loading} onRowClick={(r) => router.push(`/customers/${r.id}`)} rowKey={(r) => r.id} empty={t('none')} />
+      <DataTable rows={data?.rows} cols={cols} loading={loading} rowHref={(r) => `/customers/${r.id}`} rowKey={(r) => r.id} empty={t('none')} />
       {data && <Pager page={page} setPage={setPage} count={data.count} />}
     </div>
   );

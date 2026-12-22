@@ -61,7 +61,10 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
     ]);
     setCounts({ requests: (a.count ?? 0) + (b.count ?? 0) + (c.count ?? 0), orders: d.count ?? 0 });
   }, []);
-  useEffect(() => { loadCounts(); }, [loadCounts, path]);
+  // Badge numbers: at start, then at most every 30 s while moving between screens (live alerts refresh them at once),
+  // so a click spends the connection on the screen's own data.
+  const countsAt = useRef(0);
+  useEffect(() => { if (Date.now() - countsAt.current > 30_000) { countsAt.current = Date.now(); loadCounts(); } }, [loadCounts, path]);
   const countsSoon = useThrottled(loadCounts);
   // Scrolling the page over a number box must not change its value (1000 → 868 by accident).
   useEffect(() => {

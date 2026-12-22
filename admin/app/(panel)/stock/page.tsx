@@ -47,20 +47,24 @@ function Stock() {
   const pcs = cat.data?.pcs ?? [];
   const subs = cat.data?.subs ?? [];
   const list = useData(async () => {
-    if (!cat.data) return undefined;
-    let qb = sb().from('admin_products').select('id, code, name_en, stock_qty, low_stock_at, retail_price, thumb, stock_state, is_active', { count: 'exact' })
+    const needCat = catId !== 'all' || !!subId; // only a category filter needs the category tree first
+    if (needCat && !cat.data) return undefined;
+    // prices come in the same request (one trip to the server instead of two)
+    const cols = 'id, code, name_en, stock_qty, low_stock_at, retail_price, thumb, stock_state, is_active' + (canPrice ? ', product_prices(price_category_id, price)' : '');
+    let qb = sb().from('admin_products').select(cols, { count: 'exact' })
       .eq('is_active', true).order('code').range(page * PAGE, page * PAGE + PAGE - 1);
     const ids = subIds(subs, catId === 'all' ? null : catId, subId);
     if (ids) qb = qb.in('subcategory_id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
     if (filter !== 'all') qb = qb.eq('stock_state', filter);
     if (dq) { const s = dq.replace(/^#/, '').replace(/[%,()]/g, ' '); qb = qb.or(`code.ilike.${s}%,name_en.ilike.%${s}%`); }
-    const { rows, count } = await mustCount<P[]>(qb);
-    const prices = rows.length && canPrice ? await must<{ product_id: string; price_category_id: string; price: number }[]>(
-      sb().from('product_prices').select('product_id, price_category_id, price').in('product_id', rows.map((r) => r.id))) : [];
+    const res = await mustCount<(P & { product_prices?: { price_category_id: string; price: number }[] })[]>(qb);
     const pm: Record<string, Record<string, number>> = {};
-    prices.forEach((x) => { (pm[x.product_id] ??= {})[x.price_category_id] = Number(x.price); });
-    return { rows, count, pm };
-  }, [cat.data, catId, subId, dq, filter, page]);
+    const rows: P[] = res.rows.map(({ product_prices, ...r }) => {
+      (product_prices ?? []).forEach((x) => { (pm[r.id] ??= {})[x.price_category_id] = Number(x.price); });
+      return r as P;
+    });
+    return { rows, count: res.count, pm };
+  }, [catId !== 'all' || subId ? cat.data : null, catId, subId, dq, filter, page]);
 
   const rows = list.data?.rows;
   const val = (p: P, k: string) => edits[p.id]?.[k] ?? String(k === 'retail' ? Number(p.retail_price) : list.data?.pm[p.id]?.[k] ?? '');

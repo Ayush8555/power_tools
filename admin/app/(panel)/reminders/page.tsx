@@ -1,7 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Plus } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
@@ -17,7 +16,6 @@ const color: Record<string, string> = { live: 'text-success border-success', sch
 
 export default function RemindersPage() {
   const t = useTranslations('rem');
-  const router = useRouter();
   const [q, setQ] = useState('');
   const [f, setF] = useState('all');
   const d = useData(async () => {
@@ -49,7 +47,7 @@ export default function RemindersPage() {
         <ChipRow>{['all', 'live', 'scheduled', 'draft', 'stopped', 'ended'].map((s) => <Chip key={s} active={f === s} onClick={() => setF(s)} count={s === 'all' ? d.data!.length : count(s)}>{t(`state.${s}`)}</Chip>)}</ChipRow>
       </div>
       {rows.length === 0 ? <Empty text={t('none')} action={<Link href="/reminders/new"><Button variant="outline">{t('add')}</Button></Link>} /> : (
-        <DataTable rows={rows} cols={cols} rowKey={(r) => r.id} onRowClick={(r) => router.push(`/reminders/${r.id}`)} />
+        <DataTable rows={rows} cols={cols} rowKey={(r) => r.id} rowHref={(r) => `/reminders/${r.id}`} />
       )}
     </div>
   );

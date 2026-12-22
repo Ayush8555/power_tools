@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Plus, Download, MessageCircle } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
@@ -18,7 +17,6 @@ type Row = { id: string; challan_no: string; date: string; total_qty: number; ne
 export default function Challans() {
   const t = useTranslations('challan');
   const locale = useLocale();
-  const router = useRouter();
   const toast = useToast();
   const [q, setQ] = useState(''); const dq = useDebounced(q.trim());
   const [from, setFrom] = useState(''); const [to, setTo] = useState('');
@@ -59,7 +57,7 @@ export default function Challans() {
         <span className="text-muted">–</span>
         <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="!w-auto" aria-label={t('to')} />
       </div>
-      <DataTable rows={data?.rows} cols={cols} loading={loading} rowKey={(r) => r.id} onRowClick={(r) => router.push(`/challans/${r.id}`)} empty={t('none')} />
+      <DataTable rows={data?.rows} cols={cols} loading={loading} rowKey={(r) => r.id} rowHref={(r) => `/challans/${r.id}`} empty={t('none')} />
       {data && <Pager page={page} setPage={setPage} count={data.count} />}
     </div>
   );

@@ -1,6 +1,6 @@
 'use client';
 import { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { sb } from '@/lib/supabase/client';
 import { mustCount, useData, useDebounced, useThrottled } from '@/lib/use-data';
@@ -17,7 +17,6 @@ export default function Page() { return <Suspense fallback={<Loading />}><Orders
 function Orders() {
   const t = useTranslations('orders');
   const locale = useLocale();
-  const router = useRouter();
   const sp = useSearchParams();
   const [tab, setTab] = useState<Tab>((sp.get('tab') as Tab) ?? 'pending');
   const [q, setQ] = useState(''); const dq = useDebounced(q.trim());
@@ -59,7 +58,7 @@ function Orders() {
       <ErrorBox error={list.error} retry={list.reload} />
       <Tabs value={tab} onChange={setTab} items={TABS.map((k) => ({ key: k, label: t(`tabs.${k}`), count: k === 'all' ? undefined : counts.data?.[k] }))} />
       <SearchBox value={q} onChange={setQ} placeholder={t('searchHint')} className="max-w-md mb-4" />
-      <DataTable rows={list.data?.rows} cols={cols} loading={list.loading} rowKey={(r) => r.id} onRowClick={(r) => router.push(`/orders/${r.id}`)} empty={t('none')} />
+      <DataTable rows={list.data?.rows} cols={cols} loading={list.loading} rowKey={(r) => r.id} rowHref={(r) => `/orders/${r.id}`} empty={t('none')} />
       {list.data && <Pager page={page} setPage={setPage} count={list.data.count} />}
     </div>
   );
