@@ -15,7 +15,10 @@ export async function middleware(req: NextRequest) {
       },
     },
   });
-  const { data: { user } } = await supabase.auth.getUser();
+  // Only a gate for the redirect to /login: reads the session from the cookie (no trip to the server unless the
+  // token has expired and needs a refresh). The real check is currentAdmin() in the panel layout (getUser) and RLS.
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session?.user ?? null;
   const path = req.nextUrl.pathname;
   const isPublic = PUBLIC.some((p) => path === p || path.startsWith(p + '/'));
   if (!user && !isPublic) {
