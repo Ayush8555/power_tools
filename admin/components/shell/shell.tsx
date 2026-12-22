@@ -104,7 +104,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
         </Link>
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
           {items.map((n) => (
-            <Link key={n.href} href={n.href}
+            <Link key={n.href} href={n.href} prefetch
               className={cx('flex items-center gap-3 h-11 px-3 rounded-icon text-[15px] font-medium',
                 active(n.href) ? 'bg-on-side text-side' : 'hover:bg-side2 opacity-90')}>
               <n.icon size={20} strokeWidth={1.8} />
@@ -135,7 +135,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
       <nav className="no-print md:hidden fixed bottom-3 left-3 right-3 z-40 bg-surface border border-line rounded-nav h-16 flex items-stretch px-1"
         style={{ boxShadow: '0 1px 0 var(--line), 0 8px 24px rgba(0,0,0,.08)' }}>
         {BOTTOM.map((h) => items.find((n) => n.href === h)).filter((n): n is NavItem => !!n).map((n) => (
-          <Link key={n.href} href={n.href} className={cx('flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold rounded-icon m-1 relative',
+          <Link key={n.href} href={n.href} prefetch className={cx('flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold rounded-icon m-1 relative',
             active(n.href) ? 'bg-primary text-on-primary' : 'text-muted')}>
             <n.icon size={22} strokeWidth={1.8} />
             <span className="truncate max-w-full px-1">{t(n.key)}</span>
@@ -157,7 +157,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
             </div>
             <div className="grid grid-cols-3 gap-2">
               {items.filter((n) => !BOTTOM.includes(n.href)).map((n) => (
-                <Link key={n.href} href={n.href} onClick={() => setMore(false)}
+                <Link key={n.href} href={n.href} prefetch onClick={() => setMore(false)}
                   className={cx('flex flex-col items-center gap-1.5 py-3 px-1 rounded-card border text-center text-[13px] font-semibold relative',
                     active(n.href) ? 'bg-primary text-on-primary border-primary' : 'border-line bg-bg')}>
                   <n.icon size={22} strokeWidth={1.8} />{t(n.key)}

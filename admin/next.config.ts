@@ -30,6 +30,9 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Every panel screen loads its data in the browser, so the server part of a screen never changes: keep it for
+  // 5 minutes after a visit or prefetch, and menu clicks open at once without asking Vercel again.
+  experimental: { staleTimes: { dynamic: 300, static: 300 } },
   images: { unoptimized: true },
   async headers() {
     return [{
