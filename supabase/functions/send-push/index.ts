@@ -4,13 +4,16 @@ import { admin, cors, fromDatabase, json, lang, pick } from '../_shared/supabase
 import { sendPush } from '../_shared/fcm.ts';
 import { kraftMail, sendMail } from '../_shared/mail.ts';
 
-type Row = Record<string, any>;
 const OFFER_TYPES = ['offer', 'reminder'];
+// One run sends at most this many pushes and stops after this long; the next run (cron, every 2 minutes) carries on
+// from the saved place. Keeps a run inside the function's time and CPU limits.
+const PAGE = 500, AT_ONCE = 20, MAX_PER_RUN = 10_000, RUN_MS = 90_000, LOCK_MS = 5 * 60_000;
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (!fromDatabase(req)) return json({ error: 'forbidden' }, 403);
   const body = await req.json().catch(() => ({}));
+  const startedAt = Date.now();
 
   let q = admin.from('notifications').select('*').eq('push_status', 'queued').lte('send_at', new Date().toISOString());
   if (body.notification_id) q = q.eq('id', body.notification_id);
@@ -19,52 +22,80 @@ Deno.serve(async (req) => {
 
   const { data: brandRow } = await admin.from('settings').select('value').eq('key', 'shop_name').maybeSingle();
   const brand = ((brandRow?.value as string) ?? '').trim() || 'Madina Power Tools';
-  let total = 0;
+  let total = 0, tried = 0;
 
   for (const n of rows ?? []) {
-    // claim the row so two runs never send it twice
-    const { data: claimed } = await admin.from('notifications').update({ push_status: 'sent' })
-      .eq('id', n.id).eq('push_status', 'queued').select('id');
+    if (tried >= MAX_PER_RUN || Date.now() - startedAt > RUN_MS) break;
+    // Claim the row for a few minutes, so two runs never send it at the same time. A run that dies lets go when the
+    // time is up, and the next run carries on from the last saved page.
+    const now = new Date();
+    const { data: claimed } = await admin.from('notifications')
+      .update({ push_lock_until: new Date(now.getTime() + LOCK_MS).toISOString() })
+      .eq('id', n.id).eq('push_status', 'queued').or(`push_lock_until.is.null,push_lock_until.lt.${now.toISOString()}`)
+      .select('push_after, push_tried, sent_count');
     if (!claimed?.length) continue;
+    let after: string | null = claimed[0].push_after;
+    let rowTried: number = claimed[0].push_tried ?? 0;
+    let rowSent: number = claimed[0].sent_count ?? 0;
 
-    // Every audience is explicit: a row with an unknown audience, or a personal row without a customer, goes to nobody.
-    const all = admin.from('customers').select('id, language, offers_push, email, type, price_category_id').eq('status', 'active');
-    let customers = null;
-    if (n.customer_id) customers = admin.from('customers').select('id, language, offers_push, email, type, price_category_id').eq('id', n.customer_id);
-    else if (n.audience === 'all') customers = all;
-    else if (n.audience === 'retail' || n.audience === 'wholesale') customers = all.eq('type', n.audience);
-    else if (n.audience === 'price_category') customers = all.in('price_category_id', n.audience_ids ?? []);
-    else if (n.audience === 'customers') customers = all.in('id', n.audience_ids ?? []);
-    const { data: cs } = customers ? await customers : { data: [] };
-    const targets = (cs ?? []).filter((c: Row) => !(OFFER_TYPES.includes(n.type) && c.offers_push === false));
-    if (!targets.length) { await admin.from('notifications').update({ push_status: 'skipped' }).eq('id', n.id); continue; }
-
-    const byCustomer = new Map(targets.map((c: Row) => [c.id, c]));
-    const { data: users } = await admin.from('customer_users').select('customer_id, auth_user_id')
-      .in('customer_id', [...byCustomer.keys()]).eq('is_active', true);
-    const userLang = new Map((users ?? []).map((u: Row) => [u.auth_user_id, lang(byCustomer.get(u.customer_id)?.language)]));
-    const { data: tokens } = await admin.from('device_tokens').select('fcm_token, auth_user_id').in('auth_user_id', [...userLang.keys()]);
-
-    let sent = 0;
-    for (const t of tokens ?? []) {
-      const l = userLang.get(t.auth_user_id) ?? 'en';
-      const r = await sendPush({
-        token: t.fcm_token, title: pick(n, 'title', l), body: pick(n, 'body', l), image: n.image_url,
-        channel: OFFER_TYPES.includes(n.type) ? 'offers' : 'orders',
-        data: { notification_id: n.id, type: n.type, link_type: n.link_type ?? 'none', link_value: n.link_value ?? '' },
-      });
-      if (r === 'ok') sent++;
-      if (r === 'gone') await admin.from('device_tokens').delete().eq('fcm_token', t.fcm_token);
+    if (after === null && rowTried === 0) {
+      // First run for this row. Every audience is explicit: one that reaches no customer is skipped.
+      const { data: has } = await admin.rpc('push_has_audience', { p_id: n.id });
+      if (!has) {
+        await admin.from('notifications').update({ push_status: 'skipped', push_lock_until: null }).eq('id', n.id);
+        continue;
+      }
+      // "Your account is approved" (or not) also goes by email, in the customer's language.
+      if (n.type === 'account' && n.customer_id) {
+        const { data: c } = await admin.from('customers').select('email, language').eq('id', n.customer_id).maybeSingle();
+        const l = lang(c?.language);
+        if (c?.email) await sendMail(c.email, pick(n, 'title', l), kraftMail(brand, pick(n, 'title', l), [pick(n, 'body', l)], brand));
+      }
     }
 
-    // "Your account is approved" (or not) also goes by email, in the customer's language.
-    if (n.type === 'account' && n.customer_id) {
-      const c = byCustomer.get(n.customer_id);
-      const l = lang(c?.language);
-      if (c?.email) await sendMail(c.email, pick(n, 'title', l), kraftMail(brand, pick(n, 'title', l), [pick(n, 'body', l)], brand));
+    let done = false;
+    while (true) {
+      const { data: page, error: pageError } = await admin.rpc('push_targets', { p_id: n.id, p_after: after, p_lim: PAGE });
+      if (pageError) break; // the lock runs out and a later run tries again
+      const list = (page ?? []) as { fcm_token: string; language: string | null }[];
+      const gone: string[] = [];
+      let sent = 0;
+      for (let i = 0; i < list.length; i += AT_ONCE) {
+        const results = await Promise.all(list.slice(i, i + AT_ONCE).map((t) => {
+          const l = lang(t.language);
+          return sendPush({
+            token: t.fcm_token, title: pick(n, 'title', l), body: pick(n, 'body', l), image: n.image_url,
+            channel: OFFER_TYPES.includes(n.type) ? 'offers' : 'orders',
+            data: { notification_id: n.id, type: n.type, link_type: n.link_type ?? 'none', link_value: n.link_value ?? '' },
+          }).catch(() => 'error' as const);
+        }));
+        results.forEach((r, k) => {
+          if (r === 'ok') sent++;
+          if (r === 'gone') gone.push(list[i + k].fcm_token);
+        });
+      }
+      for (let i = 0; i < gone.length; i += 20) await admin.from('device_tokens').delete().in('fcm_token', gone.slice(i, i + 20));
+
+      if (list.length) after = list[list.length - 1].fcm_token;
+      rowTried += list.length; rowSent += sent; tried += list.length; total += sent;
+      done = list.length < PAGE;
+      if (done) {
+        await admin.from('notifications').update({
+          sent_count: rowSent, push_tried: rowTried, push_after: after, push_lock_until: null,
+          push_status: rowTried && !rowSent ? 'failed' : 'sent',
+        }).eq('id', n.id).eq('push_status', 'queued');
+        break;
+      }
+      const more = tried < MAX_PER_RUN && Date.now() - startedAt < RUN_MS;
+      // Save the place after every page, so a run that is stopped repeats at most one page.
+      const { data: still } = await admin.from('notifications').update({
+        sent_count: rowSent, push_tried: rowTried, push_after: after,
+        push_lock_until: more ? new Date(Date.now() + LOCK_MS).toISOString() : null,
+      }).eq('id', n.id).eq('push_status', 'queued').select('id');
+      if (!still?.length) { done = true; break; } // stopped from the panel ("Don't send")
+      if (!more) break;
     }
-    await admin.from('notifications').update({ sent_count: sent, push_status: tokens?.length && !sent ? 'failed' : 'sent' }).eq('id', n.id);
-    total += sent;
+    if (!done) break;
   }
-  return json({ processed: rows?.length ?? 0, sent: total });
+  return json({ processed: rows?.length ?? 0, tried, sent: total });
 });

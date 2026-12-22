@@ -157,7 +157,7 @@ Phir 10–15 minute rukna. Script khud ye sab karegi:
 - Docker, firewall (sirf 22, 80, 443 khule) aur 2 GB swap,
 - saare password aur keys khud banana (sirf server par: `/opt/madina-data/.env`),
 - database, login, photos, live updates aur server functions chalu karna,
-- saari database migrations (0001 se 0028: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
+- saari database migrations (0001 se 0031: tables, security rules, **486 products ka catalogue**, policy pages) aur catalogue ki photos,
 - HTTPS certificate (Let's Encrypt),
 - roz raat 2:30 baje backup,
 - owner login,
@@ -232,7 +232,7 @@ base64 -i madina-upload.jks | pbcopy
 ### 6.1 "VPS deploy" button check karo ☐
 1. GitHub → repo → **Actions** tab. Pehli baar ho to "I understand my workflows, go ahead and enable them" dabao.
 2. Left mein **VPS deploy** → **Run workflow** → branch `main` → **Run workflow**.
-3. 5–10 minute. Hara ✅ aana chahiye. Log mein "database changes: 0 new, 28 already there" aur "Done" dikhega.
+3. 5–10 minute. Hara ✅ aana chahiye. Log mein "database changes: 0 new, 31 already there" aur "Done" dikhega.
 
 ---
 
@@ -393,15 +393,18 @@ Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-p
 
 ### Server kitne log utha sakta hai
 
-2 CPU / 4 GB server par poora load test kiya gaya: customers app khol ke products dekhte, search karte, photo download karte, cart mein daalte aur order karte rahe; naye log sign-up karte rahe; 3 staff ka panel live chalta raha aur orders confirm karte rahe.
+2 CPU / 4 GB server par poora load test kiya gaya, **50,000 customers aur saal bhar ke orders (1.5 lakh orders, 4.5 lakh notifications) ke data ke saath**: customers app khol ke products dekhte, search karte, photo download karte, cart mein daalte aur order karte rahe; naye log sign-up karte rahe; 3 staff ka panel live chalta raha aur orders confirm karte rahe.
 
 | Ek saath app chala rahe log | Nateeja |
 |---|---|
-| 500 tak | Sab tez, koi error nahi (95% jawab ¼ second se kam) |
-| ~800 | Kabhi-kabhi thoda ruk ke (100 mein ~1 se kam baar "dobara try karo") |
-| 1000+ | Server full: slow ho jata hai |
+| 500 tak | Bahut tez, koi error nahi (95% jawab 1/10 second se kam) |
+| ~800 | Sab theek, koi error nahi (95% jawab ~⅓ second mein) |
+| ~1000 | Chal jata hai, kabhi-kabhi ruk ke (1000 mein ~1 baar "dobara try karo") |
+| 1200+ | Server full: slow ho jata hai |
 
-RAM kabhi 1.7 GB se upar nahi gayi; CPU pehle bharta hai. Shared CPU wale VPS par ~400–500 log ek saath maan ke chalo (ye roz ke hazaaron customers hote hain). Bada karne ka time: server par `docker stats --no-stream` mein CPU lagataar 70%+ rahe to agla plan (4 CPU / 8 GB) lo; data wahi rehta hai.
+RAM kabhi 2.2 GB se upar nahi gayi; CPU pehle bharta hai. Shared CPU wale VPS par ~600 log ek saath maan ke chalo (ye roz ke hazaaron customers hote hain; 50,000 registered customers mein se ek waqt par itne kam hi hote hain). Bada karne ka time: server par `docker stats --no-stream` mein CPU lagataar 70%+ rahe to agla plan (4 CPU / 8 GB) lo; data wahi rehta hai.
+
+Sabko ek saath offer bhejna (50,000 phone) ~10 minute mein poora hota hai: panel mein us message ka status tab tak "queued" dikhega, phir "sent".
 
 ---
 

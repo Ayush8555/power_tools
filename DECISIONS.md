@@ -223,6 +223,24 @@ These are the choices made where the PRD left room, or where the obvious way had
 - Security rules call the "who is this" helpers as `(select public.is_admin())`, so Postgres works the answer out once per
   query instead of once per row (0028 rewrote all of them). Counting 3 600 bookings for the panel went from 16.9 ms to
   0.7 ms, and the gap grows with the shop. Write new rules the same way.
+- Sized for 50 000 customers with a year of orders (tested: 50 012 customers, 156 000 bookings, 781 000 lines,
+  456 000 notifications):
+  - Home rows, slides and search first pick product ids from a light list (`_v_visible`), then build the full
+    catalogue row (price, first photo, spares) only for the ids they show (0029). Home went from ~36 ms to ~10 ms and
+    search from ~12 ms to ~4.5 ms. 12 480 old-vs-new comparisons, every customer type, row, page and search word, gave
+    identical results. One change on purpose: rows with equal sales or dates now also sort by code, so "View All"
+    pages never show a product twice or skip one at a page edge.
+  - Search finds its candidates through one word index over code and all names (`product_search_text`), plus the
+    trigram index for "similar name". Ranking and order are unchanged.
+  - "My notifications" and the unread count read the customer's own rows by index plus the broadcasts, not every row.
+  - Dashboard and sales reports add up each order's sale in one grouped query (0030), not one call per order:
+    the 30-day dashboard went from 0.76 s to 0.34 s, a full year from 5.1 s to 1.8 s, a year's sales report from
+    ~4 s to ~1.1 s. Same figures (checked on 45 reports and dashboards; only equal values swap places).
+  - Push to "all" (0031): the data API returns at most 1000 rows, so an offer reached only the first 1000 customers,
+    and the one-by-one sending would have run past the function's time limit. The database now picks the devices,
+    `send-push` sends pages of 500, 20 at a time, at most 10 000 per run, and saves its place (`push_after`); the next
+    run (cron, every 2 minutes) carries on. A broadcast to 50 000 phones takes about 10 minutes. A row stays "queued"
+    while it is being sent; "Don't send" in the panel stops it after the current page.
 
 ## Known dependency warnings (`npm audit`)
 
