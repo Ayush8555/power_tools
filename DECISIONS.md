@@ -191,7 +191,7 @@ These are the choices made where the PRD left room, or where the obvious way had
 
 - **Backend on our own server, panel on Vercel, app on phones.** The shop runs open-source Supabase (Postgres, GoTrue,
   PostgREST, Realtime, Storage, Edge Runtime) in Docker on one VPS (`deploy/vps/`); no supabase.com account. The panel stays on
-  Vercel (region `bom1`, near the server) so it deploys itself on every push; it can move onto the VPS with
+  Vercel (region `sin1`: the server is in Singapore; set it to the region nearest the VPS) so it deploys itself on every push; it can move onto the VPS with
   `PANEL_ON_SERVER='yes'`. The app and panel code did not change: they talk to `https://<api name>` exactly as they would to a
   Supabase project.
 - The API name is built into the app, so it should not change after launch. Until there is a domain, `api.<ip>.sslip.io`
