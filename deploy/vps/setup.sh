@@ -83,7 +83,8 @@ else
 import json, sys
 buf = ""
 for line in sys.stdin:
-    if not buf and line.strip().lower() == "skip": break
+    if not buf.strip() and line.strip().lower() == "skip": break
+    if not buf.strip() and not line.strip(): continue
     buf += line
     try:
         d = json.loads(buf)
