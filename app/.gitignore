@@ -52,3 +52,6 @@ env.json
 env.*.json
 !env.example.json
 ios/Runner/GoogleService-Info.plist
+
+# images flutter test leaves when a screenshot differs
+/test/failures/

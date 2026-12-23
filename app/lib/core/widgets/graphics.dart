@@ -251,9 +251,13 @@ class StudioBackdrop extends StatelessWidget {
   }
 }
 
+/// The time the greeting goes by; fixed in tests so screenshots repeat.
+@visibleForTesting
+DateTime Function() greetingClock = DateTime.now;
+
 /// Sun, sunset or moon by the hour, for a greeting.
 IconData dayIcon([DateTime? now]) {
-  final h = (now ?? DateTime.now()).hour;
+  final h = (now ?? greetingClock()).hour;
   if (h >= 5 && h < 12) return LucideIcons.sunrise;
   if (h >= 12 && h < 17) return LucideIcons.sun;
   if (h >= 17 && h < 20) return LucideIcons.sunset;

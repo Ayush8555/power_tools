@@ -1,6 +1,10 @@
 // Renders the main screens with sample data to PNGs (light, dark, Hindi) so the design can be
 // checked without a backend:   flutter test test/preview_test.dart --update-goldens
 // Output: test/goldens/*.png with the real fonts and the illustrations in supabase/seed-media.
+// Tagged "preview": pixels differ a little from machine to machine, so the release build leaves these out.
+@Tags(['preview'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,6 +26,7 @@ import 'package:ameen_app/core/theme/theme.dart';
 import 'package:ameen_app/core/theme/tokens.dart';
 import 'package:ameen_app/core/widgets/shell.dart';
 import 'package:ameen_app/core/widgets/motion.dart';
+import 'package:ameen_app/core/widgets/graphics.dart';
 import 'package:ameen_app/features/auth/auth_screens.dart';
 import 'package:ameen_app/features/auth/splash.dart';
 import 'package:ameen_app/features/bookings/bookings.dart';
@@ -202,6 +207,7 @@ void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
     confettiSeed = 7;
+    greetingClock = () => DateTime(2026, 12, 16, 10);
     PackageInfo.setMockInitialValues(appName: 'x', packageName: 'x', version: '1.0.0', buildNumber: '1', buildSignature: '');
     Hive.init(Directory.systemTemp.createTempSync().path);
     prefs = await Hive.openBox('prefs');
