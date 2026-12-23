@@ -206,24 +206,29 @@ class ProductRowSkeleton extends StatelessWidget {
   final int count;
   @override
   Widget build(BuildContext context) {
+    // never taller than the space it is given: a small phone shows fewer rows instead of overflowing while loading
     return Skeleton(
-      child: Column(
-        children: List.generate(
-          count,
-          (_) => Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: context.c.surface, borderRadius: BorderRadius.circular(Radii.card)),
-            child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Bone(w: 96, h: 96, r: 10),
-              SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Bone(h: 13), SizedBox(height: 6), Bone(w: 110, h: 13), SizedBox(height: 10), Bone(w: 70), SizedBox(height: 6),
-                  Bone(w: 60), SizedBox(height: 10), Bone(w: 80, h: 16),
-                ]),
-              ),
-            ]),
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        primary: false,
+        child: Column(
+          children: List.generate(
+            count,
+            (_) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: context.c.surface, borderRadius: BorderRadius.circular(Radii.card)),
+              child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Bone(w: 96, h: 96, r: 10),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Bone(h: 13), SizedBox(height: 6), Bone(w: 110, h: 13), SizedBox(height: 10), Bone(w: 70), SizedBox(height: 6),
+                    Bone(w: 60), SizedBox(height: 10), Bone(w: 80, h: 16),
+                  ]),
+                ),
+              ]),
+            ),
           ),
         ),
       ),

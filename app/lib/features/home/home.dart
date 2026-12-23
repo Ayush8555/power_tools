@@ -424,7 +424,8 @@ class _CatalogRow extends ConsumerWidget {
               const SizedBox(height: 4),
               Icon(icon, size: 22, color: accent ? c.accent : c.text),
               const SizedBox(height: 6),
-              Text(label, maxLines: 1, style: context.t.body(size: 11.5, weight: FontWeight.w700)),
+              // shrinks a little on narrow phones instead of cutting the word ("CATALO…")
+              FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: context.t.body(size: 11.5, weight: FontWeight.w700))),
             ]),
           ),
         );
@@ -486,6 +487,12 @@ class _CatalogRow extends ConsumerWidget {
                 leading: const Icon(LucideIcons.messageCircle),
                 title: Text(s.whatsapp_us),
                 onTap: () => launchUrl(Uri.parse('https://wa.me/${wa!.replaceAll(RegExp(r'\D'), '')}'), mode: LaunchMode.externalApplication)),
+          if ((st['support_email'] as String?)?.isNotEmpty ?? false)
+            ListTile(
+                leading: const Icon(LucideIcons.mail),
+                title: Text(s.email),
+                subtitle: Text(st['support_email'] as String),
+                onTap: () => launchUrl(Uri.parse('mailto:${st['support_email']}'))),
           ListTile(
               leading: const Icon(LucideIcons.messageSquareText),
               title: Text(s.write_to_us),

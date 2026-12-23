@@ -1408,6 +1408,8 @@
    "address": "Pata",
    "support_phone": "Support phone",
    "support_whatsapp": "Support WhatsApp",
+   "support_email": "Support email",
+   "supportEmailHint": "Privacy page aur app mein dikhta hai, customer is par likh sakte hain",
    "logo": "Logo",
    "logoHint": "Chaukor tasveer. Challan aur sign-in screen par lagegi.",
    "min_order_value": "Kam se kam order ₹",
@@ -1526,6 +1528,7 @@
   "terms": "Terms aur Conditions",
   "notYet": "Ye page update ho raha hai. Jaankari ke liye humein call karein.",
   "contact": "Contact",
+  "email": "Email",
   "deleteLink": "Mera account delete karein",
   "del": {
    "title": "Apna account delete karein",

@@ -113,7 +113,7 @@ Madina Power Tools ऐप Madina Power Tools दुकान का ऑर्ड
 | Feature graphic | `feature_graphic_1024x500.png` | 1024 × 500 |
 | Phone screenshots (upload in this order) | `phone_01_home.png` … `phone_08_signin.png` | 1080 × 1920 (9:16) |
 
-The screenshots come from the demo data. If the shop wants its own products and banner on them, take new ones after the real catalogue and banner are loaded.
+The screenshots come from the demo data and are made by the app's own preview tests on a 360 × 640 phone at 3× (`cd app && flutter test test/preview_test.dart --plain-name store --update-goldens`), so they always match the current design. If the shop wants its own products and banner on them, take new ones after the real catalogue and banner are loaded.
 
 ## Other listing fields
 
@@ -121,7 +121,7 @@ The screenshots come from the demo data. If the shop wants its own products and 
 |---|---|
 | App category | Shopping |
 | Tags | Shopping, Tools & home improvement |
-| Contact email | the shop's public email (it is shown on the store page) |
+| Contact email | the shop's public email (it is shown on the store page). Put the same address in the panel: Settings › Shop › Support email, so the privacy policy and the app show it too |
 | Contact phone | the support number (optional) |
 | Website | the shop's website, if it has one (optional) |
 | Privacy policy URL | `https://<admin domain>/privacy` |

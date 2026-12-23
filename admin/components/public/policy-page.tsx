@@ -17,6 +17,7 @@ export async function PolicyPage({ kind, path, lang }: { kind: 'privacy_policy' 
       <footer className="mt-10 pt-5 border-t border-line text-[14px] text-text2 grid gap-1">
         <span>{shop}{s.address ? ` · ${s.address as string}` : ''}</span>
         {s.support_phone ? <span>{t('contact')}: <a href={`tel:${String(s.support_phone).replace(/[^\d+]/g, '')}`} className="text-accent">{s.support_phone as string}</a></span> : null}
+        {s.support_email ? <span>{t('email')}: <a href={`mailto:${String(s.support_email)}`} className="text-accent">{s.support_email as string}</a></span> : null}
         <a href="/delete-account" className="text-accent">{t('deleteLink')}</a>
       </footer>
     </PublicShell>

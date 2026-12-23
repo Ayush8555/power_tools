@@ -75,6 +75,7 @@ Build: `flutter build appbundle --release` → `app/build/app/outputs/bundle/rel
 - [ ] Switch language to Hindi and Telugu: nothing is cut off.
 - [ ] Profile › Privacy Policy and Terms open.
 - [ ] Profile › Delete my account sends the request; it appears in the admin panel under Account deletion.
+- [ ] A new account still waiting for approval can also delete itself (Delete my account on the waiting screen).
 - [ ] Turn on airplane mode: the app shows the offline message instead of crashing.
 
 ## 4. The upload key

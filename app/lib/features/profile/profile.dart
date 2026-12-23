@@ -793,6 +793,14 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               ),
             ),
         ]),
+        if ((st['support_email'] as String?)?.isNotEmpty ?? false) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => launchUrl(Uri.parse('mailto:${st['support_email']}')),
+            icon: const Icon(LucideIcons.mail, size: 18),
+            label: Text(st['support_email'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
+        ],
         SectionHeader(title: s.write_to_us, padding: const EdgeInsets.only(top: 20, bottom: 10)),
         TextField(controller: subject, maxLength: 120, decoration: InputDecoration(labelText: s.subject)),
         const SizedBox(height: 4),

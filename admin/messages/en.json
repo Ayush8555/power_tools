@@ -1408,6 +1408,8 @@
    "address": "Address",
    "support_phone": "Support phone",
    "support_whatsapp": "Support WhatsApp",
+   "support_email": "Support email",
+   "supportEmailHint": "Shown on the privacy page and in the app, for customers to write to",
    "logo": "Logo",
    "logoHint": "Square picture. Used on challans and the sign-in screen.",
    "min_order_value": "Minimum order value ₹",
@@ -1526,6 +1528,7 @@
   "terms": "Terms and Conditions",
   "notYet": "This page is being updated. Please call us for details.",
   "contact": "Contact",
+  "email": "Email",
   "deleteLink": "Delete my account",
   "del": {
    "title": "Delete your account",

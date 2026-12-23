@@ -96,7 +96,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (prof.isLoading && !prof.hasValue) return loc == '/splash' ? null : '/splash';
       final p = prof.value;
       if (p == null) return isPublic ? null : '/signin';
-      if (!p.isActive) return loc == '/waiting' || loc.startsWith('/page') ? null : '/waiting';
+      // an account still waiting (or refused) can read the policies and delete itself (Play account-deletion rule)
+      if (!p.isActive) return loc == '/waiting' || loc.startsWith('/page') || loc == '/profile/delete' ? null : '/waiting';
       if (loc == '/splash' || loc == '/waiting' || (isPublic && !loc.startsWith('/page'))) {
         return prefs.get('asked_push') == true ? '/home' : '/allow-notifications';
       }

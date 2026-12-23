@@ -987,6 +987,19 @@ class WaitingScreen extends ConsumerWidget {
               ),
             const SizedBox(height: 10),
             TextButton(onPressed: () => signOut(ref), child: Text(s.logout)),
+            // deleting the account must be possible in the app at any stage, also before the shop approves it
+            if (p != null)
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: c.danger),
+                onPressed: () => context.push('/profile/delete'),
+                icon: const Icon(LucideIcons.userX, size: 18),
+                label: Text(s.delete_acc),
+              ),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              TextButton(onPressed: () => context.push('/page/privacy_policy'), child: Text(s.privacy_policy)),
+              Text('·', style: context.t.label),
+              TextButton(onPressed: () => context.push('/page/terms'), child: Text(s.terms)),
+            ]),
           ]),
         ),
       ),

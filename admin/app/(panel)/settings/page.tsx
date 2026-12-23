@@ -44,6 +44,7 @@ export default function SettingsPage() {
     const e: Record<string, string> = {};
     if (!s('shop_name').trim()) e.shop_name = t('v.required');
     if (s('owner_email') && !/^\S+@\S+\.\S+$/.test(s('owner_email'))) e.owner_email = t('v.email');
+    if (s('support_email') && !/^\S+@\S+\.\S+$/.test(s('support_email'))) e.support_email = t('v.email');
     for (const k of ['support_phone', 'support_whatsapp']) if (s(k) && !/^\+?\d[\d ]{8,14}$/.test(s(k))) e[k] = t('v.phone');
     if (s('gstin') && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(s('gstin').toUpperCase())) e.gstin = t('v.gstin');
     if (!/^\d+\.\d+\.\d+$/.test(s('min_app_version'))) e.min_app_version = t('v.version');
@@ -70,6 +71,7 @@ export default function SettingsPage() {
           <div className="sm:col-span-2"><Field label={t('f.address')}><Textarea rows={2} value={s('address')} onChange={(e) => set('address', e.target.value)} /></Field></div>
           {F({ k: 'support_phone', label: t('f.support_phone'), type: 'tel', mode: 'tel' })}
           {F({ k: 'support_whatsapp', label: t('f.support_whatsapp'), type: 'tel', mode: 'tel' })}
+          <div className="sm:col-span-2">{F({ k: 'support_email', label: t('f.support_email'), hint: t('f.supportEmailHint'), type: 'email', mode: 'email' })}</div>
           <div className="sm:col-span-2"><Field label={t('f.logo')} hint={t('f.logoHint')}><ImageInput value={(v.logo_url as string | null) ?? null} onChange={(p) => set('logo_url', p)} folder="brand" aspect={1} max={512} /></Field></div>
         </div></Card>
 

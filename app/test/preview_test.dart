@@ -146,11 +146,23 @@ class FakeApi extends Api {
   Future<Product?> detail(String id) async => Product(_products.firstWhere((p) => p['id'] == id));
   @override
   Future<Map<String, dynamic>> publicSettings({bool full = false}) async => {'support_phone': '+910000000000'};
+  @override
+  Future<List<PendingItem>> pending() async => [
+        PendingItem({'id': 'q1', 'product_id': 'p1', 'pending_qty': 4, 'code': '00027', 'name_en': 'Marble Cutter 1350W', 'my_price': 2490,
+            'in_stock': false, 'thumb_url': 'seed/marble.png', 'booking_no': 5902}),
+        PendingItem({'id': 'q2', 'product_id': 'p2', 'pending_qty': 10, 'code': '00041', 'name_en': 'Rotary Hammer 26mm', 'my_price': 4320,
+            'in_stock': true, 'thumb_url': 'seed/drill.png', 'booking_no': 5893}),
+      ];
 }
 
 class _Profile extends ProfileNotifier {
   @override
   Future<Profile?> build() async => _profile;
+}
+
+class _WaitingProfile extends ProfileNotifier {
+  @override
+  Future<Profile?> build() async => Profile({..._profile.j, 'status': 'pending'});
 }
 
 class _Home extends HomeNotifier {
@@ -232,7 +244,7 @@ void main() {
   });
 
   Future<void> shoot(WidgetTester tester, String name, String location,
-      {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Size size = const Size(412, 892), bool noPdfs = false, Future<void> Function(WidgetTester t)? then}) async {
+      {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Size size = const Size(412, 892), double dpr = 2, String? file, bool noPdfs = false, bool waiting = false, Future<void> Function(WidgetTester t)? then}) async {
     // decode the product photos before any screen asks for them: a photo first asked for by a screen loads on the
     // test clock, and waiting for it on the real clock would never end
     await tester.runAsync(() async {
@@ -250,11 +262,12 @@ void main() {
         return done.future;
       }));
     });
-    tester.view.physicalSize = size * 2;
-    tester.view.devicePixelRatio = 2;
+    tester.view.physicalSize = size * dpr;
+    tester.view.devicePixelRatio = dpr;
     addTearDown(tester.view.reset);
     final router = GoRouter(initialLocation: location, routes: [
       GoRoute(path: '/signin', builder: (_, _) => const SignInScreen()),
+      GoRoute(path: '/waiting', builder: (_, _) => const WaitingScreen()),
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       StatefulShellRoute.indexedStack(
@@ -264,7 +277,7 @@ void main() {
           StatefulShellBranch(routes: [GoRoute(path: '/products', builder: (_, _) => const CategoriesScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/bookings', builder: (_, _) => const BookingsScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/cart', builder: (_, _) => const CartScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/pending', builder: (_, _) => const SizedBox())]),
+          StatefulShellBranch(routes: [GoRoute(path: '/pending', builder: (_, _) => const PendingScreen())]),
         ],
       ),
       GoRoute(path: '/category/:id', builder: (_, s) => CategoryProductsScreen(categoryId: s.pathParameters['id']!)),
@@ -278,7 +291,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(
       overrides: [
         apiProvider.overrideWithValue(FakeApi()),
-        profileProvider.overrideWith(_Profile.new),
+        profileProvider.overrideWith(waiting ? _WaitingProfile.new : _Profile.new),
         homeProvider.overrideWith(noPdfs ? _HomeNoPdfs.new : _Home.new),
         cartProvider.overrideWith(_Cart.new),
         onlineProvider.overrideWith((ref) => Stream.value(true)),
@@ -305,7 +318,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
     if (then != null) await then(tester);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile(file ?? 'goldens/$name.png'));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   }
@@ -358,6 +371,22 @@ void main() {
   testWidgets('catalogues per category', (t) => shoot(t, 'catalogues_dark', '/home', b: Brightness.dark, noPdfs: true, then: (t) async {
         await t.drag(find.byType(CustomScrollView), const Offset(0, -330));
         await t.pump(const Duration(milliseconds: 300));
+      }));
+  // Play Store phone screenshots, 1080 × 1920: flutter test test/preview_test.dart --plain-name store --update-goldens
+  Future<void> store(WidgetTester t, String file, String location, {int frames = 8}) => shoot(t, file, location,
+      size: const Size(360, 640), dpr: 3, frames: frames, file: '../../store/play/graphics/$file.png');
+  testWidgets('store 1 home', (t) => store(t, 'phone_01_home', '/home'));
+  testWidgets('store 2 categories', (t) => store(t, 'phone_02_categories', '/products'));
+  testWidgets('store 3 product', (t) => store(t, 'phone_03_product', '/product/p1'));
+  testWidgets('store 4 products', (t) => store(t, 'phone_04_products', '/category/c1'));
+  testWidgets('store 5 booking', (t) => store(t, 'phone_05_booking', '/booking/b3'));
+  testWidgets('store 6 pending', (t) => store(t, 'phone_06_pending', '/pending'));
+  testWidgets('store 7 profile', (t) => store(t, 'phone_07_profile', '/profile'));
+  testWidgets('store 8 sign in', (t) => store(t, 'phone_08_signin', '/signin', frames: 12));
+  testWidgets('waiting, can delete', (t) => shoot(t, 'waiting', '/waiting', waiting: true, size: const Size(360, 780), frames: 12,
+      then: (t) async {
+        await t.drag(find.byType(ListView), const Offset(0, -600));
+        await t.pump(const Duration(milliseconds: 400));
       }));
   testWidgets('otp long email', (t) => shoot(t, 'otp', '/otp', b: Brightness.dark));
   Future<void> menu(WidgetTester t) async {
