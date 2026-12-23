@@ -161,6 +161,16 @@ class _Home extends HomeNotifier {
   }
 }
 
+/// The live shop today: no catalogue PDFs uploaded in the admin panel.
+class _HomeNoPdfs extends HomeNotifier {
+  @override
+  Future<HomeFeed> build() async {
+    reminderShown = true;
+    final f = _feed(ref.watch(langProvider));
+    return HomeFeed({...f.j, 'catalogues': <Map<String, dynamic>>[]});
+  }
+}
+
 class _Cart extends CartNotifier {
   @override
   Future<List<CartLine>> build() async => _cartLines.map(CartLine.new).toList();
@@ -222,7 +232,7 @@ void main() {
   });
 
   Future<void> shoot(WidgetTester tester, String name, String location,
-      {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Size size = const Size(412, 892), Future<void> Function(WidgetTester t)? then}) async {
+      {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Size size = const Size(412, 892), bool noPdfs = false, Future<void> Function(WidgetTester t)? then}) async {
     // decode the product photos before any screen asks for them: a photo first asked for by a screen loads on the
     // test clock, and waiting for it on the real clock would never end
     await tester.runAsync(() async {
@@ -269,7 +279,7 @@ void main() {
       overrides: [
         apiProvider.overrideWithValue(FakeApi()),
         profileProvider.overrideWith(_Profile.new),
-        homeProvider.overrideWith(_Home.new),
+        homeProvider.overrideWith(noPdfs ? _HomeNoPdfs.new : _Home.new),
         cartProvider.overrideWith(_Cart.new),
         onlineProvider.overrideWith((ref) => Stream.value(true)),
         authProvider.overrideWith((ref) => const Stream.empty()),
@@ -345,6 +355,10 @@ void main() {
   testWidgets('home tablet sideways', (t) => shoot(t, 'size_tablet_wide_home', '/home', size: const Size(1280, 800)));
   testWidgets('categories tablet', (t) => shoot(t, 'size_tablet_categories', '/products', size: const Size(800, 1280)));
   testWidgets('product tablet', (t) => shoot(t, 'size_tablet_product', '/product/p1', size: const Size(800, 1280)));
+  testWidgets('catalogues per category', (t) => shoot(t, 'catalogues_dark', '/home', b: Brightness.dark, noPdfs: true, then: (t) async {
+        await t.drag(find.byType(CustomScrollView), const Offset(0, -330));
+        await t.pump(const Duration(milliseconds: 300));
+      }));
   testWidgets('otp long email', (t) => shoot(t, 'otp', '/otp', b: Brightness.dark));
   Future<void> menu(WidgetTester t) async {
     shellScaffoldKey.currentState!.openDrawer();

@@ -405,38 +405,67 @@ class _CatalogRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c;
     final s = context.s;
-    Widget tile(IconData icon, String tag, String label, VoidCallback onTap, {bool accent = false}) => Expanded(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(Radii.card),
-            onTap: onTap,
-            child: Container(
-              height: 96,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: c.line)),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(tag, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: context.t.body(size: 9.5, weight: FontWeight.w800, color: c.accent)),
-                const SizedBox(height: 4),
-                Icon(icon, size: 28, color: accent ? c.accent : c.text),
-                const SizedBox(height: 6),
-                Text(label, maxLines: 1, style: context.t.body(size: 11.5, weight: FontWeight.w700)),
-              ]),
-            ),
+    Widget tile(IconData icon, String tag, String label, VoidCallback onTap, {bool accent = false}) => InkWell(
+          borderRadius: BorderRadius.circular(Radii.card),
+          onTap: onTap,
+          child: Container(
+            height: 92,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: c.surface, borderRadius: BorderRadius.circular(Radii.card), border: Border.all(color: c.line)),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              // a category name may take two short lines, so "CORDLESS TOOLS" is read whole
+              SizedBox(
+                height: 22 * MediaQuery.textScalerOf(context).scale(1),
+                child: Center(
+                  child: Text(tag, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
+                      style: context.t.body(size: 9.5, weight: FontWeight.w800, color: c.accent).copyWith(height: 1.1)),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Icon(icon, size: 22, color: accent ? c.accent : c.text),
+              const SizedBox(height: 6),
+              Text(label, maxLines: 1, style: context.t.body(size: 11.5, weight: FontWeight.w700)),
+            ]),
           ),
         );
-    final cats = f.catalogues.take(2).toList();
+    // the shop's own PDFs first, then one made on the phone for every category, then everything
+    final uploaded = f.catalogues;
+    final named = {for (final k in uploaded) (k['title'] as String? ?? '').trim().toLowerCase()};
+    final tiles = <Widget>[
+      tile(LucideIcons.fileDown, s.all.toUpperCase(), s.catalog, () => showDownloadCatalogue(context, ref, title: s.all)),
+      for (final k in uploaded)
+        tile(LucideIcons.bookOpen, (k['title'] as String? ?? '').toUpperCase(), s.catalog,
+            () => context.push('/catalogue?url=${Uri.encodeComponent(k['pdf_url'] as String)}&title=${Uri.encodeComponent(k['title'] as String? ?? '')}')),
+      for (final k in f.categories)
+        if (!named.contains(k.name.trim().toLowerCase()))
+          tile(LucideIcons.bookOpen, k.name.toUpperCase(), s.catalog, () => showDownloadCatalogue(context, ref, title: k.name, categoryId: k.id)),
+    ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Gap.side, 14, Gap.side, 0),
-      child: Row(children: [
-        for (final k in cats) ...[
-          tile(LucideIcons.bookOpen, (k['title'] as String? ?? '').toUpperCase(), s.catalog,
-              () => context.push('/catalogue?url=${Uri.encodeComponent(k['pdf_url'] as String)}&title=${Uri.encodeComponent(k['title'] as String? ?? '')}')),
-          const SizedBox(width: 8),
-        ],
-        tile(LucideIcons.fileDown, s.all.toUpperCase(), s.catalog, () => showDownloadCatalogue(context, ref, title: s.all)),
-        const SizedBox(width: 8),
-        tile(LucideIcons.headset, s.contact.toUpperCase(), s.help, () => _help(context, f.settings), accent: true),
-      ]),
+      padding: const EdgeInsets.only(top: 14),
+      child: LayoutBuilder(builder: (context, box) {
+        // Help stays put on the right; the catalogues slide sideways, the next one peeking in so it is clear there are more
+        const gap = 8.0;
+        final w = (box.maxWidth - Gap.side * 2 - gap * 3) / 4;
+        final listWidth = box.maxWidth - Gap.side - gap - w - Gap.side;
+        final tw = tiles.length <= 3 ? (listWidth - gap * 2) / 3 : (listWidth - gap * 3) / 3.4;
+        return Row(children: [
+          Expanded(
+            child: SizedBox(
+              height: 92,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.only(left: Gap.side),
+                itemCount: tiles.length,
+                separatorBuilder: (_, _) => const SizedBox(width: gap),
+                itemBuilder: (_, i) => SizedBox(width: tw, child: tiles[i]),
+              ),
+            ),
+          ),
+          const SizedBox(width: gap),
+          SizedBox(width: w, child: tile(LucideIcons.headset, s.contact.toUpperCase(), s.help, () => _help(context, f.settings), accent: true)),
+          const SizedBox(width: Gap.side),
+        ]);
+      }),
     );
   }
 
