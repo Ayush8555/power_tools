@@ -12,6 +12,8 @@ import { useShopName, wordmark } from '@/lib/shop';
 import { safeNext } from '@/lib/safe-next';
 import { InstallButton } from '@/components/pwa/install';
 import { HandWrite } from '@/components/motion/hand';
+import { Sparks } from '@/components/motion/workshop';
+import { Cog, Drill, Hammer, Wrench } from 'lucide-react';
 
 export default function LoginPage() {
   return <Suspense><Login /></Suspense>;
@@ -51,15 +53,26 @@ function Login() {
 
   return (
     <div className="min-h-dvh grid md:grid-cols-2">
-      <div className="hidden md:flex flex-col justify-between bg-primary text-on-primary p-12">
-        <div>
+      <div className="workshop relative overflow-hidden hidden md:flex flex-col justify-between text-[#F2E2C8] p-12">
+        {/* the workshop: a warm glow, a turning gear with a drill in front, tools hanging around, sparks */}
+        <div aria-hidden className="absolute inset-0 pointer-events-none">
+          <div className="absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] rounded-full bg-[radial-gradient(circle,rgb(194_65_12/.42),transparent_62%)]" />
+          <div className="absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2 w-[330px] h-[330px]">
+            <Cog className="spin-slow absolute inset-0 text-[#E8773F]/35" size={330} strokeWidth={1} />
+            <Drill className="float absolute left-[22%] top-[24%] -rotate-12 text-[#F2E2C8]" size={170} strokeWidth={1.15} />
+            <Wrench className="absolute -left-16 top-4 rotate-[-35deg] text-[#F2E2C8]/40" size={64} strokeWidth={1.2} />
+            <Hammer className="absolute -right-14 bottom-2 rotate-[20deg] text-[#F2E2C8]/40" size={60} strokeWidth={1.2} />
+            <Sparks />
+          </div>
+        </div>
+        <div className="relative">
           <div className="h-display text-[56px] leading-none">{mark[0]}</div>
           <div className="flex items-center gap-3 mt-2">
             <span className="h-1.5 w-10 bg-accent-strong rounded" />
             <span className="tracking-[.25em] font-semibold opacity-85">{mark[1]}</span>
           </div>
         </div>
-        <div>
+        <div className="relative">
           <HandWrite text={t('login.welcome')} delay={250} className="text-[54px] text-[#F5C27A]" />
           <p className="text-[18px] max-w-sm opacity-85 mt-3">{t('login.tagline')}</p>
         </div>

@@ -9,6 +9,8 @@ import { dateTime, inr, isoDay, num, rangeFor, type Period } from '@/lib/format'
 import { Button, Card, Code, ErrorBox, Loading, PageHeader, Stat, Status, cx } from '@/components/ui';
 import { PeriodPicker } from '@/components/period';
 import { HandWrite } from '@/components/motion/hand';
+import { WorkshopBand } from '@/components/motion/workshop';
+import { AlertTriangle, CheckCircle2, ClipboardList, IndianRupee, Moon, PackageX, ShoppingBag, Sun, Sunrise, Sunset, UserPlus } from 'lucide-react';
 import { useMe } from '@/components/admin-context';
 import { BackInStockBanner, StockDialog, type StockResult } from '@/components/add-stock';
 
@@ -49,22 +51,36 @@ export default function Dashboard() {
 
   return (
     <div>
-      <div className="mb-3 -mt-1">
-        <HandWrite once="dash" text={t('welcome', { name: me.name.trim().split(/\s+/)[0] })} className="text-[30px] md:text-[34px] text-accent" />
-        <p className="text-text2 text-[15px] page-in" style={{ animationDelay: '700ms' }}>{t('welcomeSub')}</p>
-      </div>
+      <WorkshopBand className="mb-6 px-5 py-5 md:px-7 md:py-6">
+        <div className="flex items-center gap-2 text-[13px] font-semibold tracking-wide text-[#F5C27A]">
+          <DayIcon /> {new Date().toLocaleDateString(locale === 'te' ? 'te-IN' : locale === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+        </div>
+        <HandWrite once="dash" text={t('welcome', { name: me.name.trim().split(/\s+/)[0] })} className="text-[32px] md:text-[40px] text-[#F5C27A] mt-1" />
+        <p className="text-[15px] opacity-85 page-in max-w-[60%] md:max-w-none" style={{ animationDelay: '700ms' }}>{t('welcomeSub')}</p>
+        {/* what needs doing now, straight from the numbers below */}
+        {d && (
+          <div className="stagger flex flex-wrap gap-2 mt-4 max-w-[66%] md:max-w-[62%]">
+            {d.pending_orders > 0 && <Todo href="/orders" icon={<ClipboardList size={16} />} text={t('todoOrders', { n: d.pending_orders })} />}
+            {d.new_requests > 0 && <Todo href="/requests" icon={<UserPlus size={16} />} text={t('todoRequests', { n: d.new_requests })} />}
+            {d.running_out_count > 0 && <Todo href="/stock?filter=low" icon={<AlertTriangle size={16} />} text={t('todoStock', { n: d.running_out_count })} />}
+            {!d.pending_orders && !d.new_requests && !d.running_out_count && (
+              <span className="inline-flex items-center gap-2 h-9 px-3 rounded-chip bg-[#2F7D4F]/30 text-[14px] font-semibold"><CheckCircle2 size={16} /> {t('allClear')}</span>
+            )}
+          </div>
+        )}
+      </WorkshopBand>
       <PageHeader title={t('title')} action={<PeriodPicker value={period} onChange={setPeriod} from={from} to={to} setFrom={setFrom} setTo={setTo} />} />
       <ErrorBox error={error} retry={reload} />
       {back && <BackInStockBanner productId={back.id} name={back.name} waiting={back.n} onDone={() => setBack(null)} />}
       {!d ? <Loading /> : (
         <div className={cx('grid gap-5', loading && 'opacity-60')}>
           <div className="stagger grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-            <Stat label={t('totalSale')} value={inr(d.total_sale, false)} tone="accent" href="/reports?kind=sales_by_day" />
-            <Stat label={t('orders')} value={num(d.orders)} href="/orders?tab=all" />
-            <Stat label={t('pendingOrders')} value={num(d.pending_orders)} tone={d.pending_orders ? 'warning' : undefined} href="/orders" />
-            <Stat label={t('newRequests')} value={num(d.new_requests)} tone={d.new_requests ? 'danger' : undefined} href="/requests" />
-            <Stat label={t('runningOut')} value={num(d.running_out_count)} tone={d.running_out_count ? 'warning' : undefined} href="/stock?filter=low" />
-            <Stat label={t('outOfStock')} value={num(d.out_of_stock_count)} tone={d.out_of_stock_count ? 'danger' : undefined} href="/stock?filter=out" />
+            <Stat icon={<IndianRupee size={18} />} label={t('totalSale')} value={inr(d.total_sale, false)} tone="accent" href="/reports?kind=sales_by_day" />
+            <Stat icon={<ShoppingBag size={18} />} label={t('orders')} value={num(d.orders)} href="/orders?tab=all" />
+            <Stat icon={<ClipboardList size={18} />} label={t('pendingOrders')} value={num(d.pending_orders)} tone={d.pending_orders ? 'warning' : undefined} href="/orders" />
+            <Stat icon={<UserPlus size={18} />} label={t('newRequests')} value={num(d.new_requests)} tone={d.new_requests ? 'danger' : undefined} href="/requests" />
+            <Stat icon={<AlertTriangle size={18} />} label={t('runningOut')} value={num(d.running_out_count)} tone={d.running_out_count ? 'warning' : undefined} href="/stock?filter=low" />
+            <Stat icon={<PackageX size={18} />} label={t('outOfStock')} value={num(d.out_of_stock_count)} tone={d.out_of_stock_count ? 'danger' : undefined} href="/stock?filter=out" />
           </div>
 
           {d.missing_price.length > 0 && (
@@ -172,5 +188,19 @@ function List<T extends Row>({ title, rows, render }: { title: string; rows: T[]
           ))}
         </ul>)}
     </Card>
+  );
+}
+
+function DayIcon() {
+  const h = new Date().getHours();
+  const I = h >= 5 && h < 12 ? Sunrise : h < 17 && h >= 12 ? Sun : h >= 17 && h < 20 ? Sunset : Moon;
+  return <I size={16} />;
+}
+
+function Todo({ href, icon, text }: { href: string; icon: React.ReactNode; text: string }) {
+  return (
+    <Link href={href} prefetch className="press inline-flex items-center gap-2 h-9 px-3 rounded-chip bg-[#F2E2C8]/12 hover:bg-[#F2E2C8]/20 border border-[#F2E2C8]/20 text-[14px] font-semibold">
+      {icon}{text}
+    </Link>
   );
 }

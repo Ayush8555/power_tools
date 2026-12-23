@@ -11,6 +11,7 @@ import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/graphics.dart';
 import '../../core/widgets/product_card.dart';
 
 final productProvider = StreamProvider.autoDispose.family<Product?, String>((ref, id) async* {
@@ -74,6 +75,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                   child: AspectRatio(
                     aspectRatio: 1.1,
                     child: Stack(children: [
+                      Positioned.fill(child: StudioBackdrop(base: c.tile)),
                       PageView.builder(
                         itemCount: images.isEmpty ? 1 : images.length,
                         onPageChanged: (v) => setState(() => img = v),

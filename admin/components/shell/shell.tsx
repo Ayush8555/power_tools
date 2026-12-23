@@ -97,7 +97,7 @@ function Frame({ me, children }: { me: Me; children: ReactNode }) {
   return (
     <div className="min-h-dvh md:flex">
       {/* Sidebar: primary bg, onPrimary text */}
-      <aside className="no-print hidden md:flex flex-col w-[248px] shrink-0 bg-side text-on-side h-dvh sticky top-0">
+      <aside className="tools-bg no-print hidden md:flex flex-col w-[248px] shrink-0 bg-side text-on-side h-dvh sticky top-0">
         <Link href={me.role === 'dispatch' ? '/orders' : '/'} className="px-5 pt-5 pb-4 block">
           <div className="h-display text-[26px] leading-none" style={{ fontFamily: '"Big Shoulders"' }}>{mark[0]}</div>
           <div className="flex items-center gap-2 mt-1">

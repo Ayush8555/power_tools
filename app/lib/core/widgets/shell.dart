@@ -11,6 +11,7 @@ import '../state/providers.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import 'basics.dart';
+import 'graphics.dart';
 
 /// Five tabs in a floating bar: Home · Products · Bookings · Cart · Pending.
 class AppShell extends ConsumerWidget {
@@ -180,6 +181,9 @@ class AppDrawer extends ConsumerWidget {
         Container(
           width: double.infinity,
           color: c.primary,
+          child: Stack(children: [
+           ToolPattern(color: c.onPrimary, opacity: .07),
+           Padding(
           padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 20, 20, 20),
           child: Row(children: [
             Avatar(initials: p?.initials ?? '?', size: 52, inverse: true),
@@ -196,6 +200,8 @@ class AppDrawer extends ConsumerWidget {
                       style: context.t.body(size: 12.5, color: c.onPrimary.withValues(alpha: .75))),
               ]),
             ),
+          ]),
+           ),
           ]),
         ),
         Expanded(

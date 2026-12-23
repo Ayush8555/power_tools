@@ -16,6 +16,7 @@ import '../../core/state/providers.dart';
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/graphics.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/shell.dart';
 
@@ -58,30 +59,53 @@ class _AuthFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    const cream = AppColors.splashCream;
     return Scaffold(
       backgroundColor: c.bg,
-      body: SafeArea(
-        child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 32), children: [
-          Row(children: [
-            if (back)
-              IconButton(
-                  onPressed: () => context.canPop() ? context.pop() : context.go('/signin'),
-                  icon: const Icon(LucideIcons.arrowLeft)),
-            const Spacer(),
-            const LangChips(),
-          ]),
-          const SizedBox(height: 28),
-          Text(Env.brand.toUpperCase(), style: context.t.section.copyWith(color: c.accent, fontSize: 16, letterSpacing: 1.2)),
-          const SizedBox(height: 6),
-          Text(headingCase(context, title), style: context.t.display),
-          if (subtitle != null) ...[
-            const SizedBox(height: 8),
-            Text(subtitle!, style: context.t.body(size: 15, color: c.text2)),
-          ],
-          const SizedBox(height: 28),
-          ...children,
-        ]),
-      ),
+      body: ListView(padding: EdgeInsets.zero, children: [
+        // the workshop band: tool pattern, turning gear, drill and sparks behind the page name
+        WorkshopHero(
+          height: back ? 196 : 236,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 8, 16, 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                if (back)
+                  IconButton(
+                      color: cream,
+                      onPressed: () => context.canPop() ? context.pop() : context.go('/signin'),
+                      icon: const Icon(LucideIcons.arrowLeft)),
+                const Spacer(),
+                const LangChips(),
+              ]),
+              const Spacer(),
+              Padding(
+                padding: const EdgeInsets.only(left: 8, right: 110),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(Env.brand.toUpperCase(), style: context.t.section.copyWith(color: const Color(0xFFE8773F), fontSize: 15, letterSpacing: 1.2)),
+                  const SizedBox(height: 4),
+                  Text(headingCase(context, title), style: context.t.display.copyWith(color: cream)),
+                  if (subtitle != null && subtitle!.length > 30) ...[
+                    const SizedBox(height: 6),
+                    Text(subtitle!, style: context.t.body(size: 14, color: cream.withValues(alpha: .8))),
+                  ] else if (subtitle != null) ...[
+                    const SizedBox(height: 4),
+                    HandWrite(subtitle!,
+                        id: 'auth-$title',
+                        delay: const Duration(milliseconds: 250),
+                        duration: const Duration(milliseconds: 900),
+                        style: HandWrite.hand(const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFFF5C27A)))),
+                  ],
+                ]),
+              ),
+            ]),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        ),
+      ]),
     );
   }
 }
@@ -846,6 +870,17 @@ class WaitingScreen extends ConsumerWidget {
               const SizedBox(height: 8),
               Text(body, textAlign: TextAlign.center, style: context.t.body(color: c.text2)),
             ],
+            if (p?.status != 'rejected' && p?.status != 'blocked') ...[
+              const SizedBox(height: 22),
+              // where the customer is: account made ✓ → shop checking (now) → booking
+              KCard(
+                child: Column(children: [
+                  _WaitStep(icon: LucideIcons.check, text: s.wait_step1, state: 2),
+                  _WaitStep(icon: LucideIcons.store, text: s.wait_step2, state: 1),
+                  _WaitStep(icon: LucideIcons.shoppingCart, text: s.wait_step3, state: 0, last: true),
+                ]),
+              ),
+            ],
             if (p != null) ...[
               const SizedBox(height: 24),
               KCard(
@@ -934,4 +969,65 @@ class NotificationPermissionScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// One line of the "what happens next" list while an account waits: done (2), now (1, gently pulsing) or later (0).
+class _WaitStep extends StatelessWidget {
+  const _WaitStep({required this.icon, required this.text, required this.state, this.last = false});
+  final IconData icon;
+  final String text;
+  final int state;
+  final bool last;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    final color = state == 2 ? c.success : (state == 1 ? c.accentStrong : c.muted);
+    Widget dot = Container(
+      width: 34,
+      height: 34,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: state == 0 ? c.surface2 : color.withValues(alpha: .14),
+        border: Border.all(color: color, width: state == 1 ? 2 : 1),
+      ),
+      child: Icon(icon, size: 17, color: color),
+    );
+    if (state == 1 && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false)) dot = _Pulse(child: dot);
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Column(children: [
+          dot,
+          if (!last) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: state == 2 ? c.success : c.line)),
+        ]),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(top: 7, bottom: last ? 0 : 16),
+            child: Text(text,
+                style: context.t.body(size: 15, weight: state == 1 ? FontWeight.w700 : FontWeight.w500, color: state == 0 ? c.muted : c.text)),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.child});
+  final Widget child;
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ScaleTransition(scale: Tween(begin: .94, end: 1.06).animate(CurvedAnimation(parent: a, curve: Curves.easeInOut)), child: widget.child);
 }

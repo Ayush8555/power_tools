@@ -1740,6 +1740,24 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Welcome! The right tool for every job'**
   String get welcome_line;
+
+  /// No description provided for @wait_step1.
+  ///
+  /// In en, this message translates to:
+  /// **'Account made'**
+  String get wait_step1;
+
+  /// No description provided for @wait_step2.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop is checking your details'**
+  String get wait_step2;
+
+  /// No description provided for @wait_step3.
+  ///
+  /// In en, this message translates to:
+  /// **'Start booking tools'**
+  String get wait_step3;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

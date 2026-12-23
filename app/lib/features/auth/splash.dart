@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/env.dart';
 import '../../core/router.dart';
 import '../../core/theme/tokens.dart';
+import '../../core/widgets/graphics.dart';
 import '../../core/widgets/motion.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -55,7 +56,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: AppColors.splashBg),
       child: Scaffold(
         backgroundColor: AppColors.splashBg,
-        body: Center(
+        body: Stack(children: [
+          const ToolPattern(color: AppColors.splashCream, opacity: .05),
+          Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             line(first, 0, 64, AppColors.splashCream),
             const SizedBox(height: 4),
@@ -83,6 +86,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
             ),
           ]),
         ),
+        ]),
       ),
     );
   }

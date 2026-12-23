@@ -256,7 +256,11 @@
   "noneYet": "Nothing yet",
   "missingPrice": "Some products have no price for a price category:",
   "welcome": "Welcome back, {name}!",
-  "welcomeSub": "Let's make today a great day at the shop."
+  "welcomeSub": "Let's make today a great day at the shop.",
+  "todoOrders": "{n, plural, =1 {1 order to handle} other {# orders to handle}}",
+  "todoRequests": "{n, plural, =1 {1 new customer to approve} other {# new customers to approve}}",
+  "todoStock": "{n, plural, =1 {1 product running low} other {# products running low}}",
+  "allClear": "All caught up — nothing is waiting"
  },
  "stock": {
   "title": "Stock & Prices",

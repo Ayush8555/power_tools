@@ -256,7 +256,11 @@
   "noneYet": "Abhi kuch nahi",
   "missingPrice": "Kuch products ka kisi price category mein daam nahi hai:",
   "welcome": "Welcome back, {name}!",
-  "welcomeSub": "Chaliye aaj dukaan ka din shaandaar banate hain."
+  "welcomeSub": "Chaliye aaj dukaan ka din shaandaar banate hain.",
+  "todoOrders": "{n} order sambhalne hain",
+  "todoRequests": "{n} naye customer approval ke liye",
+  "todoStock": "{n} product ka stock kam",
+  "allClear": "Sab kaam poora — kuch baaki nahi"
  },
  "stock": {
   "title": "Stock aur daam",

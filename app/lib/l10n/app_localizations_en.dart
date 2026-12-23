@@ -888,4 +888,13 @@ class SEn extends S {
 
   @override
   String get welcome_line => 'Welcome! The right tool for every job';
+
+  @override
+  String get wait_step1 => 'Account made';
+
+  @override
+  String get wait_step2 => 'The shop is checking your details';
+
+  @override
+  String get wait_step3 => 'Start booking tools';
 }

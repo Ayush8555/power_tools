@@ -2,7 +2,7 @@
 import { forwardRef, useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode,
   type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2, Search, X, Phone, MessageCircle, Copy } from 'lucide-react';
+import { Cog, Loader2, Search, X, Phone, MessageCircle, Copy } from 'lucide-react';
 import { mediaUrl } from '@/lib/supabase/client';
 import { telLink, waLink } from '@/lib/format';
 
@@ -28,7 +28,8 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
         variant === 'danger' && 'bg-danger text-on-primary hover:opacity-90',
         className)}>
       {busy ? <Loader2 size={18} className="animate-spin" /> : icon}
-      {children}
+      {/* "+ Add …" labels already have a + icon next to them: show one plus, not two */}
+      {icon && typeof children === 'string' ? children.replace(/^\+\s*/, '') : children}
     </button>
   );
 });
@@ -98,6 +99,7 @@ export function PageHeader({ title, sub, action }: { title: ReactNode; sub?: Rea
     <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
       <div>
         <h1 className="h-display text-[28px] md:text-[32px]">{title}</h1>
+        <span aria-hidden className="grow-bar block h-1 w-10 rounded bg-accent-strong mt-1" />
         {sub && <p className="text-text2 mt-1">{sub}</p>}
       </div>
       {action && <div className="flex flex-wrap gap-2 min-w-0 max-w-full">{action}</div>}
@@ -168,17 +170,35 @@ export function Status({ s }: { s: string }) {
 export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cx('animate-spin text-muted', className)} size={22} />;
 }
+/** Two small gears turning against each other while a screen's data comes. */
 export function Loading() {
-  return <div className="py-16 flex justify-center"><Spinner /></div>;
+  return (
+    <div className="py-16 flex justify-center" role="status" aria-label="Loading">
+      <div className="relative w-14 h-12 text-muted" aria-hidden>
+        <Cog className="gear-spin absolute left-0 top-0" size={30} strokeWidth={1.8} />
+        <Cog className="gear-spin absolute right-0 bottom-0 text-accent" size={24} strokeWidth={1.8} style={{ animationDirection: 'reverse', animationDuration: '1.25s' }} />
+      </div>
+    </div>
+  );
 }
 export function Empty({ text, action }: { text: ReactNode; action?: ReactNode }) {
   return (
     <div className="py-14 flex flex-col items-center gap-3 text-center text-text2">
-      <svg width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden className="text-muted float">
-        <rect x="6" y="14" width="60" height="36" rx="6" stroke="currentColor" strokeWidth="2" />
-        <path d="M6 24h60M24 14l4-8h16l4 8" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        <circle cx="36" cy="37" r="5" stroke="currentColor" strokeWidth="2" />
-      </svg>
+      {/* an open toolbox with a wrench and a screwdriver, floating over its shadow, with a spark */}
+      <div className="relative w-[120px] h-[96px]" aria-hidden>
+        <svg viewBox="0 0 120 96" className="absolute inset-0 float" fill="none">
+          <path d="M38 30l-6-14a6 6 0 0 1 8-7l2 4 6-3-2-4a6 6 0 0 1 9 5l-7 19" stroke="var(--muted)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M72 32l10-22" stroke="var(--accent)" strokeWidth="5" strokeLinecap="round" />
+          <path d="M82 10l3-6" stroke="var(--muted)" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="16" y="32" width="88" height="44" rx="8" fill="var(--surface3)" />
+          <rect x="16" y="32" width="88" height="14" rx="6" fill="var(--accent-strong)" />
+          <rect x="52" y="42" width="16" height="10" rx="3" fill="var(--surface)" stroke="var(--primary2)" strokeWidth="2" />
+          <path d="M46 32v-6a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6" stroke="var(--primary2)" strokeWidth="3" />
+        </svg>
+        <svg viewBox="0 0 20 20" className="spark absolute right-1 top-1 w-4 h-4"><path d="M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z" fill="#F5C542" /></svg>
+        <svg viewBox="0 0 20 20" className="spark absolute left-2 top-6 w-3 h-3" style={{ animationDelay: '1.2s' }}><path d="M10 0Q10 10 20 10Q10 10 10 20Q10 10 0 10Q10 10 10 0Z" fill="var(--accent)" /></svg>
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-0 w-20 h-2.5 rounded-full bg-[radial-gradient(closest-side,rgb(0_0_0/.18),transparent)]" />
+      </div>
       <p>{text}</p>
       {action}
     </div>
@@ -219,10 +239,14 @@ export function CopyText({ text }: { text: string }) {
   return <button className="text-muted hover:text-text p-1" aria-label="copy" onClick={() => navigator.clipboard?.writeText(text)}><Copy size={14} /></button>;
 }
 
-export function Stat({ label, value, tone, href, sub }: { label: ReactNode; value: ReactNode; tone?: 'danger' | 'warning' | 'success' | 'accent'; href?: string; sub?: ReactNode }) {
+export function Stat({ label, value, tone, href, sub, icon }: { label: ReactNode; value: ReactNode; tone?: 'danger' | 'warning' | 'success' | 'accent'; href?: string; sub?: ReactNode; icon?: ReactNode }) {
   const body = (
-    <div className={cx('bg-surface border border-line rounded-card p-4 h-full hover:border-primary2', href && 'lift')}>
-      <div className="text-sm text-muted font-medium">{label}</div>
+    <div className={cx('relative overflow-hidden bg-surface border border-line rounded-card p-4 h-full hover:border-primary2', href && 'lift')}>
+      {icon && (
+        <span aria-hidden className={cx('absolute right-3 top-3 w-9 h-9 rounded-full inline-flex items-center justify-center',
+          tone === 'danger' ? 'bg-danger/12 text-danger' : tone === 'warning' ? 'bg-warning/15 text-warning' : tone === 'success' ? 'bg-success/12 text-success' : tone === 'accent' ? 'bg-accent/12 text-accent' : 'bg-surface2 text-text2')}>{icon}</span>
+      )}
+      <div className={cx('text-sm text-muted font-medium', !!icon && 'pr-10')}>{label}</div>
       <div className={cx('mt-1 text-[22px] 2xl:text-[26px] font-bold num leading-tight', tone === 'danger' && 'text-danger', tone === 'warning' && 'text-warning', tone === 'success' && 'text-success', tone === 'accent' && 'text-accent')}>{value}</div>
       {sub && <div className="text-[13px] text-text2 mt-1">{sub}</div>}
     </div>

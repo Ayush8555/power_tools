@@ -888,6 +888,15 @@ class SHi extends S {
 
   @override
   String get welcome_line => 'स्वागत है! हर काम का सही औज़ार';
+
+  @override
+  String get wait_step1 => 'खाता बन गया';
+
+  @override
+  String get wait_step2 => 'दुकान आपकी जानकारी जाँच रही है';
+
+  @override
+  String get wait_step3 => 'औज़ार बुक करना शुरू करें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -1776,4 +1785,13 @@ class SHiLatn extends SHi {
 
   @override
   String get welcome_line => 'Swagat hai! Har kaam ka sahi tool';
+
+  @override
+  String get wait_step1 => 'Account ban gaya';
+
+  @override
+  String get wait_step2 => 'Dukaan aapki details check kar rahi hai';
+
+  @override
+  String get wait_step3 => 'Tools book karna shuru karein';
 }

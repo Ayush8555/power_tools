@@ -263,21 +263,39 @@ class StepDots extends StatelessWidget {
     // dates in the app's language (Hindi/Telugu month names; English and Hinglish stay English)
     final loc = Localizations.localeOf(context);
     final dateLang = loc.scriptCode == 'Latn' ? 'en' : loc.languageCode;
+    // the green line runs from the first step to the current one when the card appears
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Column(children: [
-      Row(children: [
-        for (var i = 0; i < 5; i++) ...[
-          Container(
-            width: i == idx ? 14 : 10,
-            height: i == idx ? 14 : 10,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: cancelled ? c.surface3 : (i <= idx ? c.success : c.surface3),
-              border: i == idx ? Border.all(color: c.success.withValues(alpha: .35), width: 3) : null,
-            ),
-          ),
-          if (i < 4) Expanded(child: Container(height: 2.5, color: !cancelled && i < idx ? c.success : c.surface3)),
-        ],
-      ]),
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: still ? 1 : 0, end: 1),
+        duration: Duration(milliseconds: 250 + 170 * (idx < 0 ? 0 : idx)),
+        curve: Curves.easeOutCubic,
+        builder: (_, v, _) {
+          final reach = v * (idx < 0 ? 0 : idx); // how far along the steps the green has got
+          return Row(children: [
+            for (var i = 0; i < 5; i++) ...[
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                width: i == idx && reach >= i ? 14 : 10,
+                height: i == idx && reach >= i ? 14 : 10,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: cancelled ? c.surface3 : (i <= idx && reach >= i - .001 ? c.success : c.surface3),
+                  border: i == idx && reach >= i ? Border.all(color: c.success.withValues(alpha: .35), width: 3) : null,
+                ),
+              ),
+              if (i < 4)
+                Expanded(
+                  child: Stack(children: [
+                    Container(height: 2.5, color: c.surface3),
+                    if (!cancelled && i < idx)
+                      FractionallySizedBox(widthFactor: (reach - i).clamp(0.0, 1.0), child: Container(height: 2.5, color: c.success)),
+                  ]),
+                ),
+            ],
+          ]);
+        },
+      ),
       const SizedBox(height: 4),
       if (labels)
         Row(children: [

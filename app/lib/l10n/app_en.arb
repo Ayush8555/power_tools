@@ -446,5 +446,8 @@
   "reset_password_needed": "Something went wrong. Please reset your password with \"Forgot password\".",
   "invite_pending": "Invited – waiting to join",
   "invite_failed": "Could not invite this email. It may already have an account or a sign-up in progress.",
-  "welcome_line": "Welcome! The right tool for every job"
+  "welcome_line": "Welcome! The right tool for every job",
+  "wait_step1": "Account made",
+  "wait_step2": "The shop is checking your details",
+  "wait_step3": "Start booking tools"
 }

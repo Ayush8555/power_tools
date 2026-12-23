@@ -14,6 +14,7 @@ import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/graphics.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/product_card.dart';
 import '../../core/widgets/shell.dart';
@@ -139,6 +140,9 @@ class _Header extends ConsumerWidget {
     final greet = p.greeting == 'salam' ? s.greet_salam(first) : s.greet_namaste(first);
     return Container(
       color: c.primary,
+      child: Stack(children: [
+       ToolPattern(color: c.onPrimary, opacity: .07),
+       Padding(
       padding: EdgeInsets.fromLTRB(Gap.side, MediaQuery.paddingOf(context).top + 10, Gap.side, 18),
       child: Column(children: [
         Row(children: [
@@ -150,11 +154,16 @@ class _Header extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              HandWrite(greet,
+              Row(children: [
+               Icon(dayIcon(), size: 15, color: const Color(0xFFF5C27A)),
+               const SizedBox(width: 6),
+               Flexible(child: HandWrite(greet,
                   id: 'home-greet',
+                  maxLines: 1,
                   delay: const Duration(milliseconds: 150),
                   duration: const Duration(milliseconds: 1100),
-                  style: HandWrite.hand(TextStyle(fontSize: 19, fontWeight: FontWeight.w700, height: 1.1, color: c.onPrimary.withValues(alpha: .85)))),
+                  style: HandWrite.hand(TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.1, color: c.onPrimary.withValues(alpha: .85))))),
+              ]),
               Text(p.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: context.t.section.copyWith(color: c.onPrimary, fontSize: 20)),
             ]),
@@ -191,6 +200,8 @@ class _Header extends ConsumerWidget {
             ),
           ),
         ),
+      ]),
+       ),
       ]),
     );
   }

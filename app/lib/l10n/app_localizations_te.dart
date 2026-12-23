@@ -891,4 +891,13 @@ class STe extends S {
 
   @override
   String get welcome_line => 'స్వాగతం! ప్రతి పనికి సరైన టూల్';
+
+  @override
+  String get wait_step1 => 'ఖాతా తయారైంది';
+
+  @override
+  String get wait_step2 => 'షాప్ మీ వివరాలను తనిఖీ చేస్తోంది';
+
+  @override
+  String get wait_step3 => 'టూల్స్ బుక్ చేయడం ప్రారంభించండి';
 }

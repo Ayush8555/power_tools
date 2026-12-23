@@ -11,7 +11,8 @@ bool _still(BuildContext context) => MediaQuery.maybeDisableAnimationsOf(context
 // ---------------------------------------------------------------- handwriting
 /// Text that writes itself left to right, like a pen (one sweep with a soft edge). Plays once per [id] per app run.
 class HandWrite extends StatefulWidget {
-  const HandWrite(this.text, {super.key, required this.style, this.duration = const Duration(milliseconds: 1500), this.delay = Duration.zero, this.id, this.textAlign});
+  const HandWrite(this.text, {super.key, required this.style, this.duration = const Duration(milliseconds: 1500), this.delay = Duration.zero, this.id, this.textAlign, this.maxLines = 2});
+  final int maxLines;
   final String text;
   final TextStyle style;
   final Duration duration, delay;
@@ -56,7 +57,7 @@ class _HandWriteState extends State<HandWrite> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final text = Text(widget.text, style: widget.style, textAlign: widget.textAlign, maxLines: 2, overflow: TextOverflow.ellipsis);
+    final text = Text(widget.text, style: widget.style, textAlign: widget.textAlign, maxLines: widget.maxLines, overflow: TextOverflow.ellipsis);
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: a,
