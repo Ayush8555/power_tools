@@ -93,7 +93,11 @@ ThemeData buildTheme(AppColors c, Brightness b, Locale locale) {
     fontFamily: 'Plex',
     fontFamilyFallback: _scriptFallback,
     extensions: [c],
-    splashFactory: InkSparkle.constantTurbulenceSeedSplashFactory,
+    // the plain ripple: it shows at once and costs less than the sparkle
+    splashFactory: InkRipple.splashFactory,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: QuickPageTransitions(),
+    }),
     highlightColor: c.surface3.withValues(alpha: .5),
     splashColor: c.surface3.withValues(alpha: .6),
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
@@ -230,3 +234,25 @@ SystemUiOverlayStyle plainOverlay(AppColors c, Brightness b) => SystemUiOverlayS
       systemNavigationBarColor: c.surface,
       systemNavigationBarIconBrightness: b == Brightness.light ? Brightness.dark : Brightness.light,
     );
+
+
+/// A short slide-and-fade between pages (about a fifth of a second), so a tap opens the next page at once.
+class QuickPageTransitions extends PageTransitionsBuilder {
+  const QuickPageTransitions();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 210);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 180);
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
+      Animation<double> secondaryAnimation, Widget child) {
+    final inCurve = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return SlideTransition(
+      position: Tween(begin: const Offset(.06, 0), end: Offset.zero).animate(inCurve),
+      child: FadeTransition(opacity: inCurve, child: child),
+    );
+  }
+}

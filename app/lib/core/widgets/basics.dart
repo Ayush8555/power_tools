@@ -447,7 +447,7 @@ class _RockState extends State<_Rock> with SingleTickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (widget.on && !still && a == null) a = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
+    if (widget.on && !still && a == null) a = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true, count: 8);
   }
 
   @override

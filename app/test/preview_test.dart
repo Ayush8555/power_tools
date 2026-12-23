@@ -5,6 +5,7 @@
 @Tags(['preview'])
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -221,6 +222,23 @@ void main() {
 
   Future<void> shoot(WidgetTester tester, String name, String location,
       {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Future<void> Function(WidgetTester t)? then}) async {
+    // decode the product photos before any screen asks for them: a photo first asked for by a screen loads on the
+    // test clock, and waiting for it on the real clock would never end
+    await tester.runAsync(() async {
+      await Future.wait(_media.listSync().whereType<File>().where((f) => f.path.endsWith('.png')).map((f) {
+        final done = Completer<void>();
+        final stream = FileImage(f).resolve(ImageConfiguration.empty);
+        late final ImageStreamListener l;
+        l = ImageStreamListener((_, _) {
+          stream.removeListener(l);
+          if (!done.isCompleted) done.complete();
+        }, onError: (_, _) {
+          if (!done.isCompleted) done.complete();
+        });
+        stream.addListener(l);
+        return done.future;
+      }));
+    });
     tester.view.physicalSize = const Size(412 * 2, 892 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -244,6 +262,7 @@ void main() {
       GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
       GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
       GoRoute(path: '/scenes', builder: (_, _) => const _Scenes()),
+      GoRoute(path: '/otp', builder: (_, _) => const OtpScreen(email: 'madina.hardware.store.owner2026@example.com')),
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -270,10 +289,6 @@ void main() {
       }),
     ));
     await tester.pump(const Duration(milliseconds: 50));
-    await tester.runAsync(() async {
-      final ctx = tester.element(find.byType(Navigator).first);
-      await Future.wait(_media.listSync().whereType<File>().where((f) => f.path.endsWith('.png')).map((f) => precacheImage(FileImage(f), ctx)));
-    });
     for (var i = 0; i < frames; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }
@@ -319,6 +334,16 @@ void main() {
   testWidgets('search idle', (t) => shoot(t, 'search', '/search'));
   testWidgets('scenes', (t) => shoot(t, 'scenes', '/scenes', frames: 5));
   testWidgets('scenes dark', (t) => shoot(t, 'scenes_dark', '/scenes', b: Brightness.dark, frames: 9));
+  testWidgets('otp long email', (t) => shoot(t, 'otp', '/otp', b: Brightness.dark));
+  Future<void> menu(WidgetTester t) async {
+    shellScaffoldKey.currentState!.openDrawer();
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('menu over the bar', (t) => shoot(t, 'menu_dark', '/home', b: Brightness.dark, then: menu));
+  testWidgets('menu light', (t) => shoot(t, 'menu_light', '/home', then: menu));
   testWidgets('fly to cart', (t) => shoot(t, 'fly', '/category/c1', then: (t) async {
         flyToCart(t.element(find.byType(Scaffold).first), child: const TileImage('seed/drill.png', radius: 0), from: const Offset(330, 300));
         await t.pump(const Duration(milliseconds: 100));

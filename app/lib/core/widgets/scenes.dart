@@ -63,7 +63,10 @@ class _SceneState extends State<Scene> with SingleTickerProviderStateMixin {
     if (s) {
       a.value = widget.rest;
     } else {
-      a.repeat();
+      // a few rounds, then settle on the resting picture so the phone is not drawing all the time
+      a.repeat(count: 3).whenCompleteOrCancel(() {
+        if (mounted && !a.isAnimating) a.animateTo(widget.rest, duration: const Duration(milliseconds: 500));
+      });
     }
   }
 

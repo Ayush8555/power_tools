@@ -456,5 +456,7 @@
   "line_dispatched": "On the way to you!",
   "line_completed": "Delivered — thank you!",
   "line_cancelled": "This order was cancelled",
-  "search_idle": "Find any tool by its name or code"
+  "search_idle": "Find any tool by its name or code",
+  "dark_mode": "Dark mode",
+  "otp_code_sent": "We sent a 6-digit code to"
 }

@@ -655,9 +655,10 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     final s = context.s;
     return _AuthFrame(
       title: s.enter_otp,
-      subtitle: s.otp_sent_to(widget.email),
       back: true,
       children: [
+        SentTo(email: widget.email),
+        const SizedBox(height: 18),
         OtpBoxes(controller: code, onDone: _verify),
         if (error != null)
           Padding(
@@ -685,7 +686,47 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   }
 }
 
-/// Six boxes over one hidden field: paste and SMS/email autofill both work.
+/// "We sent a 6-digit code to" and the whole email on its own line, across the full width.
+class SentTo extends StatelessWidget {
+  const SentTo({super.key, required this.email});
+  final String email;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(Radii.input),
+        border: Border.all(color: c.line),
+      ),
+      child: Row(children: [
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(Radii.iconBtn)),
+          child: Icon(LucideIcons.mailCheck, size: 20, color: c.accentStrong),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(context.s.otp_code_sent, style: context.t.body(size: 13, color: c.text2)),
+            const SizedBox(height: 2),
+            // one line, made smaller when it is long, so the address is never broken in the middle
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(email, maxLines: 1, style: context.t.body(size: 15, weight: FontWeight.w700)),
+            ),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Six boxes over one hidden field: paste and SMS/email autofill both work. A tap anywhere on the boxes
+/// brings the keyboard back, also after it was closed with the back key.
 class OtpBoxes extends StatefulWidget {
   const OtpBoxes({super.key, required this.controller, required this.onDone});
   final TextEditingController controller;
@@ -696,8 +737,32 @@ class OtpBoxes extends StatefulWidget {
 
 class _OtpBoxesState extends State<OtpBoxes> {
   final focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    focus.addListener(_redraw);
+    // open the keyboard once the page has finished sliding in
+    WidgetsBinding.instance.addPostFrameCallback((_) => Future.delayed(const Duration(milliseconds: 250), _open));
+  }
+
+  void _redraw() {
+    if (mounted) setState(() {});
+  }
+
+  void _open() {
+    if (!mounted) return;
+    if (focus.hasFocus) {
+      // already focused but the keyboard was put away: ask Android to show it again
+      SystemChannels.textInput.invokeMethod<void>('TextInput.show');
+    } else {
+      focus.requestFocus();
+    }
+  }
+
   @override
   void dispose() {
+    focus.removeListener(_redraw);
     focus.dispose();
     super.dispose();
   }
@@ -707,42 +772,55 @@ class _OtpBoxesState extends State<OtpBoxes> {
     final c = context.c;
     final v = widget.controller.text;
     return GestureDetector(
-      onTap: () => focus.requestFocus(),
+      behavior: HitTestBehavior.opaque,
+      onTap: _open,
       child: Stack(children: [
-        Opacity(
-          opacity: 0,
-          // keep the real field visible to screen readers (Opacity 0 would hide it from them)
-          alwaysIncludeSemantics: true,
-          child: TextField(
-            controller: widget.controller,
-            focusNode: focus,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-            onChanged: (t) {
-              setState(() {});
-              if (t.length == 6) widget.onDone();
-            },
+        Positioned.fill(
+          child: Opacity(
+            opacity: 0,
+            // keep the real field visible to screen readers (Opacity 0 would hide it from them)
+            alwaysIncludeSemantics: true,
+            child: TextField(
+              controller: widget.controller,
+              focusNode: focus,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              showCursor: false,
+              enableInteractiveSelection: false,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+              onTap: _open,
+              onChanged: (t) {
+                setState(() {});
+                if (t.length == 6) widget.onDone();
+              },
+            ),
           ),
         ),
-        ExcludeSemantics(child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: List.generate(6, (i) {
-            final active = i == v.length && focus.hasFocus;
-            return Container(
-              width: 48,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: c.surface,
-                borderRadius: BorderRadius.circular(Radii.input),
-                border: Border.all(color: active ? c.primary : c.line, width: active ? 2 : 1),
-              ),
-              child: Text(i < v.length ? v[i] : '', style: context.t.code.copyWith(fontSize: 22)),
-            );
-          }),
-        )),
+        IgnorePointer(
+          child: ExcludeSemantics(
+            child: Row(
+              children: List.generate(6, (i) {
+                final active = focus.hasFocus && (i == v.length || (v.length == 6 && i == 5));
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(left: i == 0 ? 0 : 5, right: i == 5 ? 0 : 5),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 120),
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: c.surface,
+                        borderRadius: BorderRadius.circular(Radii.input),
+                        border: Border.all(color: active ? c.primary : c.line, width: active ? 2 : 1),
+                      ),
+                      child: Text(i < v.length ? v[i] : '', style: context.t.code.copyWith(fontSize: 22)),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
       ]),
     );
   }
@@ -803,7 +881,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final s = context.s;
     return _AuthFrame(
       title: s.forgot_pw.replaceAll('?', ''),
-      subtitle: sent ? s.otp_sent_to(email.text.trim()) : null,
       back: true,
       children: [
         if (!sent) ...[
@@ -819,6 +896,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           Form(
             key: form,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SentTo(email: email.text.trim()),
+              const SizedBox(height: 18),
               OtpBoxes(controller: code, onDone: () {}),
               const SizedBox(height: 18),
               PasswordField(controller: pw, label: s.new_password, validator: (v) => _pw(context, v)),
@@ -1020,7 +1099,7 @@ class _Pulse extends StatefulWidget {
 }
 
 class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
-  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true, count: 6);
   @override
   void dispose() {
     a.dispose();

@@ -1800,6 +1800,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Find any tool by its name or code'**
   String get search_idle;
+
+  /// No description provided for @dark_mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark mode'**
+  String get dark_mode;
+
+  /// No description provided for @otp_code_sent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to'**
+  String get otp_code_sent;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

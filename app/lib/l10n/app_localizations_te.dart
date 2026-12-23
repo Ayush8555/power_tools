@@ -921,4 +921,10 @@ class STe extends S {
 
   @override
   String get search_idle => 'పేరు లేదా కోడ్‌తో ఏ టూల్ అయినా వెతకండి';
+
+  @override
+  String get dark_mode => 'డార్క్ మోడ్';
+
+  @override
+  String get otp_code_sent => '6 అంకెల కోడ్ ఈ ఈమెయిల్‌కు పంపాము';
 }

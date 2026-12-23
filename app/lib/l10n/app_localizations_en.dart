@@ -918,4 +918,10 @@ class SEn extends S {
 
   @override
   String get search_idle => 'Find any tool by its name or code';
+
+  @override
+  String get dark_mode => 'Dark mode';
+
+  @override
+  String get otp_code_sent => 'We sent a 6-digit code to';
 }

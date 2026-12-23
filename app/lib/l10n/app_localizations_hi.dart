@@ -918,6 +918,12 @@ class SHi extends S {
 
   @override
   String get search_idle => 'नाम या कोड से कोई भी औज़ार ढूँढें';
+
+  @override
+  String get dark_mode => 'डार्क मोड';
+
+  @override
+  String get otp_code_sent => '6 अंकों का कोड इस ईमेल पर भेजा है';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -1836,4 +1842,10 @@ class SHiLatn extends SHi {
 
   @override
   String get search_idle => 'Naam ya code se koi bhi tool dhoondhein';
+
+  @override
+  String get dark_mode => 'Dark mode';
+
+  @override
+  String get otp_code_sent => '6 digit ka code is email par bheja hai';
 }

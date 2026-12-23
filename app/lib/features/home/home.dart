@@ -77,7 +77,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final c = context.c;
     if (feed.hasValue) _maybeReminder(feed.value!);
     return Scaffold(
-      drawer: const AppDrawer(),
       backgroundColor: c.bg,
       body: feed.when(
         skipLoadingOnRefresh: true,
@@ -149,7 +148,7 @@ class _Header extends ConsumerWidget {
           Semantics(
             button: true,
             label: s.profile,
-            child: GestureDetector(onTap: () => Scaffold.of(context).openDrawer(), child: Avatar(initials: p.initials, size: 42, inverse: true)),
+            child: GestureDetector(onTap: () => shellScaffoldKey.currentState?.openDrawer(), child: Avatar(initials: p.initials, size: 42, inverse: true)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -317,8 +316,13 @@ class _SliderState extends ConsumerState<_Slider> {
                 ),
                 const SizedBox(height: 8),
                 Flexible(
-                  child: Text(p.name(lang).toUpperCase(),
-                      maxLines: 2, overflow: TextOverflow.ellipsis, style: context.t.bannerHeadline.copyWith(color: bc.text)),
+                  // as many whole lines as fit (one or two), so a long name ends in "…" instead of being cut through
+                  child: LayoutBuilder(builder: (context, box) {
+                    final style = context.t.bannerHeadline.copyWith(color: bc.text);
+                    final line = (style.fontSize ?? 26) * (style.height ?? 1.1) * MediaQuery.textScalerOf(context).scale(1);
+                    final lines = ((box.maxHeight + 1) / line).floor().clamp(1, 2);
+                    return Text(p.name(lang).toUpperCase(), maxLines: lines, overflow: TextOverflow.ellipsis, style: style);
+                  }),
                 ),
                 const SizedBox(height: 4),
                 Text(inr(p.price), style: context.t.body(size: 15, weight: FontWeight.w700, color: bc.text)),

@@ -14,6 +14,9 @@ import 'basics.dart';
 import 'graphics.dart';
 import 'motion.dart';
 
+/// The tabs' own scaffold. The side menu lives here, so it opens over the floating bar instead of under it.
+final shellScaffoldKey = GlobalKey<ScaffoldState>();
+
 /// Five tabs in a floating bar: Home · Products · Bookings · Cart · Pending.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
@@ -37,6 +40,10 @@ class AppShell extends ConsumerWidget {
         if (!didPop) shell.goBranch(0);
       },
       child: Scaffold(
+        key: shellScaffoldKey,
+        drawer: const AppDrawer(),
+        // swipe from the edge opens the menu on Home only (other tabs scroll sideways)
+        drawerEnableOpenDragGesture: shell.currentIndex == 0,
         extendBody: true,
         body: Column(children: [
           if (!online) const OfflineBar(),
@@ -163,9 +170,12 @@ class AppDrawer extends ConsumerWidget {
     final c = context.c;
     final s = context.s;
     final p = ref.watch(profileProvider).value;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     void go(String path, {bool tab = false}) {
+      // take the router before the menu closes: the menu's own context goes away with it
+      final router = GoRouter.of(context);
       Navigator.pop(context);
-      tab ? context.go(path) : context.push(path);
+      tab ? router.go(path) : router.push(path);
     }
 
     Widget item(IconData i, String label, VoidCallback onTap, {Color? color}) => ListTile(
@@ -222,6 +232,22 @@ class AppDrawer extends ConsumerWidget {
             item(LucideIcons.info, s.about_us, () => go('/page/about_us')),
             item(LucideIcons.fileText, s.terms, () => go('/page/terms')),
             Divider(color: c.line, indent: 16, endIndent: 16),
+            // light or dark in one tap (Profile also has Phone / Light / Dark)
+            SwitchListTile(
+              secondary: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(Radii.iconBtn)),
+                child: Icon(dark ? LucideIcons.moon : LucideIcons.sun, size: 19, color: c.text),
+              ),
+              title: Text(s.dark_mode, style: context.t.body(size: 15, weight: FontWeight.w600)),
+              value: dark,
+              onChanged: (v) {
+                HapticFeedback.selectionClick();
+                ref.read(themeModeProvider.notifier).set(v ? ThemeMode.dark : ThemeMode.light);
+              },
+            ),
+            Divider(color: c.line, indent: 16, endIndent: 16),
             item(LucideIcons.logOut, s.logout, () async {
               // the drawer closes first, so its context and ref are gone by the time the dialog answers:
               // ask on the root navigator and sign out through the provider container
@@ -234,7 +260,7 @@ class AppDrawer extends ConsumerWidget {
           ]),
         ),
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(16, 12, 16, 16 + MediaQuery.paddingOf(context).bottom),
           child: Text(Env.brand.toUpperCase(), style: context.t.section.copyWith(fontSize: 15, color: c.muted)),
         ),
       ]),

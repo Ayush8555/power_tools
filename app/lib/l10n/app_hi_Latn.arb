@@ -283,5 +283,7 @@
   "line_dispatched": "Aapke paas aa raha hai!",
   "line_completed": "Pahunch gaya — shukriya!",
   "line_cancelled": "Ye order cancel hua",
-  "search_idle": "Naam ya code se koi bhi tool dhoondhein"
+  "search_idle": "Naam ya code se koi bhi tool dhoondhein",
+  "dark_mode": "Dark mode",
+  "otp_code_sent": "6 digit ka code is email par bheja hai"
 }

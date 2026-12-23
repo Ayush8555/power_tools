@@ -101,7 +101,7 @@ class _WorkshopHeroState extends State<WorkshopHero> with SingleTickerProviderSt
     super.didChangeDependencies();
     if (!started) {
       started = true;
-      if (!_still(context)) a.repeat();
+      if (!_still(context)) a.repeat(count: 2);
     }
   }
 
@@ -286,7 +286,7 @@ class _ShineState extends State<Shine> with SingleTickerProviderStateMixin {
     final s = _still(context);
     if (s == still) return;
     still = s;
-    s ? a.stop() : a.repeat();
+    s ? a.stop() : a.repeat(count: 3);
   }
 
   @override
@@ -360,7 +360,7 @@ class _SpinRingState extends State<SpinRing> with SingleTickerProviderStateMixin
     super.didChangeDependencies();
     if (!started) {
       started = true;
-      if (!_still(context)) a.repeat();
+      if (!_still(context)) a.repeat(count: 2);
     }
   }
 
@@ -421,7 +421,7 @@ class _FloatyState extends State<Floaty> with SingleTickerProviderStateMixin {
       started = true;
       if (!_still(context)) {
         a.value = (widget.phase * .27) % 1;
-        a.repeat();
+        a.repeat(count: 2);
       }
     }
   }

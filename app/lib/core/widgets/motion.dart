@@ -253,8 +253,8 @@ class Appear extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_still(context)) return child;
-    final wait = math.min(index, 8) * 45;
-    final total = 320 + wait;
+    final wait = math.min(index, 6) * 30;
+    final total = 220 + wait;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: total),
