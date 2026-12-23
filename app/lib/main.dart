@@ -17,6 +17,7 @@ import 'core/env.dart';
 import 'core/router.dart';
 import 'core/services/push.dart';
 import 'core/state/providers.dart';
+import 'core/theme/screen_fit.dart';
 import 'core/theme/theme.dart';
 import 'core/theme/tokens.dart';
 import 'l10n/app_localizations.dart';
@@ -42,7 +43,11 @@ Future<void> main() async {
       await Push.init();
     } catch (_) {/* Firebase not configured in this build: app still works without push */}
   }
-  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // phones stay upright; tablets turn freely (Android 16 lets them anyway), the layout follows
+  final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+  if (view == null || view.physicalSize.shortestSide / view.devicePixelRatio < 600) {
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  }
 
   Future<void> run() async => runApp(const ProviderScope(child: MadinaApp()));
   if (Env.sentryDsn.isEmpty) {
@@ -81,14 +86,7 @@ class MadinaApp extends ConsumerWidget {
       themeMode: mode,
       theme: buildTheme(AppColors.light, Brightness.light, locale),
       darkTheme: buildTheme(AppColors.dark, Brightness.dark, locale),
-      builder: (context, child) {
-        // Respect the phone's text size but keep layouts sane (PRD 2.6: up to 130%).
-        final mq = MediaQuery.of(context);
-        return MediaQuery(
-          data: mq.copyWith(textScaler: mq.textScaler.clamp(minScaleFactor: 1, maxScaleFactor: 1.3)),
-          child: child!,
-        );
-      },
+      builder: (context, child) => ScreenFit(child: child!),
     );
   }
 }

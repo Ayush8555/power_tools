@@ -23,6 +23,7 @@ import 'package:ameen_app/core/data/api.dart';
 import 'package:ameen_app/core/data/media.dart';
 import 'package:ameen_app/core/data/models.dart';
 import 'package:ameen_app/core/state/providers.dart';
+import 'package:ameen_app/core/theme/screen_fit.dart';
 import 'package:ameen_app/core/theme/theme.dart';
 import 'package:ameen_app/core/theme/tokens.dart';
 import 'package:ameen_app/core/widgets/shell.dart';
@@ -221,7 +222,7 @@ void main() {
   });
 
   Future<void> shoot(WidgetTester tester, String name, String location,
-      {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Future<void> Function(WidgetTester t)? then}) async {
+      {Brightness b = Brightness.light, Locale locale = const Locale('en'), int frames = 8, Size size = const Size(412, 892), Future<void> Function(WidgetTester t)? then}) async {
     // decode the product photos before any screen asks for them: a photo first asked for by a screen loads on the
     // test clock, and waiting for it on the real clock would never end
     await tester.runAsync(() async {
@@ -239,7 +240,7 @@ void main() {
         return done.future;
       }));
     });
-    tester.view.physicalSize = const Size(412 * 2, 892 * 2);
+    tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final router = GoRouter(initialLocation: location, routes: [
@@ -285,6 +286,7 @@ void main() {
           supportedLocales: appLocales,
           localizationsDelegates: const [S.delegate, GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate, GlobalWidgetsLocalizations.delegate],
           theme: buildTheme(b == Brightness.light ? AppColors.light : AppColors.dark, b, locale),
+          builder: (context, child) => ScreenFit(child: child!),
         );
       }),
     ));
@@ -334,6 +336,15 @@ void main() {
   testWidgets('search idle', (t) => shoot(t, 'search', '/search'));
   testWidgets('scenes', (t) => shoot(t, 'scenes', '/scenes', frames: 5));
   testWidgets('scenes dark', (t) => shoot(t, 'scenes_dark', '/scenes', b: Brightness.dark, frames: 9));
+  // every screen size: a Galaxy S23 (360 wide), a small phone, an S23 Ultra, a tablet upright and sideways
+  testWidgets('home s23', (t) => shoot(t, 'size_s23_home', '/home', size: const Size(360, 780)));
+  testWidgets('home small phone', (t) => shoot(t, 'size_small_home', '/home', size: const Size(320, 640)));
+  testWidgets('home s23 ultra dark', (t) => shoot(t, 'size_ultra_home_dark', '/home', b: Brightness.dark, size: const Size(384, 824)));
+  testWidgets('categories small phone', (t) => shoot(t, 'size_small_categories', '/products', size: const Size(320, 640)));
+  testWidgets('home tablet', (t) => shoot(t, 'size_tablet_home', '/home', size: const Size(800, 1280)));
+  testWidgets('home tablet sideways', (t) => shoot(t, 'size_tablet_wide_home', '/home', size: const Size(1280, 800)));
+  testWidgets('categories tablet', (t) => shoot(t, 'size_tablet_categories', '/products', size: const Size(800, 1280)));
+  testWidgets('product tablet', (t) => shoot(t, 'size_tablet_product', '/product/p1', size: const Size(800, 1280)));
   testWidgets('otp long email', (t) => shoot(t, 'otp', '/otp', b: Brightness.dark));
   Future<void> menu(WidgetTester t) async {
     shellScaffoldKey.currentState!.openDrawer();

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/data/models.dart';
 import '../../core/services/push.dart';
 import '../../core/state/providers.dart';
+import '../../core/theme/screen_fit.dart';
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
@@ -105,7 +107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 286,
+                  height: 268,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: Gap.side),
@@ -142,15 +144,15 @@ class _Header extends ConsumerWidget {
       child: Stack(children: [
        ToolPattern(color: c.onPrimary, opacity: .07),
        Padding(
-      padding: EdgeInsets.fromLTRB(Gap.side, MediaQuery.paddingOf(context).top + 10, Gap.side, 18),
+      padding: EdgeInsets.fromLTRB(Gap.side, MediaQuery.paddingOf(context).top + 8, Gap.side, 14),
       child: Column(children: [
         Row(children: [
           Semantics(
             button: true,
             label: s.profile,
-            child: GestureDetector(onTap: () => shellScaffoldKey.currentState?.openDrawer(), child: Avatar(initials: p.initials, size: 42, inverse: true)),
+            child: GestureDetector(onTap: () => shellScaffoldKey.currentState?.openDrawer(), child: Avatar(initials: p.initials, size: 38, inverse: true)),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
@@ -161,17 +163,17 @@ class _Header extends ConsumerWidget {
                   maxLines: 1,
                   delay: const Duration(milliseconds: 150),
                   duration: const Duration(milliseconds: 1100),
-                  style: HandWrite.hand(TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.1, color: c.onPrimary.withValues(alpha: .85))))),
+                  style: HandWrite.hand(TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.1, color: c.onPrimary.withValues(alpha: .85))))),
               ]),
               Text(p.displayName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: context.t.section.copyWith(color: c.onPrimary, fontSize: 20)),
+                  style: context.t.section.copyWith(color: c.onPrimary, fontSize: 18)),
             ]),
           ),
           BarIcon(icon: LucideIcons.bell, label: s.notifications, dot: unread > 0, onTap: () => context.push('/notifications')),
           BarIcon(icon: LucideIcons.shoppingCart, label: s.nav_cart, badge: cart, onTap: () => context.go('/cart')),
           BarIcon(icon: LucideIcons.scanLine, label: s.scan_title, onTap: () => context.push('/scan')),
         ]),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
         Material(
           color: c.onPrimary,
           borderRadius: BorderRadius.circular(Radii.input),
@@ -179,7 +181,7 @@ class _Header extends ConsumerWidget {
             borderRadius: BorderRadius.circular(Radii.input),
             onTap: () => context.push('/search'),
             child: SizedBox(
-              height: 48,
+              height: 44,
               child: Row(children: [
                 const SizedBox(width: 12),
                 Icon(LucideIcons.search, size: 20, color: c.muted),
@@ -245,8 +247,9 @@ class _SliderState extends ConsumerState<_Slider> {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Column(children: [
-        AspectRatio(
-          aspectRatio: 16 / 7.4,
+        SizedBox(
+          // phone: the usual wide slide; tablet: no taller than a phone's, so it does not fill the screen
+          height: math.min((MediaQuery.sizeOf(context).width - Gap.side * 2) * 6.8 / 16, 210),
           child: PageView.builder(
             controller: page,
             itemCount: count,
@@ -357,6 +360,9 @@ class _CategoryGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    final width = MediaQuery.sizeOf(context).width - Gap.side * 2;
+    // more across on a big screen, but never more columns than there are categories
+    final cols = math.min(gridColumns(width, 82, min: 4, max: 8), math.max(4, cats.length));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Gap.side),
       child: GridView.builder(
@@ -364,11 +370,12 @@ class _CategoryGrid extends StatelessWidget {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: cats.length,
+        // four across on a phone, more on a big screen; each tile square with its name under it
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            mainAxisSpacing: 12,
+            crossAxisCount: cols,
+            mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            mainAxisExtent: (MediaQuery.sizeOf(context).width - Gap.side * 2 - 30) / 4 + 36),
+            mainAxisExtent: (width - (cols - 1) * 10) / cols + 34 * MediaQuery.textScalerOf(context).scale(1)),
         itemBuilder: (_, i) {
           final k = cats[i];
           return InkWell(

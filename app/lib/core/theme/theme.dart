@@ -36,11 +36,11 @@ class AppType {
         color: c.text,
       );
 
-  TextStyle get appBarTitle => _head(22, spacing: 0.3).copyWith(color: c.onPrimary);
-  TextStyle get section => _head(21);
-  TextStyle get bannerHeadline => _head(25, height: 1.05);
-  TextStyle get screenHeading => _head(28, height: 1.1);
-  TextStyle get display => _head(34, height: 1.0);
+  TextStyle get appBarTitle => _head(21, spacing: 0.3).copyWith(color: c.onPrimary);
+  TextStyle get section => _head(20);
+  TextStyle get bannerHeadline => _head(23, height: 1.05);
+  TextStyle get screenHeading => _head(26, height: 1.1);
+  TextStyle get display => _head(32, height: 1.0);
 
   TextStyle body({double size = 14, FontWeight weight = FontWeight.w400, Color? color}) => TextStyle(
         fontFamily: 'Plex',
@@ -88,6 +88,8 @@ ThemeData buildTheme(AppColors c, Brightness b, Locale locale) {
     floatingActionButtonTheme: const FloatingActionButtonThemeData(elevation: 2, focusElevation: 2, hoverElevation: 3, highlightElevation: 3),
     brightness: b,
     colorScheme: scheme,
+    // a little tighter everywhere: buttons, list rows, check boxes, icon buttons
+    visualDensity: const VisualDensity(horizontal: -1, vertical: -1),
     scaffoldBackgroundColor: c.bg,
     canvasColor: c.bg,
     fontFamily: 'Plex',
@@ -115,7 +117,7 @@ ThemeData buildTheme(AppColors c, Brightness b, Locale locale) {
       foregroundColor: c.onPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
-      toolbarHeight: 56,
+      toolbarHeight: 52,
       centerTitle: false,
       titleTextStyle: type.appBarTitle,
       systemOverlayStyle: _overlay(c, b, onPrimaryBar: true),
@@ -126,7 +128,7 @@ ThemeData buildTheme(AppColors c, Brightness b, Locale locale) {
       hintStyle: type.body(color: c.muted),
       labelStyle: type.body(color: c.text2),
       floatingLabelStyle: type.body(color: c.text, weight: FontWeight.w600),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: border,
       enabledBorder: border,
       focusedBorder: border.copyWith(borderSide: BorderSide(color: c.text, width: 1.4)),
@@ -141,7 +143,7 @@ ThemeData buildTheme(AppColors c, Brightness b, Locale locale) {
         foregroundColor: c.onPrimary,
         disabledBackgroundColor: c.surface3,
         disabledForegroundColor: c.muted,
-        minimumSize: const Size(44, 50),
+        minimumSize: const Size(44, 46),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.input)),
         textStyle: type.body(size: 15, weight: FontWeight.w700),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
@@ -207,7 +209,7 @@ ThemeData buildTheme(AppColors c, Brightness b, Locale locale) {
       indicatorSize: TabBarIndicatorSize.tab,
       dividerColor: c.line,
     ),
-    listTileTheme: ListTileThemeData(iconColor: c.text2, textColor: c.text, minVerticalPadding: 12),
+    listTileTheme: ListTileThemeData(iconColor: c.text2, textColor: c.text, minVerticalPadding: 8),
     iconTheme: IconThemeData(color: c.text, size: 20),
     popupMenuTheme: PopupMenuThemeData(color: c.surface, surfaceTintColor: Colors.transparent),
     datePickerTheme: DatePickerThemeData(backgroundColor: c.surface, surfaceTintColor: Colors.transparent),

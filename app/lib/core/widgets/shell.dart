@@ -75,7 +75,7 @@ class _FloatingNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.c;
     return Container(
-      height: 64,
+      height: 58,
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: c.surface,
@@ -99,7 +99,7 @@ class _FloatingNav extends StatelessWidget {
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 180),
                       curve: Curves.easeOut,
-                      height: 44,
+                      height: 40,
                       padding: EdgeInsets.symmetric(horizontal: i == index ? 8 : 0),
                       decoration: BoxDecoration(
                         color: i == index ? c.primary : Colors.transparent,
@@ -110,12 +110,12 @@ class _FloatingNav extends StatelessWidget {
                           isLabelVisible: items[i].$3 > 0,
                           backgroundColor: c.accentStrong,
                           label: Text(items[i].$3 > 99 ? '99+' : '${items[i].$3}'),
-                          child: Icon(items[i].$1, size: 22, color: i == index ? c.onPrimary : c.muted),
+                          child: Icon(items[i].$1, size: 20, color: i == index ? c.onPrimary : c.muted),
                         )) else Badge(
                           isLabelVisible: items[i].$3 > 0,
                           backgroundColor: c.accentStrong,
                           label: Text(items[i].$3 > 99 ? '99+' : '${items[i].$3}'),
-                          child: Icon(items[i].$1, size: 22, color: i == index ? c.onPrimary : c.muted),
+                          child: Icon(items[i].$1, size: 20, color: i == index ? c.onPrimary : c.muted),
                         ),
                         if (i == index) ...[
                           const SizedBox(width: 6),
@@ -188,7 +188,8 @@ class AppDrawer extends ConsumerWidget {
           title: Text(label, style: context.t.body(size: 15, weight: FontWeight.w600, color: color)),
           trailing: Icon(LucideIcons.chevronRight, size: 18, color: c.muted),
           onTap: onTap,
-          minVerticalPadding: 10,
+          minVerticalPadding: 6,
+          dense: true,
         );
 
     return Drawer(

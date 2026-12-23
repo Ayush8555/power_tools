@@ -126,7 +126,7 @@ class HomeProductCard extends ConsumerWidget {
     final c = context.c;
     final lang = ref.watch(langProvider);
     return SizedBox(
-      width: 156,
+      width: 146,
       child: KCard(
         padding: const EdgeInsets.all(8),
         onTap: () => context.push('/product/${p.id}'),

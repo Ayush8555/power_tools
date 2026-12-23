@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/data/models.dart';
 import '../../core/state/providers.dart';
+import '../../core/theme/screen_fit.dart';
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/basics.dart';
@@ -66,7 +67,8 @@ class CategoriesScreen extends ConsumerWidget {
           onRefresh: () async => ref.invalidate(categoryTreeProvider),
           child: GridView.builder(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .86),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: gridColumns(MediaQuery.sizeOf(context).width - 32, 170, max: 4), mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .9),
             itemCount: cats.length,
             itemBuilder: (_, i) {
               final k = cats[i];
@@ -80,7 +82,7 @@ class CategoriesScreen extends ConsumerWidget {
                   ])),
                   const SizedBox(height: 10),
                   Text(headingCase(context, k.name),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.section.copyWith(fontSize: 17)),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.section.copyWith(fontSize: 16)),
                   Text('${k.subcategories.length} ${context.s.categories.toLowerCase()}', style: context.t.label),
                   const SizedBox(height: 2),
                 ]),
@@ -271,7 +273,8 @@ class _ChildGrid extends StatelessWidget {
     final kids = parent.children;
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .9),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: gridColumns(MediaQuery.sizeOf(context).width - 24, 160, max: 4), mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: .92),
       itemCount: kids.length + 1,
       itemBuilder: (_, i) {
         final k = i < kids.length ? kids[i] : null;

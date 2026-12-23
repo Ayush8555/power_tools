@@ -68,19 +68,19 @@ class BarIcon extends StatelessWidget {
       label: label,
       child: InkResponse(
         onTap: onTap,
-        radius: 24,
+        radius: 22,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 42,
+          height: 42,
           child: Center(
             child: Stack(clipBehavior: Clip.none, children: [
               _maybeTarget(
                 icon == LucideIcons.shoppingCart,
                 Container(
-                  width: 34,
-                  height: 34,
+                  width: 32,
+                  height: 32,
                   decoration: BoxDecoration(color: c.onPrimary, shape: BoxShape.circle),
-                  child: Icon(icon, size: 18, color: c.primary),
+                  child: Icon(icon, size: 17, color: c.primary),
                 ),
               ),
               if (badge > 0) Positioned(right: -4, top: -4, child: Bump(value: badge, child: CountBadge(badge))),
