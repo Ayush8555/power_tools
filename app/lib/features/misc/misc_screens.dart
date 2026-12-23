@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/env.dart';
@@ -9,6 +8,7 @@ import '../../core/state/providers.dart';
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/scenes.dart';
 import '../auth/auth_screens.dart';
 
 /// Privacy Policy, Terms, About Us: text kept in settings in 4 languages, readable before sign-in.
@@ -50,8 +50,8 @@ class PolicyPage extends ConsumerWidget {
 }
 
 class _Blocker extends StatelessWidget {
-  const _Blocker({required this.icon, required this.title, required this.body, this.action, this.onAction});
-  final IconData icon;
+  const _Blocker({required this.art, required this.title, required this.body, this.action, this.onAction});
+  final Widget art;
   final String title, body;
   final String? action;
   final VoidCallback? onAction;
@@ -66,12 +66,7 @@ class _Blocker extends StatelessWidget {
             const Spacer(),
             Text(Env.brand.toUpperCase(), style: context.t.section.copyWith(color: c.accent, fontSize: 16)),
             const SizedBox(height: 28),
-            Container(
-              width: 110,
-              height: 110,
-              decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle),
-              child: Icon(icon, size: 48, color: c.primary),
-            ),
+            SizedBox(width: 240, height: 192, child: art),
             const SizedBox(height: 24),
             Text(title, textAlign: TextAlign.center, style: context.t.screenHeading),
             const SizedBox(height: 10),
@@ -91,7 +86,7 @@ class ForceUpdateScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.s;
     return _Blocker(
-      icon: LucideIcons.download,
+      art: Scene.rocket(),
       title: s.force_update_title,
       body: s.force_update_body,
       action: s.update_now,
@@ -107,7 +102,7 @@ class MaintenanceScreen extends ConsumerWidget {
     final s = context.s;
     final msg = ref.watch(publicSettingsProvider).value?['maintenance_message'] as String? ?? '';
     return _Blocker(
-      icon: LucideIcons.wrench,
+      art: Scene.gears(),
       title: Env.brand,
       body: msg,
       action: s.retry,

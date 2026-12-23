@@ -900,4 +900,25 @@ class STe extends S {
 
   @override
   String get wait_step3 => 'టూల్స్ బుక్ చేయడం ప్రారంభించండి';
+
+  @override
+  String get line_pending => 'షాప్‌కు మీ ఆర్డర్ అందింది';
+
+  @override
+  String get line_confirmed => 'ఖరారైంది — సిద్ధం చేస్తున్నాం';
+
+  @override
+  String get line_packed => 'ప్యాక్ అయి సిద్ధంగా ఉంది';
+
+  @override
+  String get line_dispatched => 'మీ దగ్గరికి వస్తోంది!';
+
+  @override
+  String get line_completed => 'చేరింది — ధన్యవాదాలు!';
+
+  @override
+  String get line_cancelled => 'ఈ ఆర్డర్ రద్దయింది';
+
+  @override
+  String get search_idle => 'పేరు లేదా కోడ్‌తో ఏ టూల్ అయినా వెతకండి';
 }

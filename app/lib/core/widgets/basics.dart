@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +14,7 @@ import '../state/providers.dart';
 import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import 'motion.dart';
+import 'scenes.dart';
 
 extension L10nX on BuildContext {
   S get s => S.of(this);
@@ -74,11 +74,14 @@ class BarIcon extends StatelessWidget {
           height: 44,
           child: Center(
             child: Stack(clipBehavior: Clip.none, children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(color: c.onPrimary, shape: BoxShape.circle),
-                child: Icon(icon, size: 18, color: c.primary),
+              _maybeTarget(
+                icon == LucideIcons.shoppingCart,
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(color: c.onPrimary, shape: BoxShape.circle),
+                  child: Icon(icon, size: 18, color: c.primary),
+                ),
               ),
               if (badge > 0) Positioned(right: -4, top: -4, child: Bump(value: badge, child: CountBadge(badge))),
               if (dot && badge == 0)
@@ -304,80 +307,15 @@ class ErrorRetry extends ConsumerWidget {
 }
 
 /// Small token-coloured illustrations for empty states (light and dark come from the tokens).
+/// The moving pictures on empty and waiting screens (see scenes.dart).
 abstract final class Art {
-  static Widget _paint(BuildContext context, void Function(Canvas, Size, AppColors) f) =>
-      CustomPaint(painter: _ArtPainter((cv, s) => f(cv, s, context.c)));
-
-  static Widget emptyCart(BuildContext context) => _paint(context, (cv, s, c) {
-        final p = Paint()..color = c.surface3;
-        cv.drawOval(Rect.fromCenter(center: Offset(s.width / 2, s.height - 8), width: s.width * .8, height: 12), p..color = c.surface2);
-        final body = Path()
-          ..moveTo(s.width * .18, s.height * .25)
-          ..lineTo(s.width * .82, s.height * .25)
-          ..lineTo(s.width * .74, s.height * .62)
-          ..lineTo(s.width * .28, s.height * .62)
-          ..close();
-        cv.drawPath(body, Paint()..color = c.surface3);
-        cv.drawLine(Offset(s.width * .06, s.height * .12), Offset(s.width * .2, s.height * .12),
-            Paint()..color = c.primary2..strokeWidth = 6..strokeCap = StrokeCap.round);
-        cv.drawLine(Offset(s.width * .2, s.height * .12), Offset(s.width * .3, s.height * .7),
-            Paint()..color = c.primary2..strokeWidth = 6..strokeCap = StrokeCap.round);
-        cv.drawLine(Offset(s.width * .3, s.height * .7), Offset(s.width * .76, s.height * .7),
-            Paint()..color = c.primary2..strokeWidth = 6..strokeCap = StrokeCap.round);
-        for (final x in [.36, .7]) {
-          cv.drawCircle(Offset(s.width * x, s.height * .84), 9, Paint()..color = c.primary);
-        }
-        cv.drawRRect(RRect.fromLTRBR(s.width * .42, s.height * .33, s.width * .62, s.height * .5, const Radius.circular(4)), Paint()..color = c.accentStrong);
-      });
-
-  static Widget noData(BuildContext context) => _paint(context, (cv, s, c) {
-        cv.drawOval(Rect.fromCenter(center: Offset(s.width / 2, s.height - 8), width: s.width * .8, height: 12), Paint()..color = c.surface2);
-        cv.drawRRect(RRect.fromLTRBR(s.width * .2, s.height * .15, s.width * .7, s.height * .82, const Radius.circular(10)), Paint()..color = c.surface3);
-        for (var i = 0; i < 3; i++) {
-          cv.drawRRect(RRect.fromLTRBR(s.width * .28, s.height * (.28 + i * .13), s.width * .6, s.height * (.33 + i * .13), const Radius.circular(3)),
-              Paint()..color = c.surface);
-        }
-        cv.drawCircle(Offset(s.width * .68, s.height * .62), s.height * .16, Paint()..color = c.bg..style = PaintingStyle.fill);
-        cv.drawCircle(Offset(s.width * .68, s.height * .62), s.height * .16, Paint()..color = c.primary..style = PaintingStyle.stroke..strokeWidth = 7);
-        cv.drawLine(Offset(s.width * .77, s.height * .74), Offset(s.width * .86, s.height * .88),
-            Paint()..color = c.accentStrong..strokeWidth = 9..strokeCap = StrokeCap.round);
-      });
-
-  static Widget clock(BuildContext context) => _paint(context, (cv, s, c) {
-        final ctr = Offset(s.width / 2, s.height * .48);
-        final r = s.height * .4;
-        cv.drawCircle(ctr, r, Paint()..color = c.surface3);
-        cv.drawCircle(ctr, r * .8, Paint()..color = c.surface);
-        cv.drawLine(ctr, ctr + Offset(0, -r * .55), Paint()..color = c.primary..strokeWidth = 7..strokeCap = StrokeCap.round);
-        cv.drawLine(ctr, ctr + Offset(r * .4, r * .15), Paint()..color = c.accentStrong..strokeWidth = 6..strokeCap = StrokeCap.round);
-        cv.drawCircle(ctr, 6, Paint()..color = c.primary);
-        for (var i = 0; i < 12; i++) {
-          final a = i * 3.14159 / 6;
-          final o = Offset(r * .68 * math.sin(a), -r * .68 * math.cos(a));
-          cv.drawCircle(ctr + o, i % 3 == 0 ? 3.5 : 2, Paint()..color = c.muted);
-        }
-      });
-
-  static Widget offline(BuildContext context) => _paint(context, (cv, s, c) {
-        final ctr = Offset(s.width / 2, s.height * .62);
-        for (var i = 0; i < 3; i++) {
-          final r = s.height * (.18 + i * .16);
-          cv.drawArc(Rect.fromCircle(center: ctr, radius: r), 3.14159 * 1.2, 3.14159 * .6, false,
-              Paint()..color = i == 0 ? c.primary : c.surface3..strokeWidth = 9..style = PaintingStyle.stroke..strokeCap = StrokeCap.round);
-        }
-        cv.drawCircle(ctr + const Offset(0, 6), 8, Paint()..color = c.primary);
-        cv.drawLine(Offset(s.width * .25, s.height * .15), Offset(s.width * .75, s.height * .85),
-            Paint()..color = c.accentStrong..strokeWidth = 8..strokeCap = StrokeCap.round);
-      });
-}
-
-class _ArtPainter extends CustomPainter {
-  _ArtPainter(this.f);
-  final void Function(Canvas, Size) f;
-  @override
-  void paint(Canvas canvas, Size size) => f(canvas, size);
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  static Widget emptyCart(BuildContext context) => Scene.cart();
+  static Widget noData(BuildContext context) => Scene.search();
+  static Widget clock(BuildContext context) => Scene.clock();
+  static Widget offline(BuildContext context) => Scene.offline();
+  static Widget bell(BuildContext context) => Scene.bell();
+  static Widget box(BuildContext context) => Scene.box();
+  static Widget clipboard(BuildContext context) => Scene.clipboard();
 }
 
 void toast(BuildContext context, String msg, {bool error = false}) {
@@ -474,9 +412,60 @@ class StatusChip extends StatelessWidget {
       _ => (s.st_cancelled, c.danger),
     };
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(status == 'cancelled' ? LucideIcons.circleX : LucideIcons.circleCheck, size: 16, color: color),
+      _Rock(
+        on: status == 'dispatched',
+        child: Icon(
+            switch (status) {
+              'pending' => LucideIcons.clock,
+              'packed' => LucideIcons.package,
+              'dispatched' => LucideIcons.truck,
+              'completed' => LucideIcons.badgeCheck,
+              'cancelled' => LucideIcons.circleX,
+              _ => LucideIcons.circleCheck,
+            },
+            size: 16,
+            color: color),
+      ),
       const SizedBox(width: 5),
       Flexible(child: Text(label, style: context.t.body(size: 13, weight: FontWeight.w700, color: color))),
     ]);
   }
 }
+
+/// Rocks its child a little, as a truck on the road.
+class _Rock extends StatefulWidget {
+  const _Rock({required this.on, required this.child});
+  final bool on;
+  final Widget child;
+  @override
+  State<_Rock> createState() => _RockState();
+}
+
+class _RockState extends State<_Rock> with SingleTickerProviderStateMixin {
+  AnimationController? a;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.on && !still && a == null) a = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    a?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = this.a;
+    if (a == null) return widget.child;
+    return AnimatedBuilder(
+      animation: a,
+      builder: (_, child) => Transform.translate(offset: Offset(1.5 * a.value, -1.2 * (a.value - .5).abs()), child: child),
+      child: widget.child,
+    );
+  }
+}
+
+Widget _maybeTarget(bool cart, Widget child) => cart ? CartTarget(child: child) : child;

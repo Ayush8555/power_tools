@@ -1758,6 +1758,48 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Start booking tools'**
   String get wait_step3;
+
+  /// No description provided for @line_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop has your order'**
+  String get line_pending;
+
+  /// No description provided for @line_confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed — getting it ready'**
+  String get line_confirmed;
+
+  /// No description provided for @line_packed.
+  ///
+  /// In en, this message translates to:
+  /// **'Packed and ready to go'**
+  String get line_packed;
+
+  /// No description provided for @line_dispatched.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way to you!'**
+  String get line_dispatched;
+
+  /// No description provided for @line_completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered — thank you!'**
+  String get line_completed;
+
+  /// No description provided for @line_cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled'**
+  String get line_cancelled;
+
+  /// No description provided for @search_idle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find any tool by its name or code'**
+  String get search_idle;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

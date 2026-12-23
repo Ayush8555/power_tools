@@ -322,3 +322,167 @@ class Bump extends StatelessWidget {
     );
   }
 }
+
+// ---------------------------------------------------------------- fly to cart
+final _cartTargets = <_CartTargetState>[];
+
+/// Marks a cart icon as the place added products fly to; it gives a little jump when one lands.
+class CartTarget extends StatefulWidget {
+  const CartTarget({super.key, required this.child});
+  final Widget child;
+  @override
+  State<CartTarget> createState() => _CartTargetState();
+}
+
+class _CartTargetState extends State<CartTarget> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  late final Animation<double> scale = TweenSequence([
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.35).chain(CurveTween(curve: Curves.easeOut)), weight: 35),
+    TweenSequenceItem(tween: Tween(begin: 1.35, end: 1.0).chain(CurveTween(curve: Curves.elasticOut)), weight: 65),
+  ]).animate(a);
+
+  @override
+  void initState() {
+    super.initState();
+    _cartTargets.add(this);
+  }
+
+  @override
+  void dispose() {
+    _cartTargets.remove(this);
+    a.dispose();
+    super.dispose();
+  }
+
+  /// Where it is on screen, if it is showing now.
+  Rect? get rect {
+    if (!mounted || !TickerMode.valuesOf(context).enabled) return null;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return null;
+    final o = box.localToGlobal(Offset.zero);
+    return o & box.size;
+  }
+
+  void kick() {
+    if (mounted) a.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(scale: scale, child: widget.child);
+}
+
+/// [child] (usually the product's picture) jumps from [context] (or [from]) in an arc into the cart icon on screen.
+void flyToCart(BuildContext context, {required Widget child, Offset? from}) {
+  if (_still(context)) return;
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  var start = from;
+  if (start == null) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached || !box.hasSize) return;
+    start = box.localToGlobal(box.size.center(Offset.zero));
+  }
+  _CartTargetState? target;
+  Rect? end;
+  for (final t in _cartTargets.reversed) {
+    final r = t.rect;
+    if (r != null) {
+      target = t;
+      end = r;
+      break;
+    }
+  }
+  final mq = MediaQuery.of(context);
+  final to = end?.center ?? Offset(mq.size.width - 36, mq.padding.top + 28);
+  late final OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => IgnorePointer(
+      child: _Fly(
+        from: start!,
+        to: to,
+        onDone: () {
+          entry.remove();
+          target?.kick();
+        },
+        child: child,
+      ),
+    ),
+  );
+  overlay.insert(entry);
+}
+
+class _Fly extends StatefulWidget {
+  const _Fly({required this.from, required this.to, required this.onDone, required this.child});
+  final Offset from, to;
+  final VoidCallback onDone;
+  final Widget child;
+  @override
+  State<_Fly> createState() => _FlyState();
+}
+
+class _FlyState extends State<_Fly> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
+    ..forward().whenComplete(widget.onDone);
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const size = 64.0;
+    final f = widget.from, t = widget.to;
+    final ctrl = Offset((f.dx + t.dx) / 2, math.min(f.dy, t.dy) - 140);
+    return SizedBox.expand(
+      child: AnimatedBuilder(
+        animation: a,
+        builder: (_, child) {
+          final v = Curves.easeInOutCubic.transform(a.value);
+          final u = 1 - v;
+          final p = f * (u * u) + ctrl * (2 * u * v) + t * (v * v); // along a curve over the top
+          final grow = a.value < .15 ? Curves.easeOut.transform(a.value / .15) : 1.0;
+          final s = (1.15 - .85 * v) * grow;
+          final fade = a.value > .88 ? (1 - a.value) / .12 : 1.0;
+          return Stack(children: [
+            // a short trail of sparks behind it
+            for (var i = 1; i <= 3; i++)
+              Builder(builder: (_) {
+                final w = (v - i * .06).clamp(0.0, 1.0);
+                final q = f * ((1 - w) * (1 - w)) + ctrl * (2 * (1 - w) * w) + t * (w * w);
+                return Positioned(
+                  left: q.dx - 4,
+                  top: q.dy - 4,
+                  child: Opacity(
+                    opacity: (fade * (1 - i / 4) * (v > .02 ? 1 : 0)).clamp(0.0, 1.0),
+                    child: Container(width: 8, height: 8, decoration: BoxDecoration(color: _confettiColors[i], shape: BoxShape.circle)),
+                  ),
+                );
+              }),
+            Positioned(
+              left: p.dx - size / 2,
+              top: p.dy - size / 2,
+              child: Opacity(
+                opacity: fade.clamp(0.0, 1.0),
+                child: Transform.rotate(angle: -.5 * v, child: Transform.scale(scale: s, child: child)),
+              ),
+            ),
+          ]);
+        },
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, 4))],
+            border: Border.all(color: const Color(0xFFE8773F), width: 2.5),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}

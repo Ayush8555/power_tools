@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -58,6 +59,30 @@ class _SplashScreenState extends ConsumerState<SplashScreen> with SingleTickerPr
         backgroundColor: AppColors.splashBg,
         body: Stack(children: [
           const ToolPattern(color: AppColors.splashCream, opacity: .05),
+          // a warm glow and a big gear turning in behind the name
+          Center(
+            child: AnimatedBuilder(
+              animation: a,
+              builder: (_, _) {
+                final v = Curves.easeOutCubic.transform(a.value);
+                return Opacity(
+                  opacity: v,
+                  child: Transform.rotate(
+                    angle: -.6 + v * .6,
+                    child: Transform.scale(
+                      scale: .7 + .3 * v,
+                      child: Container(
+                        width: 380,
+                        height: 380,
+                        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x40C2410C), Color(0x00C2410C)])),
+                        child: Icon(LucideIcons.cog, size: 330, color: const Color(0xFFE8773F).withValues(alpha: .10)),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
           Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             line(first, 0, 64, AppColors.splashCream),

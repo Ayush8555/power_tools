@@ -14,6 +14,7 @@ import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/graphics.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/shell.dart';
 import '../auth/auth_screens.dart';
@@ -47,21 +48,39 @@ class ProfileScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.read(profileProvider.notifier).refresh(),
         child: ListView(padding: const EdgeInsets.fromLTRB(Gap.side, 14, Gap.side, 40), children: [
-          KCard(
+          Container(
             margin: const EdgeInsets.only(bottom: 12),
-            child: Row(children: [
-              GestureDetector(onTap: () => _photo(context, ref), child: _Photo(p)),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(p.displayName, style: context.t.body(size: 17, weight: FontWeight.w700)),
-                  if (p.firmName != null) Text(p.ownerName, style: context.t.body(color: c.text2)),
-                  const SizedBox(height: 4),
-                  Wrap(spacing: 6, runSpacing: 4, children: [
-                    _Tag(p.isWholesale ? s.wholesale : s.retail),
-                    _Tag(p.isOwner ? s.owner_role : s.staff_role),
-                    if (p.customerCode != null) _Tag('${s.customer_code} ${p.customerCode}'),
-                  ]),
+            decoration: BoxDecoration(color: AppColors.splashBg, borderRadius: BorderRadius.circular(Radii.card + 4)),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(children: [
+              const ToolPattern(color: AppColors.splashCream, opacity: .05),
+              Positioned(
+                left: -60,
+                top: -70,
+                child: Container(
+                  width: 220,
+                  height: 220,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x55C2410C), Color(0x00C2410C)])),
+                ),
+              ),
+              Positioned(right: -14, bottom: -18, child: Icon(p.isWholesale ? LucideIcons.store : LucideIcons.hardHat, size: 96, color: AppColors.splashCream.withValues(alpha: .07))),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(children: [
+                  GestureDetector(onTap: () => _photo(context, ref), child: SpinRing(size: 64, child: _Photo(p))),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(p.displayName, style: context.t.body(size: 17, weight: FontWeight.w700, color: AppColors.splashCream)),
+                      if (p.firmName != null) Text(p.ownerName, style: context.t.body(color: AppColors.splashCream.withValues(alpha: .75))),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 6, runSpacing: 4, children: [
+                        _Tag(p.isWholesale ? s.wholesale : s.retail, icon: p.isWholesale ? LucideIcons.crown : LucideIcons.user, gold: p.isWholesale),
+                        _Tag(p.isOwner ? s.owner_role : s.staff_role),
+                        if (p.customerCode != null) _Tag('${s.customer_code} ${p.customerCode}'),
+                      ]),
+                    ]),
+                  ),
                 ]),
               ),
             ]),
@@ -189,7 +208,7 @@ class _PhotoState extends State<_Photo> {
         bottom: 0,
         child: Container(
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: c.accentStrong, shape: BoxShape.circle, border: Border.all(color: c.surface, width: 2)),
+          decoration: BoxDecoration(color: c.accentStrong, shape: BoxShape.circle, border: Border.all(color: AppColors.splashBg, width: 2)),
           child: const Icon(LucideIcons.camera, size: 12, color: Colors.white),
         ),
       ),
@@ -197,15 +216,30 @@ class _PhotoState extends State<_Photo> {
   }
 }
 
+/// A small label on the dark profile card; the wholesale one is gold and shines.
 class _Tag extends StatelessWidget {
-  const _Tag(this.t);
+  const _Tag(this.t, {this.icon, this.gold = false});
   final String t;
+  final IconData? icon;
+  final bool gold;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(color: context.c.surface2, borderRadius: BorderRadius.circular(Radii.chip)),
-        child: Text(t, style: context.t.body(size: 11.5, weight: FontWeight.w600, color: context.c.text2)),
-      );
+  Widget build(BuildContext context) {
+    const cream = AppColors.splashCream;
+    final fg = gold ? const Color(0xFF3A2A06) : cream;
+    final tag = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        gradient: gold ? const LinearGradient(colors: [Color(0xFFF5C542), Color(0xFFE8A93A)]) : null,
+        color: gold ? null : cream.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(Radii.chip),
+      ),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) ...[Icon(icon, size: 12, color: fg), const SizedBox(width: 4)],
+        Text(t, style: context.t.body(size: 11.5, weight: FontWeight.w700, color: fg)),
+      ]),
+    );
+    return gold ? Shine(radius: Radii.chip, strength: .6, child: tag) : tag;
+  }
 }
 
 class _Notice extends StatelessWidget {

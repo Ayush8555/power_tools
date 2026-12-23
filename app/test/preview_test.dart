@@ -29,6 +29,10 @@ import 'package:ameen_app/features/cart/cart.dart';
 import 'package:ameen_app/features/home/home.dart';
 import 'package:ameen_app/features/products/categories.dart';
 import 'package:ameen_app/features/products/product_detail.dart';
+import 'package:ameen_app/features/products/search.dart';
+import 'package:ameen_app/features/profile/profile.dart';
+import 'package:ameen_app/core/widgets/scenes.dart';
+import 'package:ameen_app/core/widgets/basics.dart';
 import 'package:ameen_app/l10n/app_localizations.dart';
 
 final _media = Directory('../supabase/seed-media');
@@ -231,6 +235,9 @@ void main() {
       GoRoute(path: '/category/:id', builder: (_, s) => CategoryProductsScreen(categoryId: s.pathParameters['id']!)),
       GoRoute(path: '/product/:id', builder: (_, s) => ProductDetailScreen(id: s.pathParameters['id']!)),
       GoRoute(path: '/booking/:id', builder: (_, s) => BookingDetailScreen(id: s.pathParameters['id']!)),
+      GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+      GoRoute(path: '/scenes', builder: (_, _) => const _Scenes()),
     ]);
     await tester.pumpWidget(ProviderScope(
       overrides: [
@@ -301,4 +308,40 @@ void main() {
         await t.pump(const Duration(milliseconds: 90));
         await t.pump(const Duration(milliseconds: 90));
       }));
+
+  testWidgets('profile', (t) => shoot(t, 'profile', '/profile'));
+  testWidgets('search idle', (t) => shoot(t, 'search', '/search'));
+  testWidgets('scenes', (t) => shoot(t, 'scenes', '/scenes', frames: 5));
+  testWidgets('scenes dark', (t) => shoot(t, 'scenes_dark', '/scenes', b: Brightness.dark, frames: 9));
+  testWidgets('fly to cart', (t) => shoot(t, 'fly', '/category/c1', then: (t) async {
+        flyToCart(t.element(find.byType(Scaffold).first), child: const TileImage('seed/drill.png', radius: 0), from: const Offset(330, 300));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump(const Duration(milliseconds: 300));
+      }));
+}
+
+class _Scenes extends StatelessWidget {
+  const _Scenes();
+  @override
+  Widget build(BuildContext context) {
+    final all = <(String, Widget)>[
+      ('cart', Scene.cart()), ('search', Scene.search()), ('clock', Scene.clock()), ('offline', Scene.offline()),
+      ('bell', Scene.bell()), ('box', Scene.box()), ('truck', Scene.truck()), ('gears', Scene.gears()),
+      ('rocket', Scene.rocket()), ('trophy', Scene.trophy()), ('clipboard', Scene.clipboard()), ('packing', Scene.packing()),
+      ('cancelled', Scene.cancelled()),
+    ];
+    return Scaffold(
+      body: SafeArea(
+        child: Column(children: [
+          const StatusBanner(status: 'dispatched', no: 5893),
+          const SizedBox(height: 8),
+          Expanded(
+            child: GridView.count(crossAxisCount: 3, childAspectRatio: 1.2, padding: const EdgeInsets.all(6), children: [
+              for (final (_, w) in all) w,
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
 }

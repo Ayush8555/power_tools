@@ -11,6 +11,8 @@ import '../../core/state/providers.dart';
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/motion.dart';
+import '../../core/widgets/graphics.dart';
 import '../../core/widgets/product_card.dart';
 import 'catalogue.dart';
 
@@ -68,18 +70,21 @@ class CategoriesScreen extends ConsumerWidget {
             itemCount: cats.length,
             itemBuilder: (_, i) {
               final k = cats[i];
-              return KCard(
+              return Appear(index: i, child: KCard(
                 padding: const EdgeInsets.all(10),
                 onTap: () => context.push('/category/${k.id}'),
                 child: Column(children: [
-                  Expanded(child: TileImage(k.image, padding: 14, memWidth: 500)),
+                  Expanded(child: Stack(children: [
+                    Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(color: context.c.tile, borderRadius: BorderRadius.circular(Radii.card)))),
+                    Positioned.fill(child: Floaty(phase: i, child: TileImage(k.image, padding: 14, memWidth: 500))),
+                  ])),
                   const SizedBox(height: 10),
                   Text(headingCase(context, k.name),
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: context.t.section.copyWith(fontSize: 17)),
                   Text('${k.subcategories.length} ${context.s.categories.toLowerCase()}', style: context.t.label),
                   const SizedBox(height: 2),
                 ]),
-              );
+              ));
             },
           ),
         ),

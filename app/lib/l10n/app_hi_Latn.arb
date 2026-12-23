@@ -276,5 +276,12 @@
   "welcome_line": "Swagat hai! Har kaam ka sahi tool",
   "wait_step1": "Account ban gaya",
   "wait_step2": "Dukaan aapki details check kar rahi hai",
-  "wait_step3": "Tools book karna shuru karein"
+  "wait_step3": "Tools book karna shuru karein",
+  "line_pending": "Dukaan ko aapka order mil gaya",
+  "line_confirmed": "Pakka ho gaya — taiyaar ho raha hai",
+  "line_packed": "Pack hokar taiyaar hai",
+  "line_dispatched": "Aapke paas aa raha hai!",
+  "line_completed": "Pahunch gaya — shukriya!",
+  "line_cancelled": "Ye order cancel hua",
+  "search_idle": "Naam ya code se koi bhi tool dhoondhein"
 }

@@ -12,6 +12,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
 import '../../core/widgets/graphics.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/product_card.dart';
 
 final productProvider = StreamProvider.autoDispose.family<Product?, String>((ref, id) async* {
@@ -204,7 +205,12 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     setState(() => busy = true);
     try {
       await ref.read(cartProvider.notifier).setQty(p.id, q);
-      if (mounted) toast(context, context.s.added_to_cart);
+      if (!mounted) return;
+      // the photo jumps from the gallery into the cart
+      final mq = MediaQuery.of(context);
+      flyToCart(context, child: TileImage(p.thumbUrl, radius: 0, padding: 6), from: Offset(mq.size.width / 2, mq.padding.top + 190));
+      popAt(context, at: Offset(mq.size.width * .72, mq.size.height - 60 - mq.padding.bottom));
+      toast(context, context.s.added_to_cart);
     } catch (e) {
       if (mounted) toast(context, apiError(context, e, code: p.code, n: p.minQty), error: true);
     } finally {

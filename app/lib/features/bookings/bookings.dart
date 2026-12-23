@@ -13,6 +13,9 @@ import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/util/format.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/motion.dart';
+import '../../core/widgets/graphics.dart';
+import '../../core/widgets/scenes.dart';
 import '../../core/widgets/product_card.dart';
 
 /// Bookings tab (PRD 6.13): Upcoming / Completed.
@@ -159,7 +162,7 @@ class _BookingListState extends ConsumerState<_BookingList> {
           SizedBox(
             height: 420,
             child: EmptyState(
-              art: Art.noData(context),
+              art: Art.clipboard(context),
               title: context.s.no_data,
               action: context.s.browse_products,
               onAction: () => context.go('/products'),
@@ -374,6 +377,8 @@ class BookingDetailScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(bookingProvider(id)),
             child: ListView(padding: const EdgeInsets.fromLTRB(Gap.side, 12, Gap.side, 40), children: [
+              StatusBanner(status: b.status, no: b.no),
+              const SizedBox(height: 12),
               KCard(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [Expanded(child: StatusChip(b.status)), AmountBadge(b.total)]),
@@ -614,7 +619,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
         data: (list) => RefreshIndicator(
           onRefresh: () async => ref.invalidate(pendingProvider),
           child: list.isEmpty
-              ? ListView(children: [SizedBox(height: 460, child: EmptyState(art: Art.clock(context), title: s.no_data))])
+              ? ListView(children: [SizedBox(height: 460, child: EmptyState(art: Art.box(context), title: s.no_data))])
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(Gap.side, 12, Gap.side, 110),
                   itemCount: list.length,
@@ -686,5 +691,60 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
     } catch (_) {
       if (mounted) toast(context, context.s.error_generic, error: true);
     }
+  }
+}
+
+/// The dark band at the top of an order: what is happening in a line written by hand, and a moving picture of it
+/// (the clock while it waits, the tick, the box being taped, the truck on the road, the trophy).
+class StatusBanner extends StatelessWidget {
+  const StatusBanner({super.key, required this.status, required this.no});
+  final String status;
+  final int no;
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    const cream = AppColors.splashCream;
+    final line = switch (status) {
+      'confirmed' => s.line_confirmed,
+      'packed' => s.line_packed,
+      'dispatched' => s.line_dispatched,
+      'completed' => s.line_completed,
+      'cancelled' => s.line_cancelled,
+      _ => s.line_pending,
+    };
+    return Container(
+      height: 150,
+      decoration: BoxDecoration(color: AppColors.splashBg, borderRadius: BorderRadius.circular(Radii.card + 4)),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(children: [
+        const ToolPattern(color: cream, opacity: .05),
+        Positioned(
+          right: -40,
+          top: -40,
+          child: Container(
+            width: 230,
+            height: 230,
+            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [Color(0x55C2410C), Color(0x00C2410C)])),
+          ),
+        ),
+        Positioned(right: 4, top: 8, bottom: 4, width: 168, child: Scene.forStatus(status, colors: AppColors.dark)),
+        Positioned(
+          left: 18,
+          top: 0,
+          bottom: 0,
+          right: 160,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('#$no', style: context.t.section.copyWith(color: const Color(0xFFE8773F), fontSize: 15, letterSpacing: 1)),
+            const SizedBox(height: 4),
+            HandWrite(line,
+                id: 'status-$no-$status',
+                maxLines: 3,
+                delay: const Duration(milliseconds: 200),
+                duration: const Duration(milliseconds: 900),
+                style: HandWrite.hand(const TextStyle(fontSize: 23, fontWeight: FontWeight.w700, height: 1.15, color: Color(0xFFF5C27A)))),
+          ]),
+        ),
+      ]),
+    );
   }
 }

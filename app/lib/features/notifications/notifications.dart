@@ -55,7 +55,7 @@ class NotificationsScreen extends ConsumerWidget {
         ),
         error: (_, _) => ErrorRetry(onRetry: () => ref.invalidate(notificationsProvider)),
         data: (list) {
-          if (list.isEmpty) return EmptyState(art: Art.noData(context), title: s.no_data);
+          if (list.isEmpty) return EmptyState(art: Art.bell(context), title: s.no_data);
           final now = DateTime.now();
           bool today(AppNotification n) {
             final d = n.at.toLocal();

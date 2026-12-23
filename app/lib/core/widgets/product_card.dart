@@ -311,6 +311,7 @@ Future<void> quickAdd(BuildContext context, WidgetRef ref, Product p) async {
     await ref.read(cartProvider.notifier).setQty(p.id, p.firstQty);
     if (!context.mounted) return;
     popAt(context);
+    flyToCart(context, child: TileImage(p.thumbUrl, radius: 0, padding: 6));
     final m = ScaffoldMessenger.of(context);
     m.hideCurrentSnackBar();
     m.showSnackBar(
@@ -483,7 +484,14 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     try {
       await ref.read(cartProvider.notifier).setQty(widget.p.id, q, note: note.text.trim().isEmpty ? null : note.text.trim());
       if (!mounted) return;
-      if (q > 0) popAt(context);
+      if (q > 0) {
+        popAt(context);
+        // from the sheet's top, where the picture was
+        final box = context.findRenderObject() as RenderBox?;
+        flyToCart(context,
+            child: TileImage(widget.p.thumbUrl, radius: 0, padding: 6),
+            from: box != null && box.attached ? box.localToGlobal(Offset(box.size.width / 2, 60)) : null);
+      }
       Navigator.pop(context);
       toast(context, q == 0 ? context.s.remove : context.s.added_to_cart);
     } catch (e) {

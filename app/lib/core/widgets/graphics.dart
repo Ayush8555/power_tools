@@ -259,3 +259,179 @@ IconData dayIcon([DateTime? now]) {
   if (h >= 17 && h < 20) return LucideIcons.sunset;
   return LucideIcons.moon;
 }
+
+// ---------------------------------------------------------------- shine
+/// Every few seconds a band of light slides across [child] (a main button, a savings note).
+class Shine extends StatefulWidget {
+  const Shine({super.key, required this.child, this.radius = 10, this.every = const Duration(milliseconds: 3200), this.strength = .32});
+  final Widget child;
+  final double radius;
+  final Duration every;
+  final double strength;
+  @override
+  State<Shine> createState() => _ShineState();
+}
+
+class _ShineState extends State<Shine> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: widget.every);
+  bool? still;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = _still(context);
+    if (s == still) return;
+    still = s;
+    s ? a.stop() : a.repeat();
+  }
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (still ?? false) return widget.child;
+    return Stack(children: [
+      widget.child,
+      Positioned.fill(
+        child: IgnorePointer(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(widget.radius),
+            child: LayoutBuilder(builder: (_, box) {
+              return AnimatedBuilder(
+                animation: a,
+                builder: (_, _) {
+                  final v = (a.value / .3).clamp(0.0, 1.0); // sweeps in the first third, then rests
+                  if (v <= 0 || v >= 1) return const SizedBox.shrink();
+                  final x = -80 + (box.maxWidth + 160) * Curves.easeInOut.transform(v);
+                  return Stack(children: [
+                    Positioned(
+                      left: x - 40,
+                      top: -20,
+                      bottom: -20,
+                      width: 80,
+                      child: Transform.rotate(
+                        angle: .35,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [
+                              Colors.white.withValues(alpha: 0),
+                              Colors.white.withValues(alpha: widget.strength),
+                              Colors.white.withValues(alpha: 0),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]);
+                },
+              );
+            }),
+          ),
+        ),
+      ),
+    ]);
+  }
+}
+
+// ---------------------------------------------------------------- turning ring
+/// A ring of warm colours turning round a picture (the profile photo).
+class SpinRing extends StatefulWidget {
+  const SpinRing({super.key, required this.child, required this.size, this.width = 3});
+  final Widget child;
+  final double size, width;
+  @override
+  State<SpinRing> createState() => _SpinRingState();
+}
+
+class _SpinRingState extends State<SpinRing> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(seconds: 5));
+  bool started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!started) {
+      started = true;
+      if (!_still(context)) a.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final outer = widget.size + widget.width * 2 + 6;
+    return SizedBox(
+      width: outer,
+      height: outer,
+      child: Stack(alignment: Alignment.center, children: [
+        RotationTransition(
+          turns: a,
+          child: Container(
+            width: outer,
+            height: outer,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: SweepGradient(colors: [Color(0xFFE8773F), Color(0xFFF5C542), Color(0xFFC2410C), Color(0x00C2410C), Color(0xFFE8773F)]),
+            ),
+          ),
+        ),
+        Container(
+          width: widget.size + 6,
+          height: widget.size + 6,
+          decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.splashBg),
+        ),
+        widget.child,
+      ]),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- floating
+/// Lets [child] float up and down a few pixels, each tile a little out of step with its neighbour.
+class Floaty extends StatefulWidget {
+  const Floaty({super.key, required this.child, this.phase = 0, this.lift = 4});
+  final Widget child;
+  final int phase;
+  final double lift;
+  @override
+  State<Floaty> createState() => _FloatyState();
+}
+
+class _FloatyState extends State<Floaty> with SingleTickerProviderStateMixin {
+  late final AnimationController a = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+  bool started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!started) {
+      started = true;
+      if (!_still(context)) {
+        a.value = (widget.phase * .27) % 1;
+        a.repeat();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: a,
+        builder: (_, child) => Transform.translate(offset: Offset(0, -widget.lift * math.sin(a.value * math.pi * 2)), child: child),
+        child: widget.child,
+      );
+}

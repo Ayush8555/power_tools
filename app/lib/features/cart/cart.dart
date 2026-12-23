@@ -143,8 +143,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: Text(s.min_order(inr(m.minOrder)), style: context.t.body(color: c.danger, weight: FontWeight.w600)),
                       ),
-                    SizedBox(
+                    Shine(
+                     radius: Radii.card,
+                     child: SizedBox(
                       height: 54,
+                      width: double.infinity,
                       child: FilledButton.icon(
                         // a coupon that doesn't apply must be removed (or fixed) before booking
                         onPressed: below || placing || (coupon != null && m.couponError != null) ? null : () => _place(m),
@@ -153,6 +156,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                             : const Icon(LucideIcons.packageCheck, size: 20),
                         label: Text('${s.place_booking} · ${inr(m.total)}'),
                       ),
+                     ),
                     ),
                   ]);
                 },
@@ -426,17 +430,18 @@ class _Summary extends StatelessWidget {
         Divider(color: c.line, height: 18),
         InfoRow(s.total_amount, inr(m.total), bold: true, valueColor: c.accent),
         if (m.saved > 0)
-          Container(
+          Shine(radius: Radii.smallBtn, strength: .5, every: const Duration(milliseconds: 4200), child: Container(
             width: double.infinity,
             margin: const EdgeInsets.only(top: 8),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(color: c.success.withValues(alpha: .12), borderRadius: BorderRadius.circular(Radii.smallBtn)),
             child: Row(children: [
-              Icon(LucideIcons.badgePercent, size: 18, color: c.success),
+              Bump(value: m.saved.round(), child: Icon(LucideIcons.badgePercent, size: 18, color: c.success)),
               const SizedBox(width: 8),
               Expanded(child: Text(s.you_saved(inr(m.saved)), style: context.t.body(size: 13, weight: FontWeight.w600, color: c.success))),
+              Icon(LucideIcons.sparkles, size: 16, color: c.success),
             ]),
-          ),
+          )),
       ]),
     );
   }

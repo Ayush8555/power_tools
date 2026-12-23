@@ -897,4 +897,25 @@ class SEn extends S {
 
   @override
   String get wait_step3 => 'Start booking tools';
+
+  @override
+  String get line_pending => 'The shop has your order';
+
+  @override
+  String get line_confirmed => 'Confirmed — getting it ready';
+
+  @override
+  String get line_packed => 'Packed and ready to go';
+
+  @override
+  String get line_dispatched => 'On the way to you!';
+
+  @override
+  String get line_completed => 'Delivered — thank you!';
+
+  @override
+  String get line_cancelled => 'This order was cancelled';
+
+  @override
+  String get search_idle => 'Find any tool by its name or code';
 }

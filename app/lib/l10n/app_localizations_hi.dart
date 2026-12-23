@@ -897,6 +897,27 @@ class SHi extends S {
 
   @override
   String get wait_step3 => 'औज़ार बुक करना शुरू करें';
+
+  @override
+  String get line_pending => 'दुकान को आपका ऑर्डर मिल गया';
+
+  @override
+  String get line_confirmed => 'पक्का हो गया — तैयार हो रहा है';
+
+  @override
+  String get line_packed => 'पैक होकर तैयार है';
+
+  @override
+  String get line_dispatched => 'आपके पास आ रहा है!';
+
+  @override
+  String get line_completed => 'पहुँच गया — शुक्रिया!';
+
+  @override
+  String get line_cancelled => 'यह ऑर्डर रद्द हुआ';
+
+  @override
+  String get search_idle => 'नाम या कोड से कोई भी औज़ार ढूँढें';
 }
 
 /// The translations for Hindi, using the Latin script (`hi_Latn`).
@@ -1794,4 +1815,25 @@ class SHiLatn extends SHi {
 
   @override
   String get wait_step3 => 'Tools book karna shuru karein';
+
+  @override
+  String get line_pending => 'Dukaan ko aapka order mil gaya';
+
+  @override
+  String get line_confirmed => 'Pakka ho gaya — taiyaar ho raha hai';
+
+  @override
+  String get line_packed => 'Pack hokar taiyaar hai';
+
+  @override
+  String get line_dispatched => 'Aapke paas aa raha hai!';
+
+  @override
+  String get line_completed => 'Pahunch gaya — shukriya!';
+
+  @override
+  String get line_cancelled => 'Ye order cancel hua';
+
+  @override
+  String get search_idle => 'Naam ya code se koi bhi tool dhoondhein';
 }

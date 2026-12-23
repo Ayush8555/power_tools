@@ -12,6 +12,7 @@ import '../theme/theme.dart';
 import '../theme/tokens.dart';
 import 'basics.dart';
 import 'graphics.dart';
+import 'motion.dart';
 
 /// Five tabs in a floating bar: Home · Products · Bookings · Cart · Pending.
 class AppShell extends ConsumerWidget {
@@ -98,7 +99,12 @@ class _FloatingNav extends StatelessWidget {
                         borderRadius: BorderRadius.circular(Radii.iconBtn + 4),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                        Badge(
+                        if (items[i].$1 == LucideIcons.shoppingCart) CartTarget(child: Badge(
+                          isLabelVisible: items[i].$3 > 0,
+                          backgroundColor: c.accentStrong,
+                          label: Text(items[i].$3 > 99 ? '99+' : '${items[i].$3}'),
+                          child: Icon(items[i].$1, size: 22, color: i == index ? c.onPrimary : c.muted),
+                        )) else Badge(
                           isLabelVisible: items[i].$3 > 0,
                           backgroundColor: c.accentStrong,
                           label: Text(items[i].$3 > 99 ? '99+' : '${items[i].$3}'),

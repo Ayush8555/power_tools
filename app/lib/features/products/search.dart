@@ -10,6 +10,7 @@ import '../../core/state/providers.dart';
 import '../../core/theme/theme.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/basics.dart';
+import '../../core/widgets/scenes.dart';
 import '../../core/widgets/product_card.dart';
 
 /// Search (PRD 6.9): by code or name, 300 ms debounce, recent searches, exact code first (server ranks).
@@ -99,6 +100,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       },
                     ),
                 ]),
+              ],
+              if (q.isEmpty) ...[
+                const SizedBox(height: 30),
+                const SizedBox(height: 170, child: _IdleArt()),
+                const SizedBox(height: 10),
+                Text(s.search_idle, textAlign: TextAlign.center, style: context.t.body(size: 15, weight: FontWeight.w600, color: c.text2)),
               ],
             ])
           : PagedProducts(
@@ -210,4 +217,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       ]),
     );
   }
+}
+
+class _IdleArt extends StatelessWidget {
+  const _IdleArt();
+  @override
+  Widget build(BuildContext context) => Scene.search();
 }
