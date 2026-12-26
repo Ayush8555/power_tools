@@ -2,13 +2,15 @@ import { getTranslations } from 'next-intl/server';
 import { PublicShell } from './public-shell';
 import { publicLocale, publicSettings, textFor } from '@/lib/public';
 import { DEFAULT_SHOP } from '@/lib/shop-name';
+import { POLICY_FALLBACK } from '@/lib/policy-fallback';
 
 export async function PolicyPage({ kind, path, lang }: { kind: 'privacy_policy' | 'terms'; path: string; lang?: string }) {
   const locale = await publicLocale(lang);
   const t = await getTranslations({ locale, namespace: 'pub' });
   const s = await publicSettings();
   const shop = (s.shop_name as string) || DEFAULT_SHOP;
-  const text = textFor(s[kind], locale);
+  // the panel's text; the built-in copy if it is empty or the database is down, so the page is never blank
+  const text = textFor(s[kind], locale) || textFor(POLICY_FALLBACK[kind], locale);
   return (
     <PublicShell shop={shop} locale={locale} path={path}>
       <h1 className="h-display text-[30px] mb-6" lang={locale === 'hi-Latn' ? 'en' : locale}>{t(kind)}</h1>
