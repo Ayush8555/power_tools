@@ -4,6 +4,7 @@ Everything needed to put the customer app on Google Play, and the checks already
 
 | File | What it is |
 |---|---|
+| `LAUNCH_CHECKLIST.md` | Step-by-step launch checklist (Hinglish): everything to do and fill, in order |
 | `listing.md` | Store listing text (English + Hindi), category, contact fields |
 | `app-content.md` | Answers for every card on Policy › App content (ads, rating, audience, access, deletion, permissions…) |
 | `data-safety.md` | The Data safety form, field by field |
