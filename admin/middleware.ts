@@ -30,4 +30,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ['/((?!_next/|fonts/|favicon|icon|apple-touch-icon|manifest\\.webmanifest|sw\\.js|.*\\.(?:png|svg|ico|webp|mp3|ttf)$).*)'] };
+export const config = { matcher: ['/((?!_next/|fonts/|favicon|icon|apple-touch-icon|manifest\\.webmanifest|robots\\.txt|sw\\.js|.*\\.(?:png|svg|ico|webp|mp3|ttf)$).*)'] };
