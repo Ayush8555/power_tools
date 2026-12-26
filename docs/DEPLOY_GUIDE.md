@@ -356,7 +356,7 @@ Ab left menu ke saare form bharo. **Har jawab repo mein ready hai**, bas copy-pa
 | Data safety | `store/play/data-safety.md` |
 | Poori checklist | `store/play/README.md` |
 
-Jahan `<admin domain>` likha hai wahan apna panel address daalo (jaise `madina-power-tools.vercel.app`, ya domain ke baad `admin.madinapowertools.in`).
+Jahan `<admin domain>` likha hai wahan apna panel address daalo (abhi `madina-powertools.vercel.app`, ya domain ke baad `admin.madinapowertools.in`).
 
 **Review ke liye login (App access):** live app mein 2 account banao (`store/play/app-content.md`, section 2): ek retail, ek dealer (dealer ko panel se approve karo). Inka email/password Play Console mein daalo.
 

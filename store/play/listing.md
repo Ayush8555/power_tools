@@ -124,4 +124,4 @@ The screenshots come from the demo data and are made by the app's own preview te
 | Contact email | the shop's public email (it is shown on the store page). Put the same address in the panel: Settings › Shop › Support email, so the privacy policy and the app show it too |
 | Contact phone | the support number (optional) |
 | Website | the shop's website, if it has one (optional) |
-| Privacy policy URL | `https://<admin domain>/privacy` |
+| Privacy policy URL | `https://madina-powertools.vercel.app/privacy` |

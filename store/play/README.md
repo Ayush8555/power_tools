@@ -13,9 +13,9 @@ Public pages Google needs (served by the admin panel, no sign-in):
 
 | Page | URL |
 |---|---|
-| Privacy policy | `https://<admin domain>/privacy` (also `?lang=hi`, `?lang=te`, `?lang=hi-Latn`) |
-| Terms of use | `https://<admin domain>/terms` |
-| Delete account (web) | `https://<admin domain>/delete-account` |
+| Privacy policy | `https://madina-powertools.vercel.app/privacy` (also `?lang=hi`, `?lang=te`, `?lang=hi-Latn`) |
+| Terms of use | `https://madina-powertools.vercel.app/terms` |
+| Delete account (web) | `https://madina-powertools.vercel.app/delete-account` |
 
 ---
 

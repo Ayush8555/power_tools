@@ -9,7 +9,7 @@ Fill the form in this order. Every answer matches the code and the privacy polic
 | Does your app collect or share any of the required user data types? | **Yes** |
 | Is all of the user data collected by your app encrypted in transit? | **Yes** (HTTPS only; cleartext traffic is disabled in the manifest) |
 | Which of the following methods of account creation does your app support? | **Username and password** (email + password, confirmed with an email code) |
-| Do you provide a way for users to request that their data is deleted? | **Yes** — URL: `https://<admin domain>/delete-account` |
+| Do you provide a way for users to request that their data is deleted? | **Yes** — URL: `https://madina-powertools.vercel.app/delete-account` |
 
 ## Step 2: Data types
 

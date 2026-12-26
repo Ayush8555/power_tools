@@ -6,7 +6,7 @@ Each section below matches one card on the **App content** page. Answer exactly 
 
 ## 1. Privacy policy
 
-`https://<admin domain>/privacy`
+`https://madina-powertools.vercel.app/privacy`
 
 The page is public, needs no sign-in, works in four languages (`?lang=hi`, `?lang=te`, `?lang=hi-Latn`) and has the shop name, address and phone at the bottom. The same text is inside the app (Profile › Privacy Policy, and on the sign-up screen). Edit it in the admin panel: Settings › Policy pages.
 
@@ -73,7 +73,7 @@ See `data-safety.md` for the full form.
 ## 12. Account deletion
 
 - Can users create an account in the app? → **Yes**
-- Delete account URL: `https://<admin domain>/delete-account`
+- Delete account URL: `https://madina-powertools.vercel.app/delete-account`
   (public page, no app needed. The customer confirms it is their account with their password or a 6-digit code sent to the account email; the request then reaches the admin panel under Account deletion. If they can no longer open that email, they can still send the request: it is marked *Not verified* and the shop calls them before deleting.)
 - In the app: Profile › Delete my account.
 - What is deleted and what is kept is written on both pages and in section 6 of the privacy policy.
