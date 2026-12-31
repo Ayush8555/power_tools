@@ -1,5 +1,6 @@
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,6 +35,8 @@ class KAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = context.canPop();
+    // web: a page opened straight from a link has nothing to go back to, so it gets a way Home instead
+    final home = !canPop && kIsWeb && leading == null && !_tabRoots.contains(_where(context));
     return AppBar(
       leading: leading ??
           (canPop
@@ -41,13 +44,24 @@ class KAppBar extends StatelessWidget implements PreferredSizeWidget {
                   tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                   icon: const Icon(LucideIcons.arrowLeft, size: 22),
                   onPressed: () => context.pop())
-              : null),
+              : home
+                  ? IconButton(tooltip: context.s.nav_home, icon: const Icon(LucideIcons.house, size: 22), onPressed: () => context.go('/home'))
+                  : null),
       automaticallyImplyLeading: false,
-      titleSpacing: canPop || leading != null ? 0 : Gap.l,
+      titleSpacing: canPop || home || leading != null ? 0 : Gap.l,
       title: Text(headingCase(context, title), maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [...actions, const SizedBox(width: 8)],
       bottom: bottom,
     );
+  }
+}
+
+const _tabRoots = {'/home', '/products', '/bookings', '/cart', '/pending'};
+String? _where(BuildContext context) {
+  try {
+    return GoRouterState.of(context).matchedLocation;
+  } catch (_) {
+    return null;
   }
 }
 
@@ -199,6 +213,9 @@ class Bone extends StatelessWidget {
   Widget build(BuildContext context) =>
       Container(width: w, height: h, decoration: BoxDecoration(color: context.c.surface2, borderRadius: BorderRadius.circular(r)));
 }
+
+/// The QR scan button shows on phones only; the web version (laptop) has no scanner.
+const canScan = !kIsWeb;
 
 /// Skeleton shaped like the product list card.
 class ProductRowSkeleton extends StatelessWidget {

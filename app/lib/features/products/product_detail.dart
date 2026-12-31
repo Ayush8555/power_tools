@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -73,8 +75,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                 // gallery
                 Container(
                   color: c.tile,
-                  child: AspectRatio(
-                    aspectRatio: 1.1,
+                  // phones: the usual 1.1 : 1 picture; a laptop's wide, short window: at most 55% of its height, so the name
+                  // and price stay in view (phones never reach the cap)
+                  child: SizedBox(
+                    height: math.min(MediaQuery.sizeOf(context).width / 1.1, MediaQuery.sizeOf(context).height * .55),
                     child: Stack(children: [
                       Positioned.fill(child: StudioBackdrop(base: c.tile)),
                       PageView.builder(

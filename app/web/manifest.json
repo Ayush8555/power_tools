@@ -1,12 +1,16 @@
 {
     "name": "Madina Power Tools",
     "short_name": "Madina",
-    "start_url": ".",
+    "id": "/",
+    "start_url": "/",
+    "scope": "/",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "Order power tools and spares from Madina Power Tools.",
-    "orientation": "portrait-primary",
+    "background_color": "#16130E",
+    "theme_color": "#16130E",
+    "description": "See your own prices, order power tools and spare parts, and follow every booking.",
+    "orientation": "any",
+    "lang": "en-IN",
+    "categories": ["shopping", "business"],
     "prefer_related_applications": false,
     "icons": [
         {

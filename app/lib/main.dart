@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
@@ -24,6 +27,10 @@ import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // web: addresses like /product/123 instead of /#/product/123 (the host sends every path to index.html)
+  usePathUrlStrategy();
+  // and the address bar follows every page opened with push (a product, a booking), so it can be shared or reloaded
+  GoRouter.optionURLReflectsImperativeAPIs = true;
   if (!Env.configured) {
     throw StateError('SUPABASE_URL / SUPABASE_ANON_KEY missing. Build with --dart-define-from-file=env.json (see app/README.md).');
   }
@@ -73,6 +80,7 @@ class MadinaApp extends ConsumerWidget {
       title: Env.brand,
       debugShowCheckedModeBanner: false,
       routerConfig: router,
+      scrollBehavior: const _AppScroll(),
       locale: locale,
       supportedLocales: appLocales,
       localizationsDelegates: const [
@@ -89,6 +97,14 @@ class MadinaApp extends ConsumerWidget {
       builder: (context, child) => ScreenFit(child: child!),
     );
   }
+}
+
+/// Lists and sliders can also be dragged with a laptop's mouse (Flutter allows only touch by default).
+class _AppScroll extends MaterialScrollBehavior {
+  const _AppScroll();
+  @override
+  Set<PointerDeviceKind> get dragDevices =>
+      {PointerDeviceKind.touch, PointerDeviceKind.mouse, PointerDeviceKind.trackpad, PointerDeviceKind.stylus, PointerDeviceKind.invertedStylus};
 }
 
 /// Hinglish (hi-Latn): Material's own strings (Back, Cancel, date picker) in English rather than Devanagari.

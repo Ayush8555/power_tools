@@ -49,7 +49,7 @@ class CategoriesScreen extends ConsumerWidget {
     return Scaffold(
       appBar: KAppBar(title: context.s.categories, actions: [
         BarIcon(icon: LucideIcons.search, label: context.s.search_here, onTap: () => context.push('/search')),
-        BarIcon(icon: LucideIcons.scanLine, label: context.s.scan_title, onTap: () => context.push('/scan')),
+        if (canScan) BarIcon(icon: LucideIcons.scanLine, label: context.s.scan_title, onTap: () => context.push('/scan')),
         BarIcon(icon: LucideIcons.shoppingCart, label: context.s.nav_cart, badge: cart, onTap: () => context.go('/cart')),
       ]),
       body: tree.when(
@@ -154,7 +154,7 @@ class _CategoryProductsScreenState extends ConsumerState<CategoryProductsScreen>
         return Scaffold(
           backgroundColor: c.bg,
           appBar: KAppBar(title: cat.name, actions: [
-            BarIcon(icon: LucideIcons.scanLine, label: context.s.scan_title, onTap: () => context.push('/scan')),
+            if (canScan) BarIcon(icon: LucideIcons.scanLine, label: context.s.scan_title, onTap: () => context.push('/scan')),
             BarIcon(icon: LucideIcons.shoppingCart, label: context.s.nav_cart, badge: cart, onTap: () => context.go('/cart')),
           ]),
           body: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

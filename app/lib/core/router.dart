@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -39,7 +39,8 @@ final gateProvider = StreamProvider<String?>((ref) async* {
     final msg = (s['maintenance_message'] as String?)?.trim() ?? '';
     if (msg.isNotEmpty) return 'maintenance';
     final min = (s['min_app_version'] as String?) ?? '0.0.0';
-    return _older(info.version, min) ? 'update' : null;
+    // the web version is always the newest build, so "update the app" applies to phones only
+    return !kIsWeb && _older(info.version, min) ? 'update' : null;
   }
 
   final saved = prefs.get('gate') as String?;
@@ -73,6 +74,14 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(splashDoneProvider, (_, _) => refresh.value++);
   ref.listen(gateProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
+  // A page asked for before the app was ready (a link opened in the browser, like /product/123): opened once the
+  // splash, sign-in and profile are done, instead of Home.
+  String? wanted;
+  String toSplash(GoRouterState state) {
+    final loc = state.matchedLocation;
+    if (loc != '/splash' && !_public.any((p) => loc == p || loc.startsWith('$p/'))) wanted ??= state.uri.toString();
+    return '/splash';
+  }
 
   return GoRouter(
     initialLocation: '/splash',
@@ -80,10 +89,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final loc = state.matchedLocation;
       final isPublic = _public.any((p) => loc == p || loc.startsWith('$p/'));
-      if (!ref.read(splashDoneProvider)) return loc == '/splash' ? null : '/splash';
+      if (!ref.read(splashDoneProvider)) return loc == '/splash' ? null : toSplash(state);
 
       final gate = ref.read(gateProvider);
-      if (gate.isLoading) return loc == '/splash' ? null : '/splash';
+      if (gate.isLoading) return loc == '/splash' ? null : toSplash(state);
       if (gate.value == 'update') return loc == '/update' ? null : '/update';
       if (gate.value == 'maintenance') return loc == '/maintenance' ? null : '/maintenance';
 
@@ -93,13 +102,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (loc == '/otp' || loc == '/forgot') return null;
 
       final prof = ref.read(profileProvider);
-      if (prof.isLoading && !prof.hasValue) return loc == '/splash' ? null : '/splash';
+      if (prof.isLoading && !prof.hasValue) return loc == '/splash' ? null : toSplash(state);
       final p = prof.value;
       if (p == null) return isPublic ? null : '/signin';
       // an account still waiting (or refused) can read the policies and delete itself (Play account-deletion rule)
       if (!p.isActive) return loc == '/waiting' || loc.startsWith('/page') || loc == '/profile/delete' ? null : '/waiting';
       if (loc == '/splash' || loc == '/waiting' || (isPublic && !loc.startsWith('/page'))) {
-        return prefs.get('asked_push') == true ? '/home' : '/allow-notifications';
+        final w = wanted;
+        wanted = null;
+        // the web version has no push notifications, so it never asks
+        return w ?? (kIsWeb || prefs.get('asked_push') == true ? '/home' : '/allow-notifications');
       }
       return null;
     },

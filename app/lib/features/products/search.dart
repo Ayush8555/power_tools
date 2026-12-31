@@ -70,7 +70,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               filled: true,
               prefixIcon: Icon(LucideIcons.search, size: 18, color: c.muted),
               suffixIcon: ctl.text.isEmpty
-                  ? IconButton(icon: Icon(LucideIcons.scanLine, size: 18, color: c.text), tooltip: s.scan_title, onPressed: () => context.push('/scan'))
+                  ? !canScan
+                      ? null
+                      : IconButton(icon: Icon(LucideIcons.scanLine, size: 18, color: c.text), tooltip: s.scan_title, onPressed: () => context.push('/scan'))
                   : IconButton(
                       icon: Icon(LucideIcons.x, size: 18, color: c.text),
                       onPressed: () => setState(() {

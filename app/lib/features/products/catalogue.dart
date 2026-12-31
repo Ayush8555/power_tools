@@ -70,7 +70,15 @@ class _DownloadDialogState extends ConsumerState<_DownloadDialog> {
     }
 
     if (widget.subcategoryId != null) return sub(widget.subcategoryId!);
-    final tree = await ref.read(categoryTreeProvider.future);
+    // listened to while it loads: Riverpod pauses a provider nobody listens to, and its future would never finish
+    // (Download from Home before the Products tab was ever opened)
+    final hold = ref.listenManual(categoryTreeProvider, (_, _) {});
+    final List<CategoryNode> tree;
+    try {
+      tree = await ref.read(categoryTreeProvider.future);
+    } finally {
+      hold.close();
+    }
     final cats = widget.categoryId == null ? tree : tree.where((k) => k.id == widget.categoryId);
     final out = <Product>[];
     for (final k in cats) {

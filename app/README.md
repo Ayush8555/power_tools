@@ -60,6 +60,19 @@ To force old versions to update, set **Settings → App → Minimum app version*
 Play Store listing needs these links (served by the admin panel):
 privacy policy `https://<panel>/privacy`, account deletion `https://<panel>/delete-account`.
 
+## Web version (laptop / browser)
+
+The same app runs in a browser as an installable web app (PWA). Deployed as its own Vercel project with
+Root Directory `app`: `vercel.json` runs `tool/vercel_build.sh`, which fetches Flutter, then
+`flutter build web` with `SUPABASE_URL` / `SUPABASE_ANON_KEY` (and optional `SENTRY_DSN`) from the
+project's environment variables. Steps for the owner: `docs/DEPLOY_GUIDE.md` §7.4.
+
+Local: `flutter run -d chrome --dart-define-from-file=env.json`, or `flutter build web` and serve `build/web`.
+
+On the web (`kIsWeb`): no QR scanner, no push / permission screen, no forced-update gate, clean URLs
+(`/product/<id>` can be opened or reloaded directly), mouse drag scrolls lists and sliders, and uploaded
+catalogue PDFs open in a new tab.
+
 ## Translations
 
 Text lives in `lib/l10n/app_*.arb` (en is the template; `hi_Latn` is Hinglish). After editing:

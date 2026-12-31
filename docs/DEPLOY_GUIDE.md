@@ -7,6 +7,7 @@ Har step ke aage ☐ hai: kaam hone par tick lagate jao.
 - **Backend** (database, login, photos, server functions): tumhara apna **server (VPS)**, open-source Supabase se. Supabase.com ka account **nahi** chahiye.
 - **Admin panel** (website): **Vercel** par. Abhi `madina-power-tools.vercel.app` jaise free address par; domain lene ke baad wahi Vercel par jod dena.
 - **App**: customers ke **phone** par (Play Store se, aur launch se pehle APK se). App ko kisi hosting ki zaroorat nahi: wo seedha server se baat karti hai.
+  Laptop / computer ke liye wahi app **web version** mein bhi: ek aur Vercel project (Step 7.4).
 
 **Kya chahiye:** ek laptop/computer (Windows ya Mac), Chrome, tumhara GitHub account (Ayush8555), ek Gmail aur ek VPS. Domain abhi optional hai (Step 2.2).
 Server par sirf **2 command** chalani hain; baaki setup script khud karegi. App ka build GitHub khud karega (GitHub Actions se).
@@ -280,6 +281,35 @@ Ye 3 pages browser mein khol ke dekho (Play Store ko yahi chahiye):
 3. Server par `set-key.sh PANEL_URL` dobara chalao → `https://admin.madinapowertools.in`.
 4. Panel → Settings → Email alerts → **Admin panel web address** bhi naya daalo.
 5. Play Console mein Privacy policy / Delete account ke link naye address par badal do (purana `vercel.app` wala bhi chalta rahega).
+
+### 7.4 Customer app laptop / computer par (web version) ☐
+Wahi customer app browser mein bhi chalti hai: laptop, desktop, tablet. Same login, same cart, same bookings. Ye panel se **alag** Vercel project hai (same repo, folder `app`).
+
+1. ☐ vercel.com → **Add New… → Project** → wahi GitHub repo `power_tools` → **Import**.
+2. ☐ **Project Name**: `madina-shop` (address banega `https://madina-shop.vercel.app`; naam pehle se liya ho to koi aur, jaise `madina-power-tools-shop`).
+3. ☐ **Root Directory**: Edit → `app` select karo. **Framework Preset**: `Other`. Build / Output / Install wale khaane khaali chhodo: `app/vercel.json` khud sab batata hai.
+4. ☐ **Environment Variables** (yahi 2 zaroori):
+
+   | Name | Value |
+   |---|---|
+   | `SUPABASE_URL` | panel wala hi API address (`NEXT_PUBLIC_SUPABASE_URL` jaisa) |
+   | `SUPABASE_ANON_KEY` | panel wali hi anon key (`NEXT_PUBLIC_SUPABASE_ANON_KEY` jaisi) |
+   | `SENTRY_DSN` | (optional) app wala Sentry DSN, crash report ke liye |
+
+   ⚠️ Yahan **service role key kabhi mat daalna**. Web app ka code browser mein khulta hai; anon key public hoti hai, service key nahi.
+5. ☐ **Deploy**. Pehli baar 3–5 minute lagte hain (Vercel Flutter download karta hai). Address khol ke dekho: loading ke baad Sign in page aana chahiye → customer account se login → Home. ✅
+
+Aage jab `app/` folder mein kuch badlega aur `main` par push hoga, ye khud dobara deploy hoga (sirf panel badle to ye build skip karta hai).
+
+**Customer ko kaise dena hai:** link bhejo (jaise `https://madina-shop.vercel.app`). Chrome / Edge mein address bar ke right side **Install** (⊕ / monitor wala) icon dabane se ye laptop par app ki tarah install ho jaati hai: apna icon, alag window, Start menu / Dock mein.
+
+**Web version mein kya alag hai:**
+- QR scan ka button nahi (laptop par camera se scan practical nahi); code ya naam se search karo.
+- Push notifications nahi aate; Notifications page mein sab dikhta hai.
+- Catalogue PDF seedha download hota hai (Downloads folder); upload kiye hue catalogue naye tab mein khulte hain.
+- App update ka message nahi aata: web hamesha latest version kholta hai.
+
+Baad mein apna domain (jaise `shop.madinapowertools.in`) jodna ho to 7.3 jaisa hi: Vercel → is project → Settings → Domains.
 
 ---
 

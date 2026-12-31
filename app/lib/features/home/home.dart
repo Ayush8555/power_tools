@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/data/media.dart';
 import '../../core/data/models.dart';
 import '../../core/services/push.dart';
 import '../../core/state/providers.dart';
@@ -171,7 +173,7 @@ class _Header extends ConsumerWidget {
           ),
           BarIcon(icon: LucideIcons.bell, label: s.notifications, dot: unread > 0, onTap: () => context.push('/notifications')),
           BarIcon(icon: LucideIcons.shoppingCart, label: s.nav_cart, badge: cart, onTap: () => context.go('/cart')),
-          BarIcon(icon: LucideIcons.scanLine, label: s.scan_title, onTap: () => context.push('/scan')),
+          if (canScan) BarIcon(icon: LucideIcons.scanLine, label: s.scan_title, onTap: () => context.push('/scan')),
         ]),
         const SizedBox(height: 12),
         Material(
@@ -192,11 +194,14 @@ class _Header extends ConsumerWidget {
                   decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(Radii.smallBtn)),
                   child: Text('#6468', style: context.t.code.copyWith(color: c.muted)),
                 ),
-                IconButton(
-                  tooltip: s.scan_title,
-                  onPressed: () => context.push('/scan'),
-                  icon: Icon(LucideIcons.qrCode, size: 20, color: c.text),
-                ),
+                if (canScan)
+                  IconButton(
+                    tooltip: s.scan_title,
+                    onPressed: () => context.push('/scan'),
+                    icon: Icon(LucideIcons.qrCode, size: 20, color: c.text),
+                  )
+                else
+                  const SizedBox(width: 10),
               ]),
             ),
           ),
@@ -435,8 +440,14 @@ class _CatalogRow extends ConsumerWidget {
     final tiles = <Widget>[
       tile(LucideIcons.fileDown, s.all.toUpperCase(), s.catalog, () => showDownloadCatalogue(context, ref, title: s.all)),
       for (final k in uploaded)
-        tile(LucideIcons.bookOpen, (k['title'] as String? ?? '').toUpperCase(), s.catalog,
-            () => context.push('/catalogue?url=${Uri.encodeComponent(k['pdf_url'] as String)}&title=${Uri.encodeComponent(k['title'] as String? ?? '')}')),
+        tile(LucideIcons.bookOpen, (k['title'] as String? ?? '').toUpperCase(), s.catalog, () {
+          // web: the browser's own PDF viewer, in a new tab; phones: the app's viewer
+          if (kIsWeb) {
+            launchUrl(Uri.parse(mediaUrl(k['pdf_url'] as String)!), webOnlyWindowName: '_blank');
+          } else {
+            context.push('/catalogue?url=${Uri.encodeComponent(k['pdf_url'] as String)}&title=${Uri.encodeComponent(k['title'] as String? ?? '')}');
+          }
+        }),
       for (final k in f.categories)
         if (!named.contains(k.name.trim().toLowerCase()))
           tile(LucideIcons.bookOpen, k.name.toUpperCase(), s.catalog, () => showDownloadCatalogue(context, ref, title: k.name, categoryId: k.id)),
