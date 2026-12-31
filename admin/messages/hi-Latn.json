@@ -838,6 +838,27 @@
    "result": "Natija",
    "update": "Update",
    "add": "Naya"
+  },
+  "bulk": {
+   "button": "Code se photo",
+   "title": "Product code se photo lagayein",
+   "help": "Har photo ka naam uske product code par rakhein, jaise 6468.webp. Ek hi product ki aur photo: 6468_2.webp, 6468_3.webp. Photo chunein, ya poora folder. Upload se pehle aapko poori list dikhegi.",
+   "pickFiles": "Photo chunein",
+   "pickFolder": "Folder chunein",
+   "folderHint": "Uske andar ki saari photo",
+   "reading": "Photo padh rahe hain…",
+   "summary": "{products} product ke liye {ok} photo taiyaar · {missing} ka product nahi mila · {skip} chhodi gayi",
+   "replace": "In product ki purani photo hata dein",
+   "replaceHint": "Band: nayi photo pehli photo banegi aur purani photo uske baad rahengi. Namuna (placeholder) tasveerein hamesha hatti hain.",
+   "file": "File",
+   "apply": "{n} photo upload karein",
+   "done": "{n} photo upload huin",
+   "add": "Lagayi jayegi",
+   "noProduct": "Is code ka product nahi hai",
+   "dup": "Ek hi code do baar – chhodi gayi",
+   "have": "Pehle se lagi hai",
+   "badName": "Ye photo nahi hai",
+   "failed": "Upload nahi hui"
   }
  },
  "img": {

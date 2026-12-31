@@ -18,11 +18,31 @@ export async function toWebp(src: Blob, max: number, crop?: { x: number; y: numb
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'img';
 
-/** Uploads an 800 px image and a 300 px thumbnail to the public media bucket. Returns storage paths. */
-export async function uploadProductImage(file: Blob, folder: string, name: string) {
-  const stamp = Date.now().toString(36);
+/** SHA-256 of the file, first 12 hex digits: the same photo always gets the same name. */
+export async function fileHash(file: Blob) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+  return Array.from(d.slice(0, 6), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** A WebP that is already small enough is kept as it is (no second compression). */
+async function bigWebp(file: Blob, max: number) {
+  if (file.type === 'image/webp') {
+    const bmp = await createImageBitmap(file);
+    const fits = Math.max(bmp.width, bmp.height) <= max;
+    bmp.close();
+    if (fits) return file;
+  }
+  return toWebp(file, max);
+}
+
+/** Uploads a big image (800 px; with `max`, up to that size, and a WebP that already fits is kept
+ *  as it is) and a 300 px thumbnail to the public media bucket. Returns storage paths.
+ *  Every new photo gets a new name (time stamp, or `stamp`, e.g. a content hash), so the photo
+ *  cache never serves an old picture under it. */
+export async function uploadProductImage(file: Blob, folder: string, name: string, opts?: { max?: number; stamp?: string }) {
+  const stamp = opts?.stamp ?? Date.now().toString(36);
   const base = `${folder}/${slug(name)}-${stamp}`;
-  const [big, small] = await Promise.all([toWebp(file, 800), toWebp(file, 300)]);
+  const [big, small] = await Promise.all([opts?.max ? bigWebp(file, opts.max) : toWebp(file, 800), toWebp(file, 300)]);
   const s = sb().storage.from('media');
   const a = await s.upload(`${base}.webp`, big, { contentType: 'image/webp', upsert: true, cacheControl: '31536000' });
   if (a.error) throw a.error;

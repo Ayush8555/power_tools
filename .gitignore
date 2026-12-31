@@ -22,3 +22,7 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Catalogue photo packs (images live in Supabase storage, never in git)
+catalog_images/
+catalog_images*.zip

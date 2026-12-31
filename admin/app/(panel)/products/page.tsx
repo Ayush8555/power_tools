@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
-import { Plus, QrCode, Upload, Pencil } from 'lucide-react';
+import { Plus, QrCode, Upload, Pencil, Images } from 'lucide-react';
 import { sb } from '@/lib/supabase/client';
 import { mustCount, useData, useDebounced } from '@/lib/use-data';
 import { pick, inr } from '@/lib/format';
@@ -11,6 +11,7 @@ import { useToast } from '@/components/toast';
 import { Button, ErrorBox, PageHeader, SearchBox, Select, Switch, Thumb, cx } from '@/components/ui';
 import { DataTable, PAGE, Pager, type Col } from '@/components/data-table';
 import { ProductImport } from '@/components/product-import';
+import { ProductPhotosBulk } from '@/components/product-photos-bulk';
 
 type Row = { id: string; code: string; name_en: string; stock_qty: number; low_stock_at: number; retail_price: number; is_active: boolean; thumb: string | null; subcategory_id: string; category_id: string };
 
@@ -24,6 +25,7 @@ export default function Products() {
   const [page, setPage] = useState(0);
   const [sel, setSel] = useState<string[]>([]);
   const [imp, setImp] = useState(false);
+  const [photos, setPhotos] = useState(false);
   useEffect(() => setPage(0), [dq, catId, hidden]);
   const { data, error, loading, reload, setData } = useData(async () => {
     let qb = sb().from('admin_products').select('id, code, name_en, stock_qty, low_stock_at, retail_price, is_active, thumb, subcategory_id, category_id', { count: 'exact' })
@@ -58,6 +60,7 @@ export default function Products() {
     <div>
       <PageHeader title={t('title')} action={<>
         <Button variant="outline" icon={<Upload size={18} />} onClick={() => setImp(true)}>{t('import')}</Button>
+        <Button variant="outline" icon={<Images size={18} />} onClick={() => setPhotos(true)}>{t('bulk.button')}</Button>
         <Button variant="outline" icon={<QrCode size={18} />} disabled={!sel.length} onClick={() => window.open(`/print/labels?ids=${sel.join(',')}`, '_blank')}>{t('qrLabels', { n: sel.length })}</Button>
         <Link href="/products/new"><Button icon={<Plus size={18} />}>{t('add')}</Button></Link>
       </>} />
@@ -73,6 +76,7 @@ export default function Products() {
       <DataTable rows={data?.rows} cols={cols} loading={loading} rowKey={(r) => r.id} rowHref={(r) => `/products/${r.id}`} empty={t('none')} />
       {data && <Pager page={page} setPage={setPage} count={data.count} />}
       {imp && cat.data && <ProductImport cat={cat.data} onClose={() => setImp(false)} onDone={reload} />}
+      {photos && <ProductPhotosBulk onClose={() => setPhotos(false)} onDone={reload} />}
     </div>
   );
 }

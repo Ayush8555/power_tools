@@ -838,6 +838,27 @@
    "result": "Result",
    "update": "Update",
    "add": "New"
+  },
+  "bulk": {
+   "button": "Photos by code",
+   "title": "Add photos by product code",
+   "help": "Name every photo with its product code, like 6468.webp. More photos of the same product: 6468_2.webp, 6468_3.webp. Choose the photos, or the whole folder. You will see the list before anything is uploaded.",
+   "pickFiles": "Choose photos",
+   "pickFolder": "Choose a folder",
+   "folderHint": "All photos inside it",
+   "reading": "Reading photos…",
+   "summary": "{ok} photos ready for {products} products · {missing} without a product · {skip} skipped",
+   "replace": "Remove the older photos of these products",
+   "replaceHint": "Off: the new photo becomes the first photo and older photos stay after it. Placeholder pictures are always removed.",
+   "file": "File",
+   "apply": "Upload {n} photos",
+   "done": "{n} photos uploaded",
+   "add": "Will be added",
+   "noProduct": "No product with this code",
+   "dup": "Same code twice – skipped",
+   "have": "Already uploaded",
+   "badName": "Not a photo",
+   "failed": "Upload failed"
   }
  },
  "img": {
