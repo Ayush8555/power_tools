@@ -1,8 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-// '/api/catalog-photos': TEMPORARY one-time picture upload, guarded by its own token (removed right after)
-const PUBLIC = ['/login', '/login/reset', '/privacy', '/delete-account', '/terms', '/staff-invite', '/api/catalog-photos'];
+const PUBLIC = ['/login', '/login/reset', '/privacy', '/delete-account', '/terms', '/staff-invite'];
 
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
