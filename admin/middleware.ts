@@ -1,7 +1,8 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC = ['/login', '/login/reset', '/privacy', '/delete-account', '/terms', '/staff-invite'];
+// '/api/catalog-photos': TEMPORARY one-time product import, guarded by its own token (removed right after)
+const PUBLIC = ['/login', '/login/reset', '/privacy', '/delete-account', '/terms', '/staff-invite', '/api/catalog-photos'];
 
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
